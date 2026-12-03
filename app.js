@@ -72,17 +72,21 @@ function supaApi(){
     setSetting:async(key,value)=>{ok(await sb.from('settings').upsert({key,value}))},
     upload:async(file,type)=>{const id=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);const path=id+'.'+EXT[type];ok(await sb.storage.from(B).upload(path,file,{contentType:type,upsert:false}));return path},
     removeFiles:async paths=>{if(paths.length)ok(await sb.storage.from(B).remove(paths))},
-    urls:async paths=>{const d=ok(await sb.storage.from(B).createSignedUrls(paths,6*3600));return Object.fromEntries((d||[]).filter(x=>x.signedUrl&&!x.error).map(x=>[x.path,x.signedUrl]))}
+    urls:async paths=>{const d=ok(await sb.storage.from(B).createSignedUrls(paths,6*3600));return Object.fromEntries((d||[]).filter(x=>x.signedUrl&&!x.error).map(x=>[x.path,x.signedUrl]))},
+    // KI läuft über die Supabase-Funktion "ki". Der OpenRouter-Schlüssel liegt nur dort, nie im Browser.
+    ki:async body=>{const r=await sb.functions.invoke('ki',{body});if(r.error){let m='';try{const j=await r.error.context.json();m=j&&j.fehler}catch(e){}throw new Error(m||r.error.message)}return r.data}
   };
 }
 const api=window.LERNPLAN_API||supaApi();
 
 /* ---------- Zustand ---------- */
-const S={session:null,me:null,profiles:[],tests:[],materials:[],quizzes:[],results:[],posts:[],comments:[],votes:[],settings:{},urls:{},loaded:false,loadedAt:0,
-  filter:'Alle',fsort:'neu',newPost:false,replyTo:null,q:null,authTab:'login',busy:false,matKind:'video'};
+const S={session:null,me:null,profiles:[],tests:[],materials:[],quizzes:[],results:[],posts:[],comments:[],votes:[],progress:[],settings:{},urls:{},loaded:false,loadedAt:0,
+  filter:'Alle',fsort:'neu',newPost:false,replyTo:null,q:null,authTab:'login',busy:false,matKind:'video',renaming:null,ki:{},kiBusy:false};
 const app=$('app');
 const isAdmin=()=>!!(S.me&&S.me.approved&&S.me.role==='admin');
-const uname=id=>{const p=S.profiles.find(p=>p.id===id);return p?p.username:'Ehemaliges Mitglied'};
+// Angezeigt wird der vom Admin gesetzte Name, sonst der Anmeldename.
+const nameOf=p=>p?(String(p.display_name||'').trim()||p.username):'Ehemaliges Mitglied';
+const uname=id=>nameOf(S.profiles.find(p=>p.id===id));
 const on=s=>S.filter==='Alle'||s===S.filter;
 const byDate=(a,b)=>String(a.date).localeCompare(String(b.date));
 const byCreated=(a,b)=>String(a.created_at).localeCompare(String(b.created_at));
@@ -105,6 +109,25 @@ function matSummary(id){
   if(q)out.push(q===1?'Quiz':q+' Quiz');
   return out;
 }
+/* Lernfortschritt: jedes Material zählt, wenn es abgehakt ist; jedes Quiz, sobald einmal 80 % richtig waren. */
+const PASS=.8;
+const myDone=id=>S.progress.find(x=>x.user_id===S.me.id&&x.material_id===id);
+const passed=(qz,uid)=>S.results.some(x=>x.quiz_id===qz.id&&x.user_id===uid&&x.total>0&&x.score/x.total>=PASS);
+function progOf(testId,uid){
+  uid=uid||S.me.id;
+  const mats=matsOf(testId),qs=quizzesOf(testId).filter(q=>validQs(q).length),total=mats.length+qs.length;
+  const done=mats.filter(m=>S.progress.some(x=>x.user_id===uid&&x.material_id===m.id)).length+qs.filter(q=>passed(q,uid)).length;
+  return {done,total,pct:total?Math.round(done/total*100):0};
+}
+const pmini=p=>`<span class="pmini" aria-hidden="true"><i style="width:${p.pct}%"></i></span>`;
+function progHtml(testId){
+  const p=progOf(testId);
+  if(!p.total)return '';
+  return `<div class="ph2"><b>Dein Lernfortschritt</b><span>${p.done} von ${p.total} erledigt · ${p.pct} %</span></div>
+  <div class="track" role="progressbar" aria-label="Dein Lernfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><i style="width:${p.pct}%"></i></div>
+  <p class="msg">${p.pct===100?'Alles erledigt. Du bist gut vorbereitet!':p.done?'Weiter so! Hak ab, was du gelernt hast.':'Hak unten ab, was du gelernt hast. Ein Quiz zählt ab 80 % richtig.'}</p>`;
+}
+function paintProg(){const el=$('tprog');if(el)el.innerHTML=progHtml(el.dataset.test)}
 
 let tt=0;
 function toast(m){const t=$('toast');t.textContent=m;clearTimeout(tt);tt=setTimeout(()=>{t.textContent=''},4500)}
@@ -121,6 +144,7 @@ function errText(e){
   if(/maximum allowed size|too large|Payload/i.test(m))return 'Die Datei ist zu groß (höchstens 50 MB).';
   if(/mime/i.test(m))return 'Dieser Dateityp geht nicht.';
   if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'Keine Verbindung zum Server. Prüf dein Internet.';
+  if(/Edge Function|FunctionsFetchError|FunctionsRelayError|non-2xx/i.test(m))return 'Die KI ist gerade nicht erreichbar. Versuch es später nochmal.';
   return m||'Das hat nicht geklappt.';
 }
 
@@ -173,7 +197,7 @@ function renderAuth(msg){
   </div></section></div>`;
 }
 function renderPending(){
-  app.innerHTML=card(`<h2>Fast geschafft, ${esc(S.me.username)}!</h2><p>Dein Konto ist angelegt und wartet auf Freischaltung. Sag dem Admin Bescheid, dann kannst du loslegen.</p>
+  app.innerHTML=card(`<h2>Fast geschafft, ${esc(nameOf(S.me))}!</h2><p>Dein Konto ist angelegt und wartet auf Freischaltung. Sag dem Admin Bescheid, dann kannst du loslegen.</p>
   <div class="row"><button class="btn pri" type="button" data-act="recheck">Nochmal prüfen</button><button class="btn" type="button" data-act="logout">Abmelden</button></div>`);
 }
 function renderNoProfile(){
@@ -190,7 +214,7 @@ function shell(view){
   const cur=view==='post'?'forum':view==='test'?'start':view;
   app.innerHTML=`<header class="top"><div class="tin"><a class="brand" href="#/">${LOGO}<span>Lernplan</span></a>
   <nav class="nav" aria-label="Bereiche">${nav.map(([k,h,l])=>`<a href="${h}"${cur===k?' aria-current="page"':''}>${l}${k==='dashboard'&&pend?`<span class="badge" title="Konten warten auf Freischaltung">${pend}</span>`:''}</a>`).join('')}</nav>
-  <div class="who"><b>${esc(S.me.username)}</b><span class="role${isAdmin()?' adm':''}">${isAdmin()?'Admin':'Mitglied'}</span><button class="btn sm ghost" type="button" data-act="logout">Abmelden</button></div></div></header><main id="view"></main>`;
+  <div class="who"><b>${esc(nameOf(S.me))}</b><span class="role${isAdmin()?' adm':''}">${isAdmin()?'Admin':'Mitglied'}</span><button class="btn sm ghost" type="button" data-act="logout">Abmelden</button></div></div></header><main id="view"></main>`;
 }
 function route(){
   if(!S.loaded||!S.me||!S.me.approved)return;
@@ -232,18 +256,19 @@ function calHtml(){
 function nextHtml(){
   const t=upcoming()[0];
   if(!t)return `<div class="cd"><b>0</b><span>Tests eingetragen</span></div><div class="nx"><h3>Gerade steht nichts an</h3><p>${isAdmin()?'Im Dashboard trägst du den nächsten Test ein.':'Sobald ein Test eingetragen ist, läuft hier der Countdown.'}</p>${isAdmin()?'<div class="row"><a class="btn hl" href="#/dashboard">Test eintragen</a></div>':''}</div>`;
-  const n=daysTo(t.date),sum=matSummary(t.id);
+  const n=daysTo(t.date),sum=matSummary(t.id),pr=progOf(t.id);
   return `<div class="cd"><b>${n===0?'Heute':n}</b><span>${n===0?'ist der nächste Test':n===1?'Tag bis zum nächsten Test':'Tage bis zum nächsten Test'}</span></div>
   <div class="nx"><p class="pill">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)}</p><h3>${esc(t.title)}</h3><p>${longDate(t.date)}${sum.length?' · '+esc(sum.join(', ')):''}</p>
+  ${pr.total?`<p class="ptxt">${pmini(pr)}Dein Fortschritt: ${pr.pct} %</p>`:''}
   <div class="row"><a class="btn hl" href="${testHref(t.id)}">Jetzt lernen</a></div></div>`;
 }
 function testRow(t){
-  const n=daysTo(t.date),d=pd(t.date),tops=Array.isArray(t.topics)?t.topics:[],sum=matSummary(t.id);
+  const n=daysTo(t.date),d=pd(t.date),tops=Array.isArray(t.topics)?t.topics:[],sum=matSummary(t.id),pr=progOf(t.id);
   return `<li class="test" id="t-${esc(t.id)}">
   <div class="when"><b>${d.getDate()}</b><span>${MON[d.getMonth()]}${d.getFullYear()!==today().getFullYear()?' '+d.getFullYear():''}</span><span>${WDL[d.getDay()]}</span></div>
   <div class="what"><p class="subj">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)}</p><h3><a href="${testHref(t.id)}">${esc(t.title)}</a></h3>
   ${tops.length?`<ul class="tops">${tops.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-  <p class="mcount">${sum.length?sum.map(x=>`<span>${esc(x)}</span>`).join(''):'<span>noch kein Lernmaterial</span>'}<b>Öffnen →</b></p></div>
+  <p class="mcount">${sum.length?sum.map(x=>`<span>${esc(x)}</span>`).join(''):'<span>noch kein Lernmaterial</span>'}${pr.total?`<span class="pct" title="Dein Lernfortschritt">${pmini(pr)}${pr.pct} %</span>`:''}<b>Öffnen →</b></p></div>
   <p class="left${n>=0&&n<=3?' soon':''}">${n>=0?leftTxt(n):'vorbei'}</p></li>`;
 }
 function viewStart(v){
@@ -252,7 +277,7 @@ function viewStart(v){
   const up=all.filter(t=>String(t.date)>=t0&&on(t.subject)),past=all.filter(t=>String(t.date)<t0&&on(t.subject)).reverse();
   const latest=S.posts.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,3);
   v.innerHTML=`<section class="hero band"><div class="hin">
-    <div class="ttl"><h1>${nm?'Lernplan der '+esc(nm):'Lernplan unserer Klasse'}</h1><p>Hallo ${esc(S.me.username)}! Klick auf einen Test, dann findest du dort Videos, Bilder, Texte und ein Quiz zum Üben.</p></div>
+    <div class="ttl"><h1>${nm?'Lernplan der '+esc(nm):'Lernplan unserer Klasse'}</h1><p>Hallo ${esc(nameOf(S.me))}! Klick auf einen Test, dann findest du dort Videos, Bilder, Texte und ein Quiz zum Üben.</p></div>
     <div class="plan" aria-label="Klausurplan der nächsten sieben Wochen"><div class="ph"><h2>Klausurplan</h2><span>${cal.range}</span></div><div class="cal">${cal.html}</div></div>
     <div class="next">${nextHtml()}</div></div></section>
   <section class="band"><div class="wrap"><div class="sh"><div><h2>Anstehende Tests</h2><p>${up.length?`${up.length} ${up.length===1?'Test steht':'Tests stehen'} an`:''}</p></div>${isAdmin()?'<a class="btn" href="#/dashboard">Im Dashboard verwalten</a>':''}</div>${ch}
@@ -269,13 +294,31 @@ function videoBox(m,s){
   if(yt)return `<button class="th" type="button" data-act="play" data-id="${esc(m.id)}" aria-label="${esc((m.title||'Video')+' abspielen')}">${thumb(s)}</button>`;
   const u=safeUrl(m.url);return `<a class="th" ${u?`href="${esc(u)}" target="_blank" rel="noopener noreferrer"`:''} aria-label="${esc((m.title||'Video')+' öffnen')}">${thumb(s)}<span class="dur">${esc(host(u)||'Link')} öffnen</span></a>`;
 }
+const markLabel=d=>d?'✓ Gelernt':'Als gelernt abhaken';
 function matHtml(m,s){
-  const title=m.title?`<h3>${esc(m.title)}</h3>`:'';
-  if(m.kind==='text')return `<article class="mat"><p class="kind">Text</p>${title}<div class="mtxt">${paras(m.body)}</div></article>`;
-  if(m.kind==='bild'){const u=m.storage_path?S.urls[m.storage_path]:'';
-    return `<article class="mat"><p class="kind">Bild</p>${title}${u?`<a class="mimg" href="${esc(u)}" target="_blank" rel="noopener" title="Groß öffnen"><img src="${esc(u)}" alt="${esc(m.title||'Bild zum Test')}" loading="lazy"></a>`:'<p class="empty">Das Bild ist gerade nicht verfügbar.</p>'}</article>`}
-  const src=m.storage_path?'':ytId(m.url||'')?' · YouTube':m.url?' · Link':'';
-  return `<article class="mat"><p class="kind">Video${src}</p>${title}${videoBox(m,s)}</article>`;
+  const title=m.title?`<h3>${esc(m.title)}</h3>`:'',d=!!myDone(m.id);
+  let inner;
+  if(m.kind==='text')inner=`<p class="kind">Text</p>${title}<div class="mtxt">${paras(m.body)}</div>`;
+  else if(m.kind==='bild'){const u=m.storage_path?S.urls[m.storage_path]:'';
+    inner=`<p class="kind">Bild</p>${title}${u?`<a class="mimg" href="${esc(u)}" target="_blank" rel="noopener" title="Groß öffnen"><img src="${esc(u)}" alt="${esc(m.title||'Bild zum Test')}" loading="lazy"></a>`:'<p class="empty">Das Bild ist gerade nicht verfügbar.</p>'}`}
+  else{const src=m.storage_path?'':ytId(m.url||'')?' · YouTube':m.url?' · Link':'';
+    inner=`<p class="kind">Video${src}</p>${title}${videoBox(m,s)}`}
+  return `<article class="mat${d?' done':''}">${inner}<button class="done-btn" type="button" data-act="mark" data-id="${esc(m.id)}" aria-pressed="${d}">${markLabel(d)}</button></article>`;
+}
+// Abhaken ohne die Seite neu aufzubauen, damit laufende Videos weiterspielen.
+function paintMark(id){
+  const d=!!myDone(id);
+  document.querySelectorAll('[data-act="mark"]').forEach(b=>{if(b.dataset.id!==id)return;b.setAttribute('aria-pressed',String(d));b.textContent=markLabel(d);const a=b.closest('.mat');if(a)a.classList.toggle('done',d)});
+  paintProg();
+}
+async function mark(id){
+  if(S.busy)return;S.busy=true;
+  const ex=myDone(id);let tmp=null;
+  try{
+    if(ex){S.progress=S.progress.filter(x=>x!==ex);paintMark(id);await api.remove('progress',ex.id)}
+    else{tmp={id:'tmp',user_id:S.me.id,material_id:id};S.progress=S.progress.concat(tmp);paintMark(id);const r=await api.insert('progress',{material_id:id});S.progress=S.progress.map(x=>x===tmp?r:x)}
+  }catch(e){S.progress=ex?S.progress.concat(ex):S.progress.filter(x=>x!==tmp);paintMark(id);toast(errText(e))}
+  finally{S.busy=false}
 }
 function viewTest(v,id){
   const t=S.tests.find(x=>x.id===id);
@@ -289,11 +332,17 @@ function viewTest(v,id){
     <h1>${esc(t.title)}</h1>
     <p class="tmeta"><span>${longDate(t.date)}</span><span class="left${n>=0&&n<=3?' soon':''}">${n>=0?leftTxt(n):'vorbei'}</span></p>
     ${tops.length?`<h2 class="sr">Was drankommt</h2><ul class="tops">${tops.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-    <div class="row">${qs.length?'<button class="btn hl" type="button" data-act="toquiz">Zum Quiz</button>':''}${isAdmin()?`<a class="btn ghost" href="${editHref(id)}">Inhalte bearbeiten</a>`:''}</div>
+    <div class="prog" id="tprog" data-test="${esc(id)}" aria-live="polite">${progHtml(id)}</div>
+    <div class="row">${qs.length?'<button class="btn hl" type="button" data-act="toquiz">Zum Quiz</button>':''}<button class="btn ghost" type="button" data-act="toki">KI fragen</button>${isAdmin()?`<a class="btn ghost" href="${editHref(id)}">Inhalte bearbeiten</a>`:''}</div>
   </div></section>
   <section class="band"><div class="wrap narrow"><div class="sh"><div><h2>Lernmaterial</h2><p>${sum.length?esc(sum.join(', ')):''}</p></div></div>
     <div class="mats">${mats.length?mats.map(m=>matHtml(m,t.subject)).join(''):`<p class="empty">${isAdmin()?'Noch kein Material. Über „Inhalte bearbeiten“ fügst du Videos, Bilder oder Texte hinzu.':'Für diesen Test gibt es noch kein Lernmaterial.'}</p>`}</div></div></section>
-  <section class="band" id="quiz"><div class="wrap narrow"><div class="sh"><div><h2>Quiz</h2><p>Teste dich selbst. Deine Ergebnisse sieht nur du (und der Admin).</p></div></div>
+  <section class="band" id="ki"><div class="wrap narrow"><div class="sh"><div><h2>KI-Lernhelfer</h2><p>Frag alles zu diesem Test. Die KI kennt das Thema, die Punkte und die Texte oben.</p></div></div>
+    <div class="card kibox"><div class="kilog" id="kilog" aria-live="polite">${kiLog(id)}</div>
+    <div class="chips" aria-label="Vorschläge">${KI_SUG.map(s=>`<button class="chip" type="button" data-act="kisug" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <form id="fKi" class="kiform" data-test="${esc(id)}" autocomplete="off"><label class="sr" for="kiFrage">Deine Frage an die KI</label><textarea id="kiFrage" rows="2" maxlength="1000" required placeholder="Deine Frage, z. B.: Wie erkenne ich …?"></textarea><button class="btn pri">Fragen</button></form>
+    <p class="hint">Die KI kann sich irren, prüf Wichtiges im Material nach. Gib keine persönlichen Daten ein. Jede Person hat 10 Fragen pro Tag.</p></div></div></section>
+  <section class="band" id="quiz"><div class="wrap narrow"><div class="sh"><div><h2>Quiz</h2><p>Teste dich selbst. Ab 80 % richtig zählt ein Quiz für deinen Lernfortschritt. Deine Ergebnisse sieht nur du (und der Admin).</p></div></div>
     ${qs.length>1?'<div class="chips" id="qsel" aria-label="Quiz auswählen"></div>':''}
     ${qs.length?'<div class="player" id="player" aria-live="polite"></div>':`<p class="empty">${isAdmin()?'Noch kein Quiz. Über „Inhalte bearbeiten“ legst du eins an.':'Für diesen Test gibt es noch kein Quiz.'}</p>`}
   </div></section>`;
@@ -307,7 +356,7 @@ function startQuiz(id){const qz=S.quizzes.find(x=>x.id===id);if(qz)S.q=newRun(qz
 function renderQuizSel(){
   const el=$('qsel');if(!el||!S.q)return;
   const cur=S.quizzes.find(x=>x.id===S.q.id),qs=cur?quizzesOf(cur.test_id):[];
-  el.innerHTML=qs.map(q=>`<button class="chip" type="button" data-act="quiz" data-id="${esc(q.id)}" aria-pressed="${q.id===S.q.id}">${esc(q.title)}</button>`).join('');
+  el.innerHTML=qs.map(q=>`<button class="chip" type="button" data-act="quiz" data-id="${esc(q.id)}" aria-pressed="${q.id===S.q.id}">${passed(q,S.me.id)?'✓ ':''}${esc(q.title)}</button>`).join('');
 }
 function renderPlayer(){
   const el=$('player');if(!el)return;
@@ -340,7 +389,32 @@ async function nextQ(){
   const Q=S.q,qz=S.quizzes.find(x=>x.id===Q.id),n=validQs(qz).length;
   Q.i++;Q.picked=-1;if(Q.i>=n)Q.done=true;
   renderPlayer();
-  if(Q.done){try{const r=await api.insert('quiz_results',{quiz_id:qz.id,score:Q.score,total:n});S.results.push(r);renderPlayer()}catch(e){toast('Dein Ergebnis konnte nicht gespeichert werden.')}}
+  if(Q.done){try{const was=passed(qz,S.me.id),r=await api.insert('quiz_results',{quiz_id:qz.id,score:Q.score,total:n});S.results.push(r);renderPlayer();renderQuizSel();paintProg();if(!was&&passed(qz,S.me.id))toast('Quiz geschafft! Das zählt jetzt für deinen Lernfortschritt.')}catch(e){toast('Dein Ergebnis konnte nicht gespeichert werden.')}}
+}
+
+/* ---------- KI-Lernhelfer ---------- */
+const KI_SUG=['Erklär mir das Thema einfach','Gib mir 3 Übungsaufgaben mit Lösung','Was muss ich mir für den Test merken?'];
+// Antwort der KI sicher anzeigen: erst alles escapen, dann nur **fett** und Überschriften-Zeichen umwandeln.
+const fmtAi=s=>paras(s).replace(/\*\*([^*<]+)\*\*/g,'<b>$1</b>').replace(/(^|<p>|<br>)#{1,4}\s*/g,'$1');
+function kiLog(id){
+  const log=S.ki[id]||[];
+  const items=log.map(m=>m.role==='user'?`<div class="kim me"><p>${esc(m.content)}</p></div>`:`<div class="kim ai">${fmtAi(m.content)}</div>`).join('');
+  return (items||'<p class="hint">Noch keine Frage gestellt. Tipp auf einen Vorschlag oder schreib unten deine eigene Frage.</p>')+(S.kiBusy===id?'<div class="kim ai wait"><p>KI denkt nach …</p></div>':'');
+}
+function paintKi(id){const el=$('kilog');if(el){el.innerHTML=kiLog(id);el.scrollTop=el.scrollHeight}}
+// Antwort aus dem KI-Quiz in das Format des Quiz-Formulars bringen (Code-Blöcke und Nummern weg).
+const cleanQuiz=s=>String(s||'').replace(/```[a-z]*\n?/gi,'').split('\n').map(l=>{const x=l.trim();return /^[+\->]/.test(x)?x:x.replace(/^(\d+[.)]|Frage\s*\d+\s*[:.)]?)\s*/i,'')}).join('\n');
+async function kiQuiz(id,b){
+  if(S.kiBusy)return;S.kiBusy='quiz';const o=b.textContent;b.disabled=true;b.textContent='KI denkt nach …';
+  try{
+    const r=await api.ki({art:'quiz',test_id:id,anzahl:5}),qs=parseQ(cleanQuiz(r&&r.text));
+    if(!qs.length){toast('Die KI hat kein brauchbares Quiz geliefert. Versuch es nochmal.');return}
+    const ta=$('qText'),tt=$('qTitle'),t=S.tests.find(x=>x.id===id),ser=serQ(qs);
+    if(ta)ta.value=ta.value.trim()?ta.value.trim()+'\n\n'+ser:ser;
+    if(tt&&!tt.value.trim()&&t)tt.value=('KI-Quiz: '+t.title).slice(0,100);
+    toast(`${qs.length} ${qs.length===1?'Frage':'Fragen'} eingefügt. Bitte prüfen und dann „Quiz speichern“.`);
+  }catch(e){toast(errText(e))}
+  finally{S.kiBusy=false;if(b.isConnected){b.disabled=false;b.textContent=o}}
 }
 
 /* ---------- Forum ---------- */
@@ -446,18 +520,29 @@ function dashTest(id){
     <form id="fQuiz" class="card g1" autocomplete="off" data-test="${esc(id)}" data-id=""><h3 id="fQuizH">Quiz anlegen</h3>
       <label class="fld" for="qTitle">Titel<input id="qTitle" type="text" maxlength="100" required placeholder="z. B. Übung ${esc(t.title)}"></label>
       <label class="fld" for="qText">Fragen <span class="hint">Frage in eine Zeile, darunter „+“ vor die richtige und „-“ vor jede falsche Antwort, „&gt;“ für eine Erklärung. Leerzeile zwischen den Fragen.</span><textarea id="qText" rows="12" required placeholder="Was ist 3 · 4?&#10;+ 12&#10;- 7&#10;- 34&#10;&gt; Drei Vierer sind zwölf.&#10;&#10;Nächste Frage …"></textarea></label>
-      <div class="row" style="margin-top:0"><button class="btn pri">Quiz speichern</button><button class="btn" type="reset">Leeren</button></div></form>
+      <div class="row" style="margin-top:0"><button class="btn pri">Quiz speichern</button><button class="btn" type="button" data-act="kiquiz" data-id="${esc(id)}">Mit KI vorschlagen</button><button class="btn" type="reset">Leeren</button></div>
+      <p class="hint">„Mit KI vorschlagen“ schreibt 5 Fragen aus Thema, „Was drankommt“ und deinen Texten ins Feld. Prüf sie, bevor du speicherst.</p></form>
   </div><div>
     <h3>Lernmaterial (${mats.length})</h3><ul class="alist" style="margin-top:12px">${mats.length?mats.map(m=>`<li><div class="info"><b><span class="tag">${KL[m.kind]||esc(m.kind)}</span>${esc(m.title||'(ohne Titel)')}</b><span>${esc(mdesc(m))}</span></div><div class="acts"><button class="btn sm del" type="button" data-act="del" data-t="materials" data-id="${esc(m.id)}">Löschen</button></div></li>`).join(''):'<li class="empty">Noch kein Material. Links Video, Bild oder Text hinzufügen.</li>'}</ul>
     <h3 style="margin-top:26px">Quiz (${qs.length})</h3><ul class="alist" style="margin-top:12px">${qs.length?qs.map(q=>`<li><div class="info"><b>${esc(q.title)}</b><span>${validQs(q).length} Fragen</span></div><div class="acts"><button class="btn sm" type="button" data-act="eq" data-id="${esc(q.id)}">Ändern</button><button class="btn sm del" type="button" data-act="del" data-t="quizzes" data-id="${esc(q.id)}">Löschen</button></div></li>`).join(''):'<li class="empty">Noch kein Quiz.</li>'}</ul>
+    <h3 style="margin-top:26px">Lernfortschritt der Klasse</h3><ul class="alist clist" style="margin-top:12px">${klasseHtml(id)}</ul>
     <details style="margin-top:26px"><summary>Datum, Thema oder Fach ändern</summary>${testForm(t)}</details>
   </div></div>`;
 }
+function klasseHtml(id){
+  if(!progOf(id).total)return '<li class="empty">Sobald es Material oder ein Quiz gibt, siehst du hier, wie weit alle sind.</li>';
+  const rows=S.profiles.filter(p=>p.approved).map(p=>({p,pr:progOf(id,p.id)})).sort((a,b)=>b.pr.pct-a.pr.pct||nameOf(a.p).localeCompare(nameOf(b.p)));
+  return rows.map(({p,pr})=>`<li><div class="info"><b>${esc(nameOf(p))}</b><span>${pr.done} von ${pr.total} erledigt</span></div><span class="pct">${pmini(pr)}${pr.pct} %</span></li>`).join('');
+}
 function dashKonten(){
   const pend=S.profiles.filter(p=>!p.approved).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
-  const mem=S.profiles.filter(p=>p.approved).sort((a,b)=>a.username.localeCompare(b.username));
-  return `<div class="adm-grid"><div><h3>Warten auf Freischaltung (${pend.length})</h3><ul class="alist" style="margin-top:12px">${pend.length?pend.map(p=>`<li><div class="info"><b>${esc(p.username)}</b><span>registriert ${ago(p.created_at)}</span></div><div class="acts"><button class="btn sm pri" type="button" data-act="approve" data-id="${esc(p.id)}">Freischalten</button><button class="btn sm del" type="button" data-act="del" data-t="profiles" data-id="${esc(p.id)}">Ablehnen</button></div></li>`).join(''):'<li class="empty">Gerade wartet niemand. Neue Konten erscheinen hier.</li>'}</ul></div>
-  <div><h3>Freigeschaltet (${mem.length})</h3><ul class="alist" style="margin-top:12px">${mem.map(p=>{const self=p.id===S.me.id;return `<li><div class="info"><b>${esc(p.username)}${p.role==='admin'?'<span class="tag adm">Admin</span>':''}${self?'<span class="tag">du</span>':''}</b><span>dabei seit ${dayOf(p.created_at)}</span></div>${self?'':`<div class="acts"><button class="btn sm" type="button" data-act="role" data-id="${esc(p.id)}" data-v="${p.role==='admin'?'student':'admin'}">${p.role==='admin'?'Admin entfernen':'Zum Admin machen'}</button><button class="btn sm del" type="button" data-act="block" data-id="${esc(p.id)}">Sperren</button></div>`}</li>`}).join('')}</ul></div></div>`;
+  const mem=S.profiles.filter(p=>p.approved).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
+  const login=p=>nameOf(p)!==p.username?`Anmeldename: ${esc(p.username)} · `:'';
+  const renBtn=p=>`<button class="btn sm" type="button" data-act="rename" data-id="${esc(p.id)}">Name ändern</button>`;
+  // Formular zum Umbenennen ersetzt die Knöpfe der Zeile, solange es offen ist.
+  const renForm=p=>{const id=esc(p.id);return `<form class="rform" data-id="${id}" autocomplete="off"><label class="sr" for="rn-${id}">Neuer Name für ${esc(p.username)}</label><input id="rn-${id}" type="text" maxlength="40" value="${esc(p.display_name||'')}" placeholder="${esc(p.username)}"><button class="btn sm pri">Speichern</button><button class="btn sm" type="button" data-act="rename" data-id="">Abbrechen</button><span class="hint" style="flex-basis:100%">Leer lassen = Anmeldename. Anmelden geht weiter mit „${esc(p.username)}“.</span></form>`};
+  return `<div class="adm-grid"><div><h3>Warten auf Freischaltung (${pend.length})</h3><ul class="alist" style="margin-top:12px">${pend.length?pend.map(p=>`<li><div class="info"><b>${esc(nameOf(p))}</b><span>${login(p)}registriert ${ago(p.created_at)}</span></div>${S.renaming===p.id?renForm(p):`<div class="acts"><button class="btn sm pri" type="button" data-act="approve" data-id="${esc(p.id)}">Freischalten</button>${renBtn(p)}<button class="btn sm del" type="button" data-act="del" data-t="profiles" data-id="${esc(p.id)}">Ablehnen</button></div>`}</li>`).join(''):'<li class="empty">Gerade wartet niemand. Neue Konten erscheinen hier.</li>'}</ul></div>
+  <div><h3>Freigeschaltet (${mem.length})</h3><ul class="alist" style="margin-top:12px">${mem.map(p=>{const self=p.id===S.me.id;return `<li><div class="info"><b>${esc(nameOf(p))}${p.role==='admin'?'<span class="tag adm">Admin</span>':''}${self?'<span class="tag">du</span>':''}</b><span>${login(p)}dabei seit ${dayOf(p.created_at)}</span></div>${S.renaming===p.id?renForm(p):`<div class="acts">${renBtn(p)}${self?'':`<button class="btn sm" type="button" data-act="role" data-id="${esc(p.id)}" data-v="${p.role==='admin'?'student':'admin'}">${p.role==='admin'?'Admin entfernen':'Zum Admin machen'}</button><button class="btn sm del" type="button" data-act="block" data-id="${esc(p.id)}">Sperren</button>`}</div>`}</li>`}).join('')}</ul></div></div>`;
 }
 function dashKlasse(){
   const n={k:S.profiles.filter(p=>p.approved).length,t:S.tests.length,m:S.materials.length,q:S.quizzes.length,p:S.posts.length};
@@ -475,10 +560,11 @@ const serQ=qs=>validQs({questions:qs}).map(q=>[q.q,...q.a.map((t,i)=>(i===q.c?'+
 
 /* ---------- Laden ---------- */
 async function loadAll(){
-  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key']];
+  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress']];
   const r=await Promise.all(T.map(([t,o])=>api.all(t,o).catch(e=>{console.warn('Laden fehlgeschlagen:',t,e);return []})));
   [S.profiles,S.tests,S.materials,S.quizzes,S.results,S.posts,S.comments,S.votes]=r;
   S.settings=Object.fromEntries((r[8]||[]).map(x=>[x.key,x.value]));
+  S.progress=r[9]||[];
   const me=S.profiles.find(p=>p.id===(S.me&&S.me.id));if(me)S.me=me;
   const paths=S.materials.map(x=>x.storage_path).filter(Boolean);
   S.urls=paths.length?await api.urls(paths).catch(()=>({})):{};
@@ -521,12 +607,13 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='atab'){S.authTab=id;renderAuth()}
-  else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';location.hash='';start()}
+  else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];location.hash='';start()}
   else if(a==='recheck')start(true);
   else if(a==='filter'){S.filter=id;route()}
   else if(a==='fsort'){S.fsort=id;route()}
   else if(a==='newpost'){S.newPost=!S.newPost;route()}
   else if(a==='toquiz'){const q=$('quiz');if(q)q.scrollIntoView({behavior:smooth(),block:'start'})}
+  else if(a==='toki'){const k=$('ki');if(k){k.scrollIntoView({behavior:smooth(),block:'start'});const ta=$('kiFrage');if(ta)ta.focus({preventScroll:true})}}
   else if(a==='quiz'){startQuiz(id);renderQuizSel();renderPlayer()}
   else if(a==='pick')pick(+id);
   else if(a==='next')nextQ();
@@ -538,6 +625,10 @@ document.addEventListener('click',e=>{
   else if(a==='approve')setProfile(id,{approved:true},'Konto freigeschaltet.');
   else if(a==='block')setProfile(id,{approved:false},'Konto gesperrt. Es steht jetzt unter „Warten auf Freischaltung“.');
   else if(a==='role')setProfile(id,{role:b.dataset.v},b.dataset.v==='admin'?'Ist jetzt Admin.':'Ist jetzt kein Admin mehr.');
+  else if(a==='rename'){S.renaming=id||null;route();const el=id&&$('rn-'+id);if(el){el.focus();el.select()}}
+  else if(a==='mark')mark(id);
+  else if(a==='kisug'){const ta=$('kiFrage'),f=$('fKi');if(ta&&f&&!S.kiBusy){ta.value=b.dataset.q||'';f.requestSubmit()}}
+  else if(a==='kiquiz')kiQuiz(id,b);
   else if(a==='del'){if(b.dataset.armed)doDelete(b.dataset.t,id);else{b.dataset.armed='1';const o=b.textContent;b.textContent='Wirklich löschen?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},4000)}}
   else if(a==='eq'){const q=S.quizzes.find(x=>x.id===id),f=$('fQuiz');if(q&&f){f.dataset.id=q.id;$('qTitle').value=q.title;$('qText').value=serQ(q.questions||[]);$('fQuizH').textContent='Quiz ändern';f.scrollIntoView({behavior:smooth(),block:'start'})}}
 });
@@ -594,6 +685,21 @@ document.addEventListener('submit',async e=>{
       busy(true);
       if(id)await api.update('quizzes',id,data);else await api.insert('quizzes',data);
       f.reset();f.dataset.id='';toast(`Quiz mit ${qs.length} ${qs.length===1?'Frage':'Fragen'} gespeichert.`);await reload();
+    }else if(f.classList.contains('rform')){
+      const id=f.dataset.id,v=f.querySelector('input').value.trim().replace(/\s+/g,' '),low=v.toLowerCase();
+      if(v.length>40){toast('Der Name darf höchstens 40 Zeichen haben.');return}
+      if(v&&S.profiles.some(p=>p.id!==id&&(nameOf(p).toLowerCase()===low||p.username.toLowerCase()===low))){toast('Diesen Namen hat schon jemand. Nimm einen anderen.');return}
+      busy(true);await api.update('profiles',id,{display_name:v||null});S.renaming=null;toast(v?'Name geändert.':'Name zurückgesetzt.');await reload();
+    }else if(f.id==='fKi'){
+      const ta=$('kiFrage'),frage=ta.value.trim(),tid=f.dataset.test;if(!frage||S.kiBusy)return;
+      const log=S.ki[tid]=S.ki[tid]||[],verlauf=log.slice(-6);
+      log.push({role:'user',content:frage});ta.value='';S.kiBusy=tid;paintKi(tid);busy(true);
+      try{
+        const r=await api.ki({art:'frage',test_id:tid,frage,verlauf});
+        log.push({role:'assistant',content:String(r&&r.text||'').trim()||'Die KI hat nichts geantwortet. Versuch es nochmal.'});
+        if(r&&typeof r.rest==='number'&&r.rest>=0&&r.rest<=3)toast(r.rest?`Du hast heute noch ${r.rest} KI-${r.rest===1?'Frage':'Fragen'}.`:'Das war deine letzte KI-Frage für heute.');
+      }catch(err){log.pop();if(!ta.value)ta.value=frage;throw err}
+      finally{S.kiBusy=false;paintKi(tid)}
     }else if(f.id==='fKlasse'){
       busy(true);await api.setSetting('klasse',$('kName').value.trim());toast('Gespeichert.');await reload();
     }else if(f.id==='fPost'){

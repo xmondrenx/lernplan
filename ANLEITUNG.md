@@ -101,10 +101,44 @@ Zum Ändern lädst du später unter **Deploys** einfach den ganzen Ordner neu ho
     ```
 
     `+` steht vor der richtigen Antwort, `-` vor jeder falschen und `>` vor einer Erklärung (freiwillig). Zwischen zwei Fragen kommt eine Leerzeile.
+
+    **Mit KI vorschlagen** schreibt 5 Fragen aus Thema, „Was drankommt“ und deinen Texten ins Feld. Prüf sie und klick dann **Quiz speichern**.
+  - **Lernfortschritt der Klasse**: Unten auf der Inhalte-Seite siehst du, wie weit jedes Mitglied bei diesem Test ist.
 - **Dashboard → Konten**: Konten freischalten, ablehnen, sperren oder zum Admin machen.
+  **Name ändern** setzt den Namen, den alle sehen (auch deinen eigenen). Angemeldet wird weiter mit dem alten Benutzernamen.
+  Feld leer lassen = wieder der Benutzername.
 - **Dashboard → Klasse**: Den Klassennamen eintragen. Er steht dann oben auf der Startseite.
 
-Für alle anderen zeigt die Startseite die anstehenden Tests. Ein Klick auf einen Test öffnet seine Seite mit Videos, Bildern, Texten und dem Quiz.
+Für alle anderen zeigt die Startseite die anstehenden Tests mit ihrem Lernfortschritt. Ein Klick auf einen Test öffnet seine Seite:
+
+- **Lernmaterial** (Videos, Bilder, Texte): Unter jedem Material steht **Als gelernt abhaken**.
+- **Dein Lernfortschritt**: Balken oben auf der Testseite. Er zählt abgehakte Materialien und jedes Quiz, das einmal mit mindestens 80 % geschafft wurde.
+- **KI-Lernhelfer**: Fragen zum Stoff stellen. Die KI kennt Thema, „Was drankommt“ und die Texte.
+- **Quiz**.
+
+---
+
+## 7. KI einschalten (OpenRouter, kostenlos)
+
+Die KI läuft über die Supabase-Funktion `ki`. Dein OpenRouter-Schlüssel liegt **nur in Supabase**, nie auf der Website oder bei GitHub.
+
+1. Auf <https://openrouter.ai> anmelden, oben rechts **Keys** öffnen und **Create Key** klicken (Name z. B. `lernplan`).
+   Den Schlüssel kopieren, er beginnt mit `sk-or-`.
+2. In Supabase links **Edge Functions → Secrets** öffnen.
+3. Bei **Add new secret**: Name `OPENROUTER_API_KEY`, Value = dein Schlüssel. **Save** klicken.
+4. Fertig. Auf einer Testseite unter **KI-Lernhelfer** eine Frage stellen.
+
+Gut zu wissen:
+
+- **Limits**: Ein Gratis-Konto bei OpenRouter erlaubt **50 KI-Anfragen pro Tag für alle zusammen** (20 pro Minute).
+  Wer einmal 10 $ Guthaben kauft, bekommt 1000 pro Tag (die Gratis-Modelle kosten trotzdem nichts).
+  Zusätzlich hat jede Person 10 Fragen pro Tag. Die Zahl steht in `setup.sql` bei `grenze`.
+- **Datenschutz**: Kostenlose Modelle dürfen Anfragen speichern. Deshalb keine Namen, Adressen oder anderes Persönliches eingeben.
+- **Fehlermeldung mit „OpenRouter: …“**: Der Text in Klammern sagt, was OpenRouter stört.
+  Steht dort etwas von *data policy* oder *privacy*, dann bei OpenRouter unter **Settings → Privacy** die kostenlosen Modelle erlauben.
+- **Modelle**: Standard ist `google/gemma-4-31b-it:free`, ersatzweise `openrouter/free`.
+  Andere Modelle trägst du als Secret `OPENROUTER_MODELLE` ein (höchstens 3, mit Komma getrennt).
+- Der Code der Funktion liegt in `supabase/functions/ki/index.ts`.
 
 ---
 

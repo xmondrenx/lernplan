@@ -255,6 +255,39 @@ button.th{border:0;padding:0;width:100%;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;z-index:20;max-width:calc(100% - 32px)}
 .toast:empty{display:none}
 
+/* Lernfortschritt */
+.prog{margin-top:20px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.12);max-width:560px}
+.prog .ph2{display:flex;justify-content:space-between;align-items:baseline;gap:4px 14px;flex-wrap:wrap;font-size:15px;color:#dfe3ff}
+.prog .ph2 b{font:600 17px var(--d);color:#fff}
+.prog .track{margin:10px 0 0;background:rgba(255,255,255,.25)}
+.prog .track i{background:var(--hl)}
+.prog .msg{font-size:15px;margin-top:8px;color:#fff}
+.done-btn{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:600 15px var(--d);cursor:pointer}
+.done-btn:hover{border-color:var(--ok)}
+.done-btn[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--onacc)}
+.mat.done h3::after{content:" ✓";color:var(--ok)}
+.pmini{display:inline-block;width:72px;height:7px;border-radius:99px;background:var(--line);overflow:hidden;vertical-align:middle}
+.pmini i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.pct{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:700}
+.nx .ptxt{margin-top:6px;color:#dfe3ff;display:flex;align-items:center;gap:10px}
+.nx .ptxt .pmini{background:rgba(255,255,255,.25)}
+.nx .ptxt .pmini i{background:var(--hl)}
+.clist .pct{min-width:150px;justify-content:flex-end}
+.clist .pmini{width:110px}
+
+/* KI-Lernhelfer */
+.prog:empty{display:none}
+.kibox{gap:14px}
+.kilog{display:grid;gap:10px;max-height:480px;overflow:auto;padding:2px}
+.kim{max-width:88%;padding:10px 14px;border-radius:14px;display:grid;gap:8px;overflow-wrap:anywhere}
+.kim.me{justify-self:end;background:var(--acc);color:var(--onacc);border-bottom-right-radius:4px}
+.kim.ai{justify-self:start;background:var(--paper);border:1.5px solid var(--line);border-bottom-left-radius:4px}
+.kim.wait{color:var(--mut)}
+.kiform{display:flex;gap:8px;align-items:flex-end}
+.kiform textarea{flex:1;min-height:48px}
+.rform{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%}
+.rform input{flex:1 1 180px;width:auto}
+
 @media(max-width:860px){
 .hin{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "n"}
 .adm-grid{grid-template-columns:minmax(0,1fr)}

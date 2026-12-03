@@ -204,4 +204,57 @@ drop policy if exists material_loeschen on storage.objects;
 create policy material_loeschen on storage.objects for delete to authenticated
   using (bucket_id = 'material' and public.is_admin());
 
+-- ---------- Anzeigename (nur Admins ändern ihn) -------------------------
+-- Der Anmeldename (username) bleibt immer gleich. Angezeigt wird display_name, falls gesetzt.
+alter table public.profiles add column if not exists display_name text
+  check (display_name is null or char_length(display_name) between 1 and 40);
+
+-- ---------- Lernfortschritt ---------------------------------------------
+-- Eine Zeile = "Diese Person hat dieses Material gelernt". Quiz-Fortschritt kommt aus quiz_results.
+create table if not exists public.progress (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  material_id uuid not null references public.materials(id) on delete cascade,
+  created_at  timestamptz not null default now(),
+  unique (user_id, material_id)
+);
+alter table public.progress enable row level security;
+drop policy if exists progress_lesen on public.progress;
+create policy progress_lesen on public.progress for select to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists progress_schreiben on public.progress;
+create policy progress_schreiben on public.progress for insert to authenticated with check (public.is_approved() and user_id = auth.uid());
+drop policy if exists progress_loeschen on public.progress;
+create policy progress_loeschen on public.progress for delete to authenticated using (user_id = auth.uid());
+
+-- ---------- KI: Tageslimit pro Person -----------------------------------
+-- Nur die Funktion ki_anfrage() schreibt hier (keine Policies = kein direkter Zugriff).
+create table if not exists public.ki_nutzung (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.ki_nutzung enable row level security;
+
+-- Zählt eine KI-Anfrage. Ergebnis: verbleibende Anfragen (>= 0), -1 = nicht freigeschaltet, -2 = Limit erreicht.
+create or replace function public.ki_anfrage() returns integer
+language plpgsql security definer set search_path = '' as $$
+declare
+  grenze constant integer := 10;
+  n integer;
+begin
+  if not public.is_approved() then return -1; end if;
+  select count(*) into n from public.ki_nutzung
+   where user_id = auth.uid() and created_at > now() - interval '24 hours';
+  if public.is_admin() then
+    insert into public.ki_nutzung (user_id) values (auth.uid());
+    return 99;
+  end if;
+  if n >= grenze then return -2; end if;
+  insert into public.ki_nutzung (user_id) values (auth.uid());
+  return grenze - n - 1;
+end;
+$$;
+revoke execute on function public.ki_anfrage() from public, anon;
+grant execute on function public.ki_anfrage() to authenticated;
+
 -- Fertig. Als Nächstes: config.js ausfüllen und dich als "admin" registrieren (siehe ANLEITUNG.md).
