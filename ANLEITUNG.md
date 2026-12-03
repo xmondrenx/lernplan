@@ -1,0 +1,126 @@
+# Lernplan der Klasse – so richtest du die Website ein
+
+Die Website besteht aus vier Dateien: `index.html`, `style.css`, `app.js` und `config.js`.
+Konten, Tests, Material, Quiz und Forum speichert sie in **Supabase**, einem kostenlosen Online-Dienst.
+Online steht sie auf **GitHub Pages**, ebenfalls kostenlos.
+
+---
+
+## 1. Supabase-Projekt anlegen
+
+1. Auf <https://supabase.com> gehen, oben rechts **Sign in** (oder **Start your project**) und ein kostenloses Konto anlegen.
+2. **New project** klicken.
+   - Name: z. B. `lernplan`
+   - Database Password: selbst ausdenken und aufschreiben. Die Website braucht es nicht.
+   - Region: **Central EU (Frankfurt)**
+   - Plan: **Free**
+3. **Create new project** klicken und ungefähr 2 Minuten warten.
+
+## 2. Datenbank einrichten
+
+1. Links auf **SQL Editor** klicken, dann **New query**.
+2. Den kompletten Inhalt von `setup.sql` hineinkopieren.
+3. **Run** klicken. Unten muss **Success. No rows returned** stehen.
+
+Das Skript legt die Tabellen und Zugriffsregeln an, dazu den privaten Speicher für Videos und Bilder.
+Es darf auch mehrmals laufen.
+
+## 3. Anmeldung einstellen (wichtig!)
+
+Links auf **Authentication** gehen, dann **Sign In / Providers** öffnen (heißt manchmal nur **Providers**) und dort **Email**:
+
+- **Confirm email**: **ausschalten**. Die Website arbeitet nur mit Benutzername und Passwort, E-Mails werden nicht verschickt.
+- **Allow new users to sign up**: **eingeschaltet** lassen.
+- **Save** klicken.
+
+Registriert sich die ganze Klasse gleichzeitig im Schul-WLAN und erscheint „Zu viele Versuche“, dann unter **Authentication → Rate Limits** den Wert für Anmeldungen und Registrierungen erhöhen.
+
+## 4. Zugangsdaten in `config.js` eintragen
+
+1. Oben im Projekt auf **Connect** klicken oder **Project Settings → API Keys** öffnen.
+2. Kopieren:
+   - **Project URL**, z. B. `https://abcdefghijkl.supabase.co`
+   - **Publishable key**, beginnt mit `sb_publishable_`. In älteren Projekten heißt er **anon public**.
+3. Beides in `config.js` zwischen die Anführungszeichen setzen:
+
+```js
+window.LERNPLAN_CONFIG = {
+  url: 'https://abcdefghijkl.supabase.co',
+  key: 'sb_publishable_…'
+};
+```
+
+> **Niemals** den **secret**- oder **service_role**-Key eintragen! Der Publishable key darf öffentlich sein,
+> denn die Zugriffsregeln aus `setup.sql` schützen die Daten.
+
+## 5. Website online stellen
+
+**So läuft sie jetzt:** auf GitHub Pages unter <https://xmondrenx.github.io/lernplan/>
+(Repository `xmondrenx/lernplan`). Zum Ändern eine Datei im Repository bearbeiten und speichern (Commit).
+Nach etwa 1 Minute ist die neue Version online.
+
+**Alternative: Netlify Drop**
+
+1. <https://app.netlify.com/drop> öffnen.
+2. Den Ordner `lernplan-website` auf die Seite ziehen.
+3. Du bekommst einen Link wie `https://irgendwas-123.netlify.app`.
+
+Ohne Netlify-Konto bleibt die Seite nur kurz online. Leg ein kostenloses Konto an und übernimm die Seite (**Claim site**), dann bleibt sie dauerhaft. Unter **Site configuration → Change site name** kannst du einen schöneren Namen wählen.
+
+Zum Ändern lädst du später unter **Deploys** einfach den ganzen Ordner neu hoch.
+
+## 6. Admin-Konto anlegen und Klasse einladen
+
+1. Die Website öffnen, **Konto erstellen** wählen.
+2. Als Benutzername **`admin`** eintragen, dazu dein Passwort. **Mach das zuerst, bevor du den Link teilst!**
+   Das Konto `admin` ist automatisch Admin und sofort freigeschaltet.
+3. Den Link an die Klasse schicken. Alle erstellen ihr eigenes Konto mit Benutzername und Passwort.
+4. Neue Konten erscheinen bei dir unter **Dashboard → Konten**. Dort **Freischalten** klicken.
+   Ein gelbes Zählerchen in der Navigation zeigt, wie viele Konten warten.
+
+---
+
+## So benutzt du das Dashboard
+
+- **Dashboard → Tests**: Unter „Neuer Test“ Fach, Art, Datum, Thema und „Was drankommt“ eintragen.
+  Danach öffnet sich sofort die Seite für die Inhalte.
+- **Inhalte** eines Tests:
+  - **Video**: Datei hochladen (MP4 oder WebM, höchstens 50 MB) oder einen Link eintragen, z. B. YouTube.
+  - **Bild**: JPG, PNG, WebP oder GIF hochladen.
+  - **Text**: Titel und Text. Eine Leerzeile beginnt einen neuen Absatz, Links mit `https://` werden anklickbar.
+  - **Quiz**: Fragen in diesem Format eintragen:
+
+    ```
+    Was ist 3 · 4?
+    + 12
+    - 7
+    - 34
+    > Drei Vierer sind zwölf.
+
+    Nächste Frage …
+    ```
+
+    `+` steht vor der richtigen Antwort, `-` vor jeder falschen und `>` vor einer Erklärung (freiwillig). Zwischen zwei Fragen kommt eine Leerzeile.
+- **Dashboard → Konten**: Konten freischalten, ablehnen, sperren oder zum Admin machen.
+- **Dashboard → Klasse**: Den Klassennamen eintragen. Er steht dann oben auf der Startseite.
+
+Für alle anderen zeigt die Startseite die anstehenden Tests. Ein Klick auf einen Test öffnet seine Seite mit Videos, Bildern, Texten und dem Quiz.
+
+---
+
+## Gut zu wissen
+
+- **Benutzernamen**: 3 bis 20 Zeichen aus a–z, 0–9, Punkt, Minus oder Unterstrich, ohne Umlaute und Leerzeichen.
+  Groß- und Kleinschreibung spielt beim Anmelden keine Rolle.
+  Intern speichert Supabase jedes Konto als `benutzername@<dein-projekt>.supabase.co`.
+  Das ist keine echte E-Mail-Adresse, und es wird nichts verschickt.
+- **Speicher**: Der kostenlose Plan hat 1 GB für Videos und Bilder, eine Datei darf höchstens 50 MB groß sein.
+  Lange Videos lädst du bei YouTube als „nicht gelistet“ hoch und trägst den Link ein.
+- **Pause**: Benutzt eine Woche lang niemand die Seite, pausiert Supabase das Projekt.
+  Dann im Supabase-Dashboard beim Projekt auf **Restore** klicken.
+- **Passwort vergessen**: Ein Zurücksetzen per E-Mail gibt es nicht. Lösung: In Supabase unter
+  **Authentication → Users** das Konto löschen. Danach registriert sich die Person mit demselben Namen neu,
+  und du schaltest sie wieder frei. Ihre Forenbeiträge gehen dabei verloren.
+- **Abgelehnte Konten**: „Ablehnen“ entfernt das Profil, der Benutzername bleibt aber belegt.
+  Soll er wieder frei werden, das Konto zusätzlich unter **Authentication → Users** löschen.
+- **Dein Admin-Passwort** steht in keiner Datei. Gib es niemandem und schreib es nicht in `config.js`.

@@ -1,0 +1,207 @@
+-- =====================================================================
+--  Lernplan der Klasse – Datenbank einrichten
+--  In Supabase: SQL Editor → "New query" → diesen ganzen Text einfügen → "Run".
+--  Das Skript darf mehrmals laufen (es überschreibt nichts, was schon da ist).
+-- =====================================================================
+
+-- ---------- Konten ----------------------------------------------------
+create table if not exists public.profiles (
+  id         uuid primary key references auth.users(id) on delete cascade,
+  username   text not null check (char_length(username) between 2 and 30),
+  role       text not null default 'student' check (role in ('student', 'admin')),
+  approved   boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create unique index if not exists profiles_username_lower on public.profiles (lower(username));
+
+-- Ist die angemeldete Person freigeschaltet? Ist sie Admin?
+create or replace function public.is_approved() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select p.approved from public.profiles p where p.id = auth.uid()), false)
+$$;
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select p.approved and p.role = 'admin' from public.profiles p where p.id = auth.uid()), false)
+$$;
+
+-- Bei jeder Registrierung ein Profil anlegen.
+-- Wer sich mit dem Benutzernamen "admin" registriert, wird automatisch Admin und ist sofort freigeschaltet.
+-- Alle anderen warten, bis ein Admin sie freischaltet.
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  uname text;
+  is_boss boolean;
+begin
+  uname := left(coalesce(nullif(trim(new.raw_user_meta_data ->> 'username'), ''), split_part(new.email, '@', 1)), 30);
+  is_boss := lower(uname) = 'admin';
+  insert into public.profiles (id, username, role, approved)
+  values (new.id, uname, case when is_boss then 'admin' else 'student' end, is_boss);
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- ---------- Inhalte (nur Admins dürfen ändern) ------------------------
+create table if not exists public.settings (
+  key   text primary key,
+  value text not null default ''
+);
+
+create table if not exists public.tests (
+  id         uuid primary key default gen_random_uuid(),
+  subject    text not null,
+  kind       text not null default 'Test',
+  title      text not null,
+  date       date not null,
+  topics     text[] not null default '{}',
+  created_at timestamptz not null default now()
+);
+
+-- Lernmaterial zu einem Test: Video (Datei oder YouTube-Link), Bild oder Text
+create table if not exists public.materials (
+  id           uuid primary key default gen_random_uuid(),
+  test_id      uuid not null references public.tests(id) on delete cascade,
+  kind         text not null check (kind in ('video', 'bild', 'text')),
+  title        text not null default '',
+  body         text check (body is null or char_length(body) <= 20000),
+  url          text,
+  storage_path text,
+  created_at   timestamptz not null default now()
+);
+
+create table if not exists public.quizzes (
+  id         uuid primary key default gen_random_uuid(),
+  test_id    uuid not null references public.tests(id) on delete cascade,
+  title      text not null,
+  questions  jsonb not null default '[]',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.quiz_results (
+  id         uuid primary key default gen_random_uuid(),
+  quiz_id    uuid not null references public.quizzes(id) on delete cascade,
+  user_id    uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  score      int not null,
+  total      int not null,
+  created_at timestamptz not null default now()
+);
+
+-- ---------- Forum ------------------------------------------------------
+create table if not exists public.posts (
+  id         uuid primary key default gen_random_uuid(),
+  subject    text not null default 'Allgemein',
+  title      text not null check (char_length(title) between 1 and 150),
+  body       text not null check (char_length(body) between 1 and 5000),
+  author_id  uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.comments (
+  id         uuid primary key default gen_random_uuid(),
+  post_id    uuid not null references public.posts(id) on delete cascade,
+  parent_id  uuid references public.comments(id) on delete cascade,
+  body       text not null check (char_length(body) between 1 and 3000),
+  author_id  uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.votes (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  post_id    uuid references public.posts(id) on delete cascade,
+  comment_id uuid references public.comments(id) on delete cascade,
+  value      smallint not null check (value in (-1, 1)),
+  created_at timestamptz not null default now(),
+  check ((post_id is null) <> (comment_id is null)),
+  unique (user_id, post_id),
+  unique (user_id, comment_id)
+);
+
+-- ---------- Zugriffsregeln (Row Level Security) ------------------------
+alter table public.profiles enable row level security;
+drop policy if exists profiles_lesen on public.profiles;
+create policy profiles_lesen on public.profiles for select to authenticated
+  using (id = auth.uid() or public.is_admin() or (approved and public.is_approved()));
+drop policy if exists profiles_admin_aendern on public.profiles;
+create policy profiles_admin_aendern on public.profiles for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists profiles_admin_loeschen on public.profiles;
+create policy profiles_admin_loeschen on public.profiles for delete to authenticated
+  using (public.is_admin());
+
+-- Tests, Material, Quiz, Einstellungen: alle Freigeschalteten lesen, nur Admins ändern
+do $$
+declare t text;
+begin
+  foreach t in array array['settings', 'tests', 'materials', 'quizzes'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists %I on public.%I', t || '_lesen', t);
+    execute format('create policy %I on public.%I for select to authenticated using (public.is_approved())', t || '_lesen', t);
+    execute format('drop policy if exists %I on public.%I', t || '_admin', t);
+    execute format('create policy %I on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t || '_admin', t);
+  end loop;
+end $$;
+
+-- Forum: Freigeschaltete lesen und schreiben; eigene Beiträge ändern/löschen; Admins löschen alles
+do $$
+declare t text;
+begin
+  foreach t in array array['posts', 'comments'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists %I on public.%I', t || '_lesen', t);
+    execute format('create policy %I on public.%I for select to authenticated using (public.is_approved())', t || '_lesen', t);
+    execute format('drop policy if exists %I on public.%I', t || '_schreiben', t);
+    execute format('create policy %I on public.%I for insert to authenticated with check (public.is_approved() and author_id = auth.uid())', t || '_schreiben', t);
+    execute format('drop policy if exists %I on public.%I', t || '_aendern', t);
+    execute format('create policy %I on public.%I for update to authenticated using (public.is_approved() and author_id = auth.uid()) with check (author_id = auth.uid())', t || '_aendern', t);
+    execute format('drop policy if exists %I on public.%I', t || '_loeschen', t);
+    execute format('create policy %I on public.%I for delete to authenticated using (author_id = auth.uid() or public.is_admin())', t || '_loeschen', t);
+  end loop;
+end $$;
+
+-- Abstimmungen: jeder nur seine eigenen
+alter table public.votes enable row level security;
+drop policy if exists votes_lesen on public.votes;
+create policy votes_lesen on public.votes for select to authenticated using (public.is_approved());
+drop policy if exists votes_schreiben on public.votes;
+create policy votes_schreiben on public.votes for insert to authenticated with check (public.is_approved() and user_id = auth.uid());
+drop policy if exists votes_aendern on public.votes;
+create policy votes_aendern on public.votes for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists votes_loeschen on public.votes;
+create policy votes_loeschen on public.votes for delete to authenticated using (user_id = auth.uid() or public.is_admin());
+
+-- Quiz-Ergebnisse: jeder sieht nur seine eigenen, Admins sehen alle
+alter table public.quiz_results enable row level security;
+drop policy if exists results_lesen on public.quiz_results;
+create policy results_lesen on public.quiz_results for select to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists results_schreiben on public.quiz_results;
+create policy results_schreiben on public.quiz_results for insert to authenticated with check (public.is_approved() and user_id = auth.uid());
+drop policy if exists results_loeschen on public.quiz_results;
+create policy results_loeschen on public.quiz_results for delete to authenticated using (public.is_admin());
+
+-- ---------- Dateispeicher (Videos und Bilder) --------------------------
+-- Privater Speicher: nur Freigeschaltete können Dateien ansehen, nur Admins hochladen und löschen.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('material', 'material', false, 52428800,
+        array['video/mp4', 'video/webm', 'image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+on conflict (id) do update
+  set file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists material_lesen on storage.objects;
+create policy material_lesen on storage.objects for select to authenticated
+  using (bucket_id = 'material' and public.is_approved());
+drop policy if exists material_hochladen on storage.objects;
+create policy material_hochladen on storage.objects for insert to authenticated
+  with check (bucket_id = 'material' and public.is_admin());
+drop policy if exists material_loeschen on storage.objects;
+create policy material_loeschen on storage.objects for delete to authenticated
+  using (bucket_id = 'material' and public.is_admin());
+
+-- Fertig. Als Nächstes: config.js ausfüllen und dich als "admin" registrieren (siehe ANLEITUNG.md).
