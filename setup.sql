@@ -388,3 +388,39 @@ end;
 $$;
 drop trigger if exists posts_bezug_fest on public.posts;
 create trigger posts_bezug_fest before update on public.posts for each row execute function public.bezug_fest();
+
+-- ---------- Mitteilungen aufs Handy (Web Push) ----------------------------
+-- Ein Abo pro Gerät. "arten": tests (neue Tests und Material), forum (Beiträge und Antworten), erinnerung (vor Tests).
+create table if not exists public.push_abos (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  endpoint   text not null unique check (endpoint ~ '^https://' and char_length(endpoint) <= 1000),
+  p256dh     text not null check (char_length(p256dh) <= 200),
+  auth       text not null check (char_length(auth) <= 100),
+  arten      text[] not null default '{tests,forum,erinnerung}',
+  created_at timestamptz not null default now()
+);
+alter table public.push_abos enable row level security;
+drop policy if exists push_abos_lesen on public.push_abos;
+create policy push_abos_lesen on public.push_abos for select to authenticated using (user_id = auth.uid());
+drop policy if exists push_abos_schreiben on public.push_abos;
+create policy push_abos_schreiben on public.push_abos for insert to authenticated with check (public.is_approved() and user_id = auth.uid());
+drop policy if exists push_abos_aendern on public.push_abos;
+create policy push_abos_aendern on public.push_abos for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists push_abos_loeschen on public.push_abos;
+create policy push_abos_loeschen on public.push_abos for delete to authenticated using (user_id = auth.uid());
+
+-- Damit jede Mitteilung nur einmal rausgeht. Nur die Funktion "push" (service role) schreibt hier, keine Policies.
+create table if not exists public.push_log (
+  schluessel text primary key,
+  created_at timestamptz not null default now()
+);
+alter table public.push_log enable row level security;
+
+-- Tägliche Erinnerung vor Tests: pg_cron ruft die Funktion "push" auf.
+-- Das CRON_SECRET steht nur im Supabase-Secret und im Cron-Auftrag, nie hier. Einrichten (einmal, im SQL Editor):
+--   create extension if not exists pg_cron; create extension if not exists pg_net;
+--   select cron.schedule('lernplan-erinnerung', '7 16 * * *', $$ select net.http_post(
+--     url := 'https://<projekt-ref>.supabase.co/functions/v1/push',
+--     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', '<CRON_SECRET>'),
+--     body := '{"art":"erinnerung"}'::jsonb) $$);

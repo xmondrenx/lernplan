@@ -77,6 +77,8 @@ function supaApi(){
     urls:async paths=>{const d=ok(await sb.storage.from(B).createSignedUrls(paths,6*3600));return Object.fromEntries((d||[]).filter(x=>x.signedUrl&&!x.error).map(x=>[x.path,x.signedUrl]))},
     // KI läuft über die Supabase-Funktion "ki". Der OpenRouter-Schlüssel liegt nur dort, nie im Browser.
     updatePassword:async password=>{ok(await sb.auth.updateUser({password}))},
+    // Mitteilungen aufs Handy über die Supabase-Funktion "push".
+    push:async body=>{const r=await sb.functions.invoke('push',{body});if(r.error)throw r.error;return r.data},
     ki:async body=>{const r=await sb.functions.invoke('ki',{body});if(r.error){let m='';try{const j=await r.error.context.json();m=j&&j.fehler}catch(e){}throw new Error(m||r.error.message)}return r.data}
   };
 }
@@ -100,7 +102,7 @@ function savePrefs(patch){P=Object.assign({},P,patch);try{localStorage.setItem(P
 applyPrefs();
 
 /* ---------- Zustand ---------- */
-const S={session:null,me:null,profiles:[],tests:[],materials:[],quizzes:[],results:[],posts:[],comments:[],votes:[],progress:[],themen:[],inhalte:[],lern:[],lstep:{},lcheck:{},spick:{},kz:null,pq:null,sim:null,simT:0,askRef:null,askSubj:'',settings:{},urls:{},loaded:false,loadedAt:0,
+const S={session:null,abos:[],me:null,profiles:[],tests:[],materials:[],quizzes:[],results:[],posts:[],comments:[],votes:[],progress:[],themen:[],inhalte:[],lern:[],lstep:{},lcheck:{},spick:{},kz:null,pq:null,sim:null,simT:0,askRef:null,askSubj:'',settings:{},urls:{},loaded:false,loadedAt:0,
   filter:'Alle',fsort:'neu',newPost:false,replyTo:null,q:null,authTab:'login',busy:false,matKind:'video',renaming:null,ki:{},kiBusy:false};
 const app=$('app');
 const isAdmin=()=>!!(S.me&&S.me.approved&&S.me.role==='admin');
@@ -248,8 +250,8 @@ function shell(view){
   app.innerHTML=`<header class="top"><div class="tin"><a class="brand" href="#/">${LOGO}<span>Lernplan</span></a>
   <nav class="nav" aria-label="Bereiche">${nav.map(([k,h,l])=>`<a href="${h}"${cur===k?' aria-current="page"':''}${k==='dashboard'?` aria-label="${l}"`:''}>${k==='dashboard'?`<svg class="nico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="nl">${l}</span>`:l}${k==='dashboard'&&pend?`<span class="badge" title="Konten warten auf Freischaltung">${pend}</span>`:''}${k==='forum'&&fnew?`<span class="badge" title="Neu im Forum">${fnew>99?'99+':fnew}</span>`:''}</a>`).join('')}</nav>
   <div class="who">${flameHtml()}<b>${esc(nameOf(S.me))}</b><span class="role${isAdmin()?' adm':canUp()?' upl':''}">${roleOf(S.me)}</span><a class="btn sm ghost ico" href="#/einstellungen" aria-label="Einstellungen"${cur==='einstellungen'?' aria-current="page"':''}>${GEAR}<span class="lbl">Einstellungen</span></a><button class="btn sm ghost out" type="button" data-act="logout">Abmelden</button>
-  <div class="pm"><button class="av" type="button" data-act="pmenu" aria-expanded="false" aria-haspopup="true" aria-label="Profil"><span class="avi">${esc(nameOf(S.me).slice(0,1).toUpperCase())}</span><span class="avn">${esc(nameOf(S.me))}</span><svg class="avc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>${pend?'<i class="avb"></i>':''}</button>
-  <div class="pdrop" hidden><p><b>${esc(nameOf(S.me))}</b><span>${roleOf(S.me)}</span></p>${canUp()?`<a href="#/dashboard">${isAdmin()?'Dashboard':'Hochladen'}${pend?`<span class="badge">${pend}</span>`:''}</a>`:''}<a href="#/einstellungen">Einstellungen</a><button type="button" data-act="logout">Abmelden</button></div></div></div></div></header><main id="view"></main>`;
+  ${bellHtml()}<div class="pm"><button class="av" type="button" data-act="pmenu" aria-expanded="false" aria-haspopup="true" aria-label="Profil"><span class="avi">${esc(nameOf(S.me).slice(0,1).toUpperCase())}</span><span class="avn">${esc(nameOf(S.me))}</span><svg class="avc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>${pend?'<i class="avb"></i>':''}</button>
+  <div class="pdrop" hidden><p><b>${esc(nameOf(S.me))}</b><span>${roleOf(S.me)}</span></p>${canUp()?`<a href="#/dashboard">${isAdmin()?'Dashboard':'Hochladen'}${pend?`<span class="badge">${pend}</span>`:''}</a>`:''}<a href="#/einstellungen">Einstellungen</a>${standalone()?'':'<button type="button" data-act="install">Zum Homebildschirm</button>'}<button type="button" data-act="logout">Abmelden</button></div></div></div></div></header><main id="view"></main>`;
 }
 function route(){
   if(!S.loaded||!S.me||!S.me.approved)return;
@@ -349,6 +351,15 @@ function viewStart(v){
 }
 
 /* ---------- Einstellungen ---------- */
+function pushGrp(){
+  const st=pushState(),a=myAbo(),ar=new Set(a?a.arten||[]:[]),ios=isIOS()&&!standalone();
+  const art=(k,l)=>`<label class="srow tgl"><span>${l}</span><input type="checkbox" data-part="${k}"${ar.has(k)?' checked':''}></label>`;
+  const head=st==='an'?`<div class="srow"><span>Aufs Handy</span><button class="btn sm" type="button" data-act="pushoff">Ausschalten</button></div>${art('tests','Neue Tests und Material')}${art('forum','Forum und Antworten an mich')}${art('erinnerung','Erinnerung vor Tests')}`
+    :st==='blockiert'?`<div class="srow"><span>Aufs Handy</span><small class="hint">Im Browser blockiert</small></div>`
+    :st==='nein'?`<div class="srow"><span>Aufs Handy</span>${ios?'<button class="btn sm" type="button" data-act="install">Erst installieren</button>':'<small class="hint">Nicht möglich</small>'}</div>`
+    :`<div class="srow"><span>Aufs Handy</span><button class="btn sm pri" type="button" data-act="pushon">Einschalten</button></div>`;
+  return `<div class="sgrp"><h3>Mitteilungen</h3><div class="scard">${head}${standalone()?'':'<div class="srow"><span>App auf dem Homebildschirm</span><button class="btn sm" type="button" data-act="install">Hinzufügen</button></div>'}</div><p class="hint">${ios?'Am iPhone gehen Mitteilungen nur, wenn Lernplan auf dem Homebildschirm ist.':st==='blockiert'?'In den Website-Einstellungen des Browsers wieder erlauben.':'Gilt für dieses Gerät.'}</p></div>`;
+}
 function viewSettings(v){
   const me=S.me;
   const seg=(k,list,lab)=>`<div class="seg" role="group" aria-label="${lab}">${list.map(([val,l])=>`<button type="button" data-act="pref" data-k="${k}" data-v="${val}" aria-pressed="${String(P[k])===String(val)}">${l}</button>`).join('')}</div>`;
@@ -369,6 +380,7 @@ function viewSettings(v){
     <div class="srow"><span>Klausurplan</span>${seg('weeks',[[5,'5'],[7,'7'],[10,'10']],'Wochen im Klausurplan')}</div>
     ${tgl('motion','Animationen')}
   </div><p class="hint">Gilt nur auf diesem Gerät.</p></div>
+  ${pushGrp()}
   <div class="sgrp"><h3>Startseite</h3><div class="scard">${tgl('past','Vergangene Tests zeigen')}${tgl('forum','„Neu im Forum“ zeigen')}</div></div>
   ${isAdmin()?`<div class="sgrp"><h3>Verwaltung</h3><div class="scard"><a class="srow slink" href="#/dashboard/klasse"><span>Klasse und Startseite</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><a class="srow slink" href="#/dashboard/konten"><span>Konten</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div></div>`:''}
   <div class="row"><button class="lnk" type="button" data-act="prefreset">Darstellung zurücksetzen</button></div>
@@ -1050,11 +1062,11 @@ function lernListe(id){
 
 /* ---------- Laden ---------- */
 async function loadAll(){
-  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at']];
+  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos']];
   const r=await Promise.all(T.map(([t,o])=>api.all(t,o).catch(e=>{console.warn('Laden fehlgeschlagen:',t,e);return []})));
   [S.profiles,S.tests,S.materials,S.quizzes,S.results,S.posts,S.comments,S.votes]=r;
   S.settings=Object.fromEntries((r[8]||[]).map(x=>[x.key,x.value]));
-  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];
+  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];await pushInit();
   const me=S.profiles.find(p=>p.id===(S.me&&S.me.id));if(me)S.me=me;
   const paths=S.materials.map(x=>x.storage_path).filter(Boolean);
   S.urls=paths.length?await api.urls(paths).catch(()=>({})):{};
@@ -1076,6 +1088,90 @@ async function start(force){
   lastView='';route();
 }
 
+/* ---------- Mitteilungen (Glocke) ----------
+   Werden aus den geladenen Daten gebaut: neue Tests, neues Material, neue Forenbeiträge, Antworten an mich, Tests in den nächsten 3 Tagen.
+   "Gelesen bis" liegt pro Konto in localStorage. */
+const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const mitKey=()=>'lernplan-mitteilungen-'+S.me.id;
+function mitSeen(){try{let v=localStorage.getItem(mitKey());if(!v){v=new Date(Date.now()-3*864e5).toISOString();localStorage.setItem(mitKey(),v)}return v}catch(e){return new Date().toISOString()}}
+function mitteilungen(){
+  const me=S.me.id,out=[],seen=mitSeen(),t0=ymd(today());
+  S.tests.forEach(t=>{if(t.created_by!==me&&String(t.date)>=t0)out.push({at:t.created_at,ic:'test',t:`Neuer ${t.kind}: ${t.subject}`,b:`${t.title} · ${shortDate(t.date)}`,h:testHref(t.id)})});
+  const mt={};S.materials.forEach(m=>{if(m.created_by===me)return;const k=m.test_id;if(!mt[k]||String(m.created_at)>String(mt[k].at))mt[k]={at:m.created_at,n:(mt[k]?mt[k].n:0)+1};else mt[k].n++});
+  Object.entries(mt).forEach(([tid,x])=>{const t=S.tests.find(y=>y.id===tid);if(t)out.push({at:x.at,ic:'mat',t:`Neues Material: ${t.subject}`,b:t.title,h:testHref(tid)+'/themen'})});
+  S.posts.forEach(p=>{if(p.author_id!==me)out.push({at:p.created_at,ic:'forum',t:`${uname(p.author_id)} fragt im Forum`,b:p.title,h:'#/post/'+encodeURIComponent(p.id)})});
+  const mine=new Set(S.posts.filter(p=>p.author_id===me).map(p=>p.id)),myC=new Set(S.comments.filter(c=>c.author_id===me).map(c=>c.id));
+  S.comments.forEach(c=>{if(c.author_id!==me&&(mine.has(c.post_id)||myC.has(c.parent_id)))out.push({at:c.created_at,ic:'reply',t:`${uname(c.author_id)} hat geantwortet`,b:c.body,h:'#/post/'+encodeURIComponent(c.post_id)})});
+  out.forEach(x=>x.neu=String(x.at)>seen);
+  // Erinnerungen: Tests in den nächsten 3 Tagen (zählen einmal pro Tag als neu)
+  const rem=upcoming().filter(t=>daysTo(t.date)<=3).map(t=>{const n=daysTo(t.date);return {at:t0+'T00:00:00',ic:'rem',t:n===0?`Heute: ${t.subject} ${t.kind}`:n===1?`Morgen: ${t.subject} ${t.kind}`:`In ${n} Tagen: ${t.subject} ${t.kind}`,b:t.title,h:testHref(t.id),neu:seen.slice(0,10)<t0,rem:true}});
+  return rem.concat(out.sort((a,b)=>String(b.at).localeCompare(String(a.at)))).slice(0,30);
+}
+function bellHtml(){
+  const n=mitteilungen().filter(x=>x.neu).length;
+  return `<div class="bell"><button class="bellb" type="button" data-act="bell" aria-expanded="false" aria-label="Mitteilungen${n?', '+n+' neu':''}">${BELL}${n?`<span class="badge">${n>9?'9+':n}</span>`:''}</button><div class="bpan" hidden></div></div>`;
+}
+const MIC={test:'📅',mat:'📚',forum:'💬',reply:'↩️',rem:'⏰'};
+function bellPanel(){
+  const L=mitteilungen();
+  return `<div class="bph"><b>Mitteilungen</b>${pushState()==='an'?'':`<a href="#/einstellungen" class="lnk">Aufs Handy</a>`}</div>
+  ${L.length?`<ul class="bpl">${L.map(x=>`<li${x.neu?' class="neu"':''}><a href="${esc(x.h)}"><span class="bpi" aria-hidden="true">${MIC[x.ic]}</span><span class="bpt"><b>${esc(x.t)}</b><span>${esc(String(x.b).slice(0,90))}</span>${x.rem?'':`<small>${ago(x.at)}</small>`}</span></a></li>`).join('')}</ul>`:'<p class="hint" style="padding:14px">Noch keine Mitteilungen.</p>'}`;
+}
+function openBell(b){
+  const pan=b.nextElementSibling,open=pan.hidden;
+  document.querySelectorAll('.pdrop:not([hidden]),.bpan:not([hidden])').forEach(x=>{if(x!==pan)x.hidden=true});
+  if(open){pan.innerHTML=bellPanel();try{localStorage.setItem(mitKey(),new Date().toISOString())}catch(e){}const bd=b.querySelector('.badge');if(bd)bd.remove()}
+  pan.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open&&innerWidth<=600)pan.style.top=Math.round(b.getBoundingClientRect().bottom+8)+'px';else pan.style.top='';
+}
+
+/* ---------- Zum Homebildschirm (PWA) ---------- */
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+addEventListener('appinstalled',()=>{installEvt=null;toast('Lernplan ist jetzt auf deinem Homebildschirm.')});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function install(){
+  if(installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;return}
+  const ios=isIOS();
+  sheet(`<h3>Zum Homebildschirm</h3>${ios?`<ol class="steps2"><li>Unten in Safari auf <b>Teilen</b> tippen <span class="kbd">⬆︎</span></li><li><b>Zum Home-Bildschirm</b> wählen</li><li>Oben rechts <b>Hinzufügen</b> tippen</li></ol><p class="hint">Geht nur in Safari. Danach funktionieren auch Mitteilungen aufs Handy.</p>`
+    :`<ol class="steps2"><li>Im Browser das Menü <span class="kbd">⋮</span> öffnen</li><li><b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b> wählen</li></ol><p class="hint">Am Computer: in der Adressleiste rechts auf das Installieren-Symbol klicken.</p>`}`);
+}
+function sheet(html){
+  let d=$('sheet');if(!d){d=document.createElement('div');d.id='sheet';document.body.appendChild(d)}
+  d.innerHTML=`<div class="shbg" data-act="sheetx"></div><div class="shc" role="dialog" aria-modal="true">${html}<div class="row"><button class="btn pri" type="button" data-act="sheetx">Verstanden</button></div></div>`;
+  d.hidden=false;const b=d.querySelector('.btn');if(b)b.focus();
+}
+if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+
+/* ---------- Mitteilungen aufs Handy (Web Push) ---------- */
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&!!CFG.vapid;
+let pushSub=null;
+function pushState(){if(!pushOk())return 'nein';if(Notification.permission==='denied')return 'blockiert';return myAbo()?'an':'aus'}
+async function pushInit(){if(!pushOk())return;try{const r=await navigator.serviceWorker.getRegistration();pushSub=r?await r.pushManager.getSubscription():null}catch(e){pushSub=null}}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const myAbo=()=>pushSub&&S.abos.find(a=>a.endpoint===pushSub.endpoint);
+async function pushOn(){
+  if(!pushOk()){toast(isIOS()&&!standalone()?'Auf dem iPhone zuerst zum Homebildschirm hinzufügen.':'Dieser Browser kann keine Mitteilungen.');return}
+  const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Mitteilungen sind im Browser nicht erlaubt.');route();return}
+  const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CFG.vapid)});
+  const j=sub.toJSON(),old=S.abos.find(a=>a.endpoint===sub.endpoint);
+  const row={user_id:S.me.id,endpoint:sub.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,arten:old?old.arten:['tests','forum','erinnerung']};
+  const r=await api.upsert('push_abos',row,'endpoint');pushSub=sub;S.abos=S.abos.filter(a=>a.endpoint!==sub.endpoint).concat(r&&r[0]?r[0]:row);
+  toast('Mitteilungen sind an.');route();
+}
+async function pushOff(){
+  const a=myAbo();try{if(pushSub)await pushSub.unsubscribe()}catch(e){}
+  if(a&&a.id)await api.remove('push_abos',a.id).catch(()=>{});
+  S.abos=S.abos.filter(x=>x!==a);pushSub=null;toast('Mitteilungen sind aus.');route();
+}
+async function pushArt(k,on){
+  const a=myAbo();if(!a)return;const arten=new Set(a.arten||[]);on?arten.add(k):arten.delete(k);
+  a.arten=[...arten];try{await api.update('push_abos',a.id,{arten:a.arten})}catch(e){toast(errText(e))}
+}
+// Nach dem Anlegen: Funktion "push" benachrichtigt die anderen. Fehler stören nicht.
+const notify=(art,id)=>{if(api.push&&id)api.push({art,id}).catch(()=>{})};
+
 /* ---------- Aktionen ---------- */
 async function doDelete(t,id){
   try{
@@ -1095,11 +1191,12 @@ async function setProfile(id,patch,done){try{await api.update('profiles',id,patc
 
 document.addEventListener('click',e=>{
   const pd=document.querySelector('.pdrop:not([hidden])');if(pd&&!e.target.closest('.pm')){pd.hidden=true;const av=document.querySelector('.av');if(av)av.setAttribute('aria-expanded','false')}
-  if(e.target.closest('.pdrop a')){const d=e.target.closest('.pdrop');d.hidden=true}
+  if(e.target.closest('.pdrop a,.pdrop button')){const d=e.target.closest('.pdrop');d.hidden=true}
+  const bp=document.querySelector('.bpan:not([hidden])');if(bp&&(!e.target.closest('.bell')||e.target.closest('.bpan a'))){bp.hidden=true;const bb=document.querySelector('.bellb');if(bb)bb.setAttribute('aria-expanded','false')}
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='atab'){S.authTab=id;renderAuth()}
-  else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];S.lern=[];S.sim=null;S.kz=null;S.pq=null;S.askRef=null;stopSim();document.body.classList.remove('lock');location.hash='';start()}
+  else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.abos=[];S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];S.lern=[];S.sim=null;S.kz=null;S.pq=null;S.askRef=null;stopSim();document.body.classList.remove('lock');location.hash='';start()}
   else if(a==='recheck')start(true);
   else if(a==='ask')startAsk(b.dataset.ref);
   else if(a==='askn'){const w=b.closest('.ask'),nx=w&&w.nextElementSibling;if(nx&&nx.classList.contains('askl')){nx.remove();b.setAttribute('aria-expanded','false')}else if(w){w.insertAdjacentHTML('afterend',askList(b.dataset.ref));b.setAttribute('aria-expanded','true')}}
@@ -1121,6 +1218,11 @@ document.addEventListener('click',e=>{
   else if(a==='lernvorlage'){const ta=$('lJson');if(ta&&!ta.value.trim())ta.value=LERN_VORLAGE(b.dataset.test)}
   else if(a==='setrole'){const v=b.dataset.v;setProfile(id,v==='admin'?{role:'admin'}:{role:'student',can_upload:v==='upl'},v==='admin'?'Ist jetzt Admin.':v==='upl'?'Ist jetzt Uploader.':'Ist jetzt Mitglied.')}
   else if(a==='pmenu'){const d=b.nextElementSibling,o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o))}
+  else if(a==='bell')openBell(b);
+  else if(a==='install')install();
+  else if(a==='sheetx'){const d=$('sheet');if(d)d.hidden=true}
+  else if(a==='pushon'){b.disabled=true;pushOn().catch(e2=>{toast(errText(e2));route()})}
+  else if(a==='pushoff'){b.disabled=true;pushOff().catch(e2=>{toast(errText(e2));route()})}
   else if(a==='day')zoomDay(b);
   else if(a==='dayback')unzoomDay();
   else if(a==='filter'){S.filter=id;route()}
@@ -1160,7 +1262,8 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;if(document.querySelector('.dz.open')){unzoomDay();return}const w=document.querySelector('.hq.max');if(w){const b=w.querySelector('[data-act="hqmax"]');if(b)b.click()}});
 let erT=0;
 document.addEventListener('input',e=>{const lid=e.target.dataset&&e.target.dataset.erkl;if(!lid)return;const tid=e.target.dataset.test,v=e.target.value;clearTimeout(erT);erT=setTimeout(()=>{myLs(tid).erkl[lid]=v;saveLs(tid)},700)});
-document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.pref;if(k)savePrefs({[k]:e.target.checked})});
+document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.pref)savePrefs({[d.pref]:e.target.checked});if(d.part)pushArt(d.part,e.target.checked)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('sheet');if(d&&!d.hidden)d.hidden=true;document.querySelectorAll('.bpan:not([hidden]),.pdrop:not([hidden])').forEach(x=>x.hidden=true)}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('qdet'))S.qOpen=e.target.open},true);
 document.addEventListener('reset',e=>{const f=e.target;if(f.id==='fQuiz')setTimeout(()=>{f.dataset.id='';const h=$('fQuizH');if(h)h.textContent='Quiz anlegen'},0)});
 document.addEventListener('submit',async e=>{
@@ -1187,7 +1290,7 @@ document.addEventListener('submit',async e=>{
       if(!data.title||!data.date){toast('Thema und Datum fehlen noch.');return}
       busy(true);const id=f.dataset.id;
       if(id){await api.update('tests',id,data);toast('Test gespeichert.');await reload()}
-      else{const r=await api.insert('tests',data);f.reset();toast('Test angelegt. Jetzt Lernmaterial und Quiz hinzufügen.');await loadAll().catch(()=>{});location.hash=editHref(r.id)}
+      else{const r=await api.insert('tests',data);notify('test',r&&r.id);f.reset();toast('Test angelegt. Jetzt Lernmaterial und Quiz hinzufügen.');await loadAll().catch(()=>{});location.hash=editHref(r.id)}
     }else if(f.id==='fMat'){
       const k=S.matKind,title=$('mTitle').value.trim(),row={test_id:f.dataset.test,kind:k,title};
       if(k==='html'){
@@ -1221,7 +1324,7 @@ document.addEventListener('submit',async e=>{
         }else{if(!safeUrl(u)){toast('Der Link muss mit https:// beginnen.');return}row.url=u}
       }
       busy(true);
-      try{await api.insert('materials',row)}catch(err){if(row.storage_path){try{await api.removeFiles([row.storage_path])}catch(x){}}throw err}
+      try{const rm=await api.insert('materials',row);notify('material',rm&&rm.id)}catch(err){if(row.storage_path){try{await api.removeFiles([row.storage_path])}catch(x){}}throw err}
       f.reset();toast('Hinzugefügt.');await reload();
     }else if(f.id==='fLern'){
       let j;try{j=JSON.parse($('lJson').value)}catch(x){toast('Das ist kein gültiges JSON.');return}
@@ -1260,11 +1363,11 @@ document.addEventListener('submit',async e=>{
     }else if(f.id==='fPost'){
       const title=$('pTitle').value.trim(),body=$('pBody').value.trim();if(!title||!body)return;
       const row={subject:$('pSubj').value,title,body};if(S.askRef){row.bezug=S.askRef;row.inhalt_id=S.askRef.inhalt_id}
-      busy(true);const r=await api.insert('posts',row);
+      busy(true);const r=await api.insert('posts',row);notify('post',r&&r.id);
       S.newPost=false;S.askRef=null;S.posts.push(r);location.hash='#/post/'+encodeURIComponent(r.id);
     }else if(f.classList.contains('cform')){
       const ta=f.querySelector('textarea'),body=ta.value.trim();if(!body)return;
-      busy(true);const r=await api.insert('comments',{post_id:f.dataset.post,parent_id:f.dataset.parent||null,body});
+      busy(true);const r=await api.insert('comments',{post_id:f.dataset.post,parent_id:f.dataset.parent||null,body});notify('comment',r&&r.id);
       ta.value='';S.comments.push(r);S.replyTo=null;route();
     }
   }catch(err){const m=errText(err);if($('aErr'))$('aErr').textContent=m;else toast(m)}

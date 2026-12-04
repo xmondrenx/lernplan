@@ -159,6 +159,13 @@ Themen, Lektionen, Fragen und Karteikarten kommen als JSON dazu: im Dashboard de
 Das Format und die Regeln (vor allem: Quellen nie erfinden) stehen in `tests/CLAUDE.md`. Claude kann die Datei aus deinem Material erstellen.
 Bei jedem Inhalt gibt es „Im Forum fragen“. Der Beitrag zeigt dann den Inhalt mit Quelle.
 
+## App und Mitteilungen
+
+- **Zum Homebildschirm:** Profil oben rechts → „Zum Homebildschirm“. iPhone: in Safari Teilen → „Zum Home-Bildschirm“.
+- **Glocke** oben: neue Tests, neues Material, Forum, Antworten an dich, Tests in den nächsten 3 Tagen.
+- **Aufs Handy:** Einstellungen → Mitteilungen → Einschalten. Am iPhone geht das nur in der App vom Homebildschirm.
+- Technik: Supabase-Funktion `push` (Secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`), Tabellen `push_abos` und `push_log`. Die tägliche Erinnerung (16:07 Uhr UTC) läuft per `pg_cron`, Vorlage am Ende von `setup.sql`.
+
 ## Gut zu wissen
 
 - **Benutzernamen**: 3 bis 20 Zeichen aus a bis z, 0 bis 9, Punkt, Minus oder Unterstrich, ohne Umlaute und Leerzeichen.
