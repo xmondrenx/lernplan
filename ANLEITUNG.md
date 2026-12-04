@@ -87,8 +87,13 @@ Zum Ändern lädst du später unter **Deploys** einfach den ganzen Ordner neu ho
 - **Inhalte** eines Tests:
   - **Video**: Datei hochladen (MP4 oder WebM, höchstens 50 MB) oder einen Link eintragen, z. B. YouTube.
   - **Bild**: JPG, PNG, WebP oder GIF hochladen.
-  - **Text**: Titel und Text. Eine Leerzeile beginnt einen neuen Absatz, Links mit `https://` werden anklickbar.
-  - **Quiz**: Fragen in diesem Format eintragen:
+  - **Notizen**: Titel und Text schreiben **oder** eine PDF-Datei hochladen (höchstens 50 MB).
+    Eine Leerzeile beginnt einen neuen Absatz, Links mit `https://` werden anklickbar.
+  - **HTML-Quiz**: Eine `.html`-Datei hochladen oder den HTML-Code einfügen (höchstens 500 KB).
+    Das Quiz erscheint auf der Testseite unter „Quiz“. Es läuft in einem abgeschotteten Rahmen
+    und kommt nicht an Konten oder Daten der Seite. Mit **Groß anzeigen** füllt es den ganzen Bildschirm.
+    Wer fertig ist, hakt es ab.
+  - **Quiz mit eigenen Fragen** (aufklappen): Fragen in diesem Format eintragen:
 
     ```
     Was ist 3 · 4?
@@ -105,16 +110,19 @@ Zum Ändern lädst du später unter **Deploys** einfach den ganzen Ordner neu ho
     **Mit KI vorschlagen** schreibt 5 Fragen aus Thema, „Was drankommt“ und deinen Texten ins Feld. Prüf sie und klick dann **Quiz speichern**.
   - **Lernfortschritt der Klasse**: Unten auf der Inhalte-Seite siehst du, wie weit jedes Mitglied bei diesem Test ist.
 - **Dashboard → Konten**: Konten freischalten, ablehnen, sperren oder zum Admin machen.
+  **Hochladen erlauben** macht ein Konto zum **Uploader**: Es sieht oben „Hochladen“, legt Tests an
+  und fügt Videos, Bilder, Notizen und Quiz hinzu. Löschen und ändern kann es nur seine eigenen Sachen.
+  Alle anderen Mitglieder können nur ansehen, üben, die KI fragen und im Forum schreiben.
   **Name ändern** setzt den Namen, den alle sehen (auch deinen eigenen). Angemeldet wird weiter mit dem alten Benutzernamen.
   Feld leer lassen = wieder der Benutzername.
 - **Dashboard → Klasse**: Den Klassennamen eintragen. Er steht dann oben auf der Startseite.
 
 Für alle anderen zeigt die Startseite die anstehenden Tests mit ihrem Lernfortschritt. Ein Klick auf einen Test öffnet seine Seite:
 
-- **Lernmaterial** (Videos, Bilder, Texte): Unter jedem Material steht **Als gelernt abhaken**.
+- **Lernmaterial** (Videos, Bilder, Notizen, PDFs): Unter jedem Material steht **Als gelernt abhaken**.
 - **Dein Lernfortschritt**: Balken oben auf der Testseite. Er zählt abgehakte Materialien und jedes Quiz, das einmal mit mindestens 80 % geschafft wurde.
 - **KI-Lernhelfer**: Fragen zum Stoff stellen. Die KI kennt Thema, „Was drankommt“ und die Texte.
-- **Quiz**.
+- **Quiz**: HTML-Quiz und Quiz mit eigenen Fragen.
 
 ---
 
@@ -148,7 +156,7 @@ Gut zu wissen:
   Groß- und Kleinschreibung spielt beim Anmelden keine Rolle.
   Intern speichert Supabase jedes Konto als `benutzername@<dein-projekt>.supabase.co`.
   Das ist keine echte E-Mail-Adresse, und es wird nichts verschickt.
-- **Speicher**: Der kostenlose Plan hat 1 GB für Videos und Bilder, eine Datei darf höchstens 50 MB groß sein.
+- **Speicher**: Der kostenlose Plan hat 1 GB für Videos, Bilder und PDFs, eine Datei darf höchstens 50 MB groß sein.
   Lange Videos lädst du bei YouTube als „nicht gelistet“ hoch und trägst den Link ein.
 - **Pause**: Benutzt eine Woche lang niemand die Seite, pausiert Supabase das Projekt.
   Dann im Supabase-Dashboard beim Projekt auf **Restore** klicken.

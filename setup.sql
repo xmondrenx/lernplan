@@ -187,6 +187,7 @@ create policy results_loeschen on public.quiz_results for delete to authenticate
 
 -- ---------- Dateispeicher (Videos und Bilder) --------------------------
 -- Privater Speicher: nur Freigeschaltete können Dateien ansehen, nur Admins hochladen und löschen.
+-- (Weiter unten erweitert: PDF-Dateien und Hochladen für Uploader.)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('material', 'material', false, 52428800,
         array['video/mp4', 'video/webm', 'image/jpeg', 'image/png', 'image/webp', 'image/gif'])
@@ -256,5 +257,53 @@ end;
 $$;
 revoke execute on function public.ki_anfrage() from public, anon;
 grant execute on function public.ki_anfrage() to authenticated;
+
+-- ---------- Hochlade-Recht, HTML-Quiz und PDF-Notizen -------------------
+-- Der Admin kann einzelnen Konten das Hochladen erlauben ("Uploader").
+-- Uploader legen Tests an und fügen Material und Quiz hinzu, ändern und löschen aber nur ihre eigenen Sachen.
+-- Alle anderen können nur ansehen, üben und im Forum schreiben.
+alter table public.profiles add column if not exists can_upload boolean not null default false;
+
+create or replace function public.darf_hochladen() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select p.approved and (p.role = 'admin' or p.can_upload) from public.profiles p where p.id = auth.uid()), false)
+$$;
+
+-- Wer hat es angelegt? (Bestehende Inhalte bleiben ohne Eintrag und gehören damit nur dem Admin.)
+alter table public.tests     add column if not exists created_by uuid default auth.uid() references public.profiles(id) on delete set null;
+alter table public.materials add column if not exists created_by uuid default auth.uid() references public.profiles(id) on delete set null;
+alter table public.quizzes   add column if not exists created_by uuid default auth.uid() references public.profiles(id) on delete set null;
+
+-- Neue Material-Arten: "pdf" (Notizen als PDF-Datei) und "html" (Quiz als HTML, bis 500 000 Zeichen)
+alter table public.materials drop constraint if exists materials_kind_check;
+alter table public.materials add constraint materials_kind_check
+  check (kind in ('video', 'bild', 'text', 'pdf', 'html'));
+alter table public.materials drop constraint if exists materials_body_check;
+alter table public.materials add constraint materials_body_check
+  check (body is null or char_length(body) <= case when kind = 'html' then 500000 else 20000 end);
+
+do $$
+declare t text;
+begin
+  foreach t in array array['tests', 'materials', 'quizzes'] loop
+    execute format('drop policy if exists %I on public.%I', t || '_hochladen', t);
+    execute format('create policy %I on public.%I for insert to authenticated with check (public.darf_hochladen() and created_by = auth.uid())', t || '_hochladen', t);
+    execute format('drop policy if exists %I on public.%I', t || '_eigene_aendern', t);
+    execute format('create policy %I on public.%I for update to authenticated using (public.darf_hochladen() and created_by = auth.uid()) with check (created_by = auth.uid())', t || '_eigene_aendern', t);
+    execute format('drop policy if exists %I on public.%I', t || '_eigene_loeschen', t);
+    execute format('create policy %I on public.%I for delete to authenticated using (public.darf_hochladen() and created_by = auth.uid())', t || '_eigene_loeschen', t);
+  end loop;
+end $$;
+
+-- Dateispeicher: PDF erlauben; Uploader dürfen hochladen und ihre eigenen Dateien löschen.
+update storage.buckets
+   set allowed_mime_types = array['video/mp4', 'video/webm', 'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']
+ where id = 'material';
+drop policy if exists material_hochladen on storage.objects;
+create policy material_hochladen on storage.objects for insert to authenticated
+  with check (bucket_id = 'material' and public.darf_hochladen());
+drop policy if exists material_loeschen on storage.objects;
+create policy material_loeschen on storage.objects for delete to authenticated
+  using (bucket_id = 'material' and (public.is_admin() or (public.darf_hochladen() and owner_id = (select auth.uid())::text)));
 
 -- Fertig. Als Nächstes: config.js ausfüllen und dich als "admin" registrieren (siehe ANLEITUNG.md).
