@@ -83,10 +83,11 @@ function supaApi(){
 const api=window.LERNPLAN_API||supaApi();
 
 /* ---------- Eigene Einstellungen: nur auf diesem Gerät gespeichert ---------- */
-const ACCENTS={lime:['Limette','#b6d82c'],cyan:['Türkis','#2fbad8'],violett:['Violett','#8f80f2'],orange:['Orange','#ec9238'],pink:['Pink','#e4609c']};
-const PREF0={acc:'lime',size:'normal',weeks:5,forum:true,past:true,motion:true};
+const ACCENTS={orange:['Orange','#ec9238'],lime:['Limette','#b6d82c'],cyan:['Türkis','#2fbad8'],violett:['Violett','#8f80f2'],pink:['Pink','#e4609c']};
+const PREF0={acc:'orange',size:'normal',weeks:5,forum:true,past:true,motion:true};
 const PK='lernplan-einstellungen';
-let P=(()=>{try{return Object.assign({},PREF0,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){return Object.assign({},PREF0)}})();
+// v2: Standardfarbe ist Orange. Ältere Speicherstände hatten Limette nur als damaligen Standard drin, das wird einmal verworfen.
+let P=(()=>{try{const o=JSON.parse(localStorage.getItem(PK)||'{}');if(!o.v&&o.acc==='lime')delete o.acc;return Object.assign({},PREF0,o,{v:2})}catch(e){return Object.assign({},PREF0,{v:2})}})();
 function applyPrefs(){
   if(!has(ACCENTS,P.acc))P.acc='lime';
   if(![5,7,10].includes(+P.weeks))P.weeks=7;
@@ -1124,7 +1125,7 @@ document.addEventListener('click',e=>{
   else if(a==='dayback')unzoomDay();
   else if(a==='filter'){S.filter=id;route()}
   else if(a==='pref'){const k=b.dataset.k;savePrefs({[k]:k==='weeks'?+b.dataset.v:b.dataset.v});route()}
-  else if(a==='prefreset'){savePrefs(PREF0);route();toast('Einstellungen zurückgesetzt.')}
+  else if(a==='prefreset'){savePrefs(Object.assign({},PREF0,{v:2}));route();toast('Einstellungen zurückgesetzt.')}
   else if(a==='fsort'){S.fsort=id;route()}
   else if(a==='newpost'){S.newPost=!S.newPost;if(!S.newPost)S.askRef=null;route()}
   else if(a==='toquiz'){const q=$('quiz');if(q)q.scrollIntoView({behavior:smooth(),block:'start'})}
