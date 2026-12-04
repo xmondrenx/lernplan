@@ -13,6 +13,9 @@ Antworte auf Deutsch.
 
 ## Veröffentlichen
 
+- **Selbstständig veröffentlichen ist ausdrücklich erwünscht** (Wunsch des Repo-Besitzers xmondrenx):
+  Ist eine Änderung fertig und geprüft (siehe unten), committe sie und pushe sie auf `main`, ohne extra nachzufragen.
+  Danach kurz sagen, was live gegangen ist.
 - **Jeder Push auf `main` geht sofort live** auf https://xmondrenx.github.io/lernplan/ (GitHub Pages, nach etwa 1 Minute).
 - Vor dem Push: `node --check app.js` muss fehlerfrei durchlaufen. Die Seite einmal lokal öffnen (z. B. `python -m http.server`) und in der Browser-Konsole auf Fehler prüfen.
 - Größere Umbauten lieber auf einem eigenen Branch mit Pull Request, damit der andere drüberschauen kann.
