@@ -354,11 +354,13 @@ function viewStart(v){
 function pushGrp(){
   const st=pushState(),a=myAbo(),ar=new Set(a?a.arten||[]:[]),ios=isIOS()&&!standalone();
   const art=(k,l)=>`<label class="srow tgl"><span>${l}</span><input type="checkbox" data-part="${k}"${ar.has(k)?' checked':''}></label>`;
-  const head=st==='an'?`<div class="srow"><span>Aufs Handy</span><button class="btn sm" type="button" data-act="pushoff">Ausschalten</button></div>${art('tests','Neue Tests und Material')}${art('forum','Forum und Antworten an mich')}${art('erinnerung','Erinnerung vor Tests')}`
-    :st==='blockiert'?`<div class="srow"><span>Aufs Handy</span><small class="hint">Im Browser blockiert</small></div>`
-    :st==='nein'?`<div class="srow"><span>Aufs Handy</span>${ios?'<button class="btn sm" type="button" data-act="install">Erst installieren</button>':'<small class="hint">Nicht möglich</small>'}</div>`
-    :`<div class="srow"><span>Aufs Handy</span><button class="btn sm pri" type="button" data-act="pushon">Einschalten</button></div>`;
-  return `<div class="sgrp" id="mitteilungen"><h3>Mitteilungen</h3><div class="scard">${head}${standalone()?'':'<div class="srow"><span>App auf dem Homebildschirm</span><button class="btn sm" type="button" data-act="install">Hinzufügen</button></div>'}</div><p class="hint">${ios?'Am iPhone gehen Mitteilungen nur, wenn Lernplan auf dem Homebildschirm ist.':st==='blockiert'?'In den Website-Einstellungen des Browsers wieder erlauben.':'Gilt für dieses Gerät.'}</p></div>`;
+  const home=standalone()?'':'<div class="srow"><span>1. Zum Homebildschirm</span><button class="btn sm pri" type="button" data-act="install">Hinzufügen</button></div>';
+  const push=ios?'':st==='an'?`<div class="srow"><span>Mitteilungen</span><button class="btn sm" type="button" data-act="pushoff">Ausschalten</button></div>${art('tests','Neue Tests und Material')}${art('forum','Forum und Antworten an mich')}${art('erinnerung','Erinnerung vor Tests')}`
+    :st==='blockiert'?'<div class="srow"><span>Mitteilungen</span><small class="hint">Im Browser blockiert</small></div>'
+    :st==='nein'?'<div class="srow"><span>Mitteilungen</span><small class="hint">Hier nicht möglich</small></div>'
+    :'<div class="srow"><span>'+(standalone()?'':'2. ')+'Mitteilungen</span><button class="btn sm pri" type="button" data-act="pushon">Einschalten</button></div>';
+  const hint=ios?'Danach Lernplan vom Homebildschirm öffnen und hier Mitteilungen einschalten.':st==='blockiert'?'In den Website-Einstellungen des Browsers wieder erlauben.':'';
+  return `<div class="sgrp" id="mitteilungen"><h3>Mitteilungen</h3><div class="scard">${home}${push}</div>${hint?`<p class="hint">${hint}</p>`:''}</div>`;
 }
 function viewSettings(v){
   const me=S.me;
