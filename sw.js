@@ -1,6 +1,6 @@
 /* Service Worker: macht die Seite installierbar (Homebildschirm), zeigt Push-Mitteilungen
    und hält eine Kopie der Seite für schlechtes Netz. Immer zuerst das Netz, damit nach jedem Push die neue Version kommt. */
-const CACHE = 'lernplan-v1';
+const CACHE = 'lernplan-v2';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -14,7 +14,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin) return;
-  e.respondWith(fetch(r).then((res) => {
+  // cache: 'no-cache' fragt immer beim Server nach, sonst liefert der Browser bis zu 10 Minuten alte Dateien.
+  e.respondWith(fetch(r, { cache: 'no-cache' }).then((res) => {
     if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(r, copy)); }
     return res;
   }).catch(() => caches.match(r).then((m) => m || caches.match('./'))));

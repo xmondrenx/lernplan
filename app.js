@@ -1111,11 +1111,11 @@ function bellHtml(){
   const n=mitteilungen().filter(x=>x.neu).length;
   return `<div class="bell"><button class="bellb" type="button" data-act="bell" aria-expanded="false" aria-label="Mitteilungen${n?', '+n+' neu':''}">${BELL}${n?`<span class="badge">${n>9?'9+':n}</span>`:''}</button><div class="bpan" hidden></div></div>`;
 }
-const MIC={test:'📅',mat:'📚',forum:'💬',reply:'↩️',rem:'⏰'};
+const MIC={test:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>',mat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/></svg>',forum:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',reply:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/></svg>',rem:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg>'};
 function bellPanel(){
   const L=mitteilungen();
   return `<div class="bph"><b>Mitteilungen</b>${pushState()==='an'?'':`<button type="button" class="btn sm" data-act="pushgo">Aufs Handy</button>`}</div>
-  ${L.length?`<ul class="bpl">${L.map(x=>`<li${x.neu?' class="neu"':''}><a href="${esc(x.h)}"><span class="bpi" aria-hidden="true">${MIC[x.ic]}</span><span class="bpt"><b>${esc(x.t)}</b><span>${esc(String(x.b).slice(0,90))}</span>${x.rem?'':`<small>${ago(x.at)}</small>`}</span></a></li>`).join('')}</ul>`:'<p class="hint" style="padding:14px">Noch keine Mitteilungen.</p>'}`;
+  ${L.length?`<ul class="bpl">${L.map(x=>`<li${x.neu?' class="neu"':''}><a href="${esc(x.h)}"><span class="bpi bpi-${x.ic}" aria-hidden="true">${MIC[x.ic]}</span><span class="bpt"><b>${esc(x.t)}${x.neu?'<i class="bpdot" title="neu"></i>':''}</b><span>${esc(String(x.b).slice(0,90))}</span>${x.rem?'':`<small>${ago(x.at)}</small>`}</span></a></li>`).join('')}</ul>`:'<p class="hint" style="padding:14px">Noch keine Mitteilungen.</p>'}`;
 }
 function openBell(b){
   const pan=b.nextElementSibling,open=pan.hidden;
