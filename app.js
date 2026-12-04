@@ -238,9 +238,12 @@ function shell(view){
   if(isAdmin())nav.push(['dashboard','#/dashboard','Dashboard']);
   else if(canUp())nav.push(['dashboard','#/dashboard','Hochladen']);
   const cur=view==='post'?'forum':view==='test'?'start':view;
+  const fk='lernplan-forum-gesehen-'+S.me.id,now=new Date().toISOString();let seen='';
+  try{seen=localStorage.getItem(fk)||'';if(!seen||cur==='forum'){localStorage.setItem(fk,now);seen=now}}catch(e){seen=now}
+  const fnew=S.posts.concat(S.comments).filter(x=>x.author_id!==S.me.id&&String(x.created_at)>seen).length;
   const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   app.innerHTML=`<header class="top"><div class="tin"><a class="brand" href="#/">${LOGO}<span>Lernplan</span></a>
-  <nav class="nav" aria-label="Bereiche">${nav.map(([k,h,l])=>`<a href="${h}"${cur===k?' aria-current="page"':''}>${l}${k==='dashboard'&&pend?`<span class="badge" title="Konten warten auf Freischaltung">${pend}</span>`:''}</a>`).join('')}</nav>
+  <nav class="nav" aria-label="Bereiche">${nav.map(([k,h,l])=>`<a href="${h}"${cur===k?' aria-current="page"':''}>${l}${k==='dashboard'&&pend?`<span class="badge" title="Konten warten auf Freischaltung">${pend}</span>`:''}${k==='forum'&&fnew?`<span class="badge" title="Neu im Forum">${fnew>99?'99+':fnew}</span>`:''}</a>`).join('')}</nav>
   <div class="who"><b>${esc(nameOf(S.me))}</b><span class="role${isAdmin()?' adm':canUp()?' upl':''}">${roleOf(S.me)}</span><a class="btn sm ghost ico" href="#/einstellungen" aria-label="Einstellungen"${cur==='einstellungen'?' aria-current="page"':''}>${GEAR}<span class="lbl">Einstellungen</span></a><button class="btn sm ghost out" type="button" data-act="logout">Abmelden</button></div></div></header><main id="view"></main>`;
 }
 function route(){
@@ -274,12 +277,36 @@ function calHtml(){
     for(let i=0;i<5;i++){
       const d=new Date(mon);d.setDate(mon.getDate()+i);
       const lab=(d.getDate()===1||(w===0&&i===0))?`${d.getDate()}. ${MON[d.getMonth()]}`:d.getDate();
-      const ts=(by[ymd(d)]||[]).map(t=>{const c=col(t.subject);return `<a class="tc" href="${testHref(t.id)}" style="background:${c};color:${fgOn(c)};text-decoration:none" title="${esc(t.subject+': '+t.title)}" aria-label="${esc(t.subject+', '+t.kind+': '+t.title)}"><b>${esc(ab(t.subject))}</b><span>${esc(has(KINDS,t.kind)?KINDS[t.kind]:'')}</span></a>`}).join('');
-      h+=`<div class="day${d<t0?' past':''}${+d===+t0?' today':''}"><span class="dn">${lab}</span>${ts}</div>`;
+      const list=by[ymd(d)]||[],ts=list.map(t=>{const c=col(t.subject);return `<span class="tc" style="background:${c};color:${fgOn(c)}"><b>${esc(ab(t.subject))}</b><span>${esc(has(KINDS,t.kind)?KINDS[t.kind]:'')}</span></span>`}).join('');
+      const lbl=`${WDL[d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()]}`+(list.length?': '+list.map(t=>t.subject+' '+t.kind).join(', '):'');
+      h+=`<div class="day${list.length?' has':''}${d<t0?' past':''}${+d===+t0?' today':''}" style="--i:${w*5+i}" role="button" tabindex="0" data-act="day" data-d="${ymd(d)}" aria-label="${esc(lbl)}"><span class="dn">${lab}</span>${ts}</div>`;
     }
   }
   const end=new Date(start);end.setDate(start.getDate()+(P.weeks-1)*7+4);
   return {html:h,range:`${start.getDate()}. ${MON[start.getMonth()]} bis ${end.getDate()}. ${MON[end.getMonth()]}`};
+}
+/* Klick auf einen Tag: in den Tag hineinzoomen, dort geht es zum Test. */
+let calDone=false;
+function zoomDay(cell){
+  const plan=cell.closest('.plan'),cal=plan&&plan.querySelector('.cal');if(!cal||plan.querySelector('.dz'))return;
+  const d=cell.dataset.d,dt=pd(d),n=daysTo(d),ts=S.tests.filter(t=>String(t.date)===d).sort((a,b)=>ix(a.subject)-ix(b.subject));
+  const c=cell.getBoundingClientRect(),p=plan.getBoundingClientRect();
+  const from=`inset(${c.top-p.top}px ${p.right-c.right}px ${p.bottom-c.bottom}px ${c.left-p.left}px round 8px)`;
+  const card=(t,i)=>{const sum=matSummary(t.id),pr=progOf(t.id),tops=Array.isArray(t.topics)?t.topics:[];
+    return `<a class="dzt" href="${testHref(t.id)}" style="--c:${col(t.subject)};--i:${i}"><span class="subj">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)}</span><b>${esc(t.title)}</b>${tops.length?`<span class="dzm">${esc(tops.slice(0,4).join(', '))}</span>`:''}<span class="dzm">${sum.length?esc(sum.join(', ')):'noch kein Lernmaterial'}${pr.total?' · '+pr.pct+' %':''}</span><span class="go">Zum Test →</span></a>`};
+  const z=document.createElement('div');z.className='dz';z.setAttribute('role','dialog');z.setAttribute('aria-label',WDL[dt.getDay()]+', '+dt.getDate()+'. '+MON[dt.getMonth()]);
+  z.innerHTML=`<div class="dzh"><button class="btn sm ghost" type="button" data-act="dayback">← Zurück</button><div class="dzd"><b>${WDL[dt.getDay()]}, ${dt.getDate()}. ${MON[dt.getMonth()]}</b><span>${n>=0?leftTxt(n):'vorbei'}</span></div></div>
+  <div class="dzl">${ts.length?ts.map(card).join(''):'<p class="empty">An diesem Tag steht nichts an.</p>'}</div>`;
+  z.style.clipPath=from;z._from=from;z._cell=cell;
+  cal.style.transformOrigin=`${c.left-cal.getBoundingClientRect().left+c.width/2}px ${c.top-cal.getBoundingClientRect().top+c.height/2}px`;
+  plan.appendChild(z);void z.offsetWidth;
+  z.classList.add('open');z.style.clipPath='inset(0px 0px 0px 0px round 16px)';cal.classList.add('zoomed');
+  setTimeout(()=>{const b=z.querySelector('[data-act="dayback"]');if(b&&z.isConnected)b.focus({preventScroll:true})},50);
+}
+function unzoomDay(){
+  const z=document.querySelector('.dz.open');if(!z)return;const cal=z.parentNode.querySelector('.cal');
+  z.classList.remove('open');z.style.clipPath=z._from;if(cal)cal.classList.remove('zoomed');
+  const cell=z._cell;setTimeout(()=>{z.remove();if(cell&&cell.isConnected)cell.focus({preventScroll:true})},P.motion?420:0);
 }
 function nextHtml(){
   const t=upcoming()[0];
@@ -300,13 +327,13 @@ function testRow(t){
   <p class="left${n>=0&&n<=3?' soon':''}">${n>=0?leftTxt(n):'vorbei'}</p></li>`;
 }
 function viewStart(v){
-  const nm=String(S.settings.klasse||'').trim(),cal=calHtml(),t0=ymd(today());
+  const nm=String(S.settings.klasse||'').trim(),cal=calHtml(),t0=ymd(today()),anim=P.motion&&(!calDone||lastView!=='');calDone=true;
   const all=S.tests.slice().sort(byDate),ch=chips(all);
   const up=all.filter(t=>String(t.date)>=t0&&on(t.subject)),past=all.filter(t=>String(t.date)<t0&&on(t.subject)).reverse();
   const latest=S.posts.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,3);
   v.innerHTML=`<section class="hero band"><div class="hin">
     <div class="ttl"><p class="eyebrow">Hallo ${esc(nameOf(S.me))}!</p><h1>Lernplan ${nm?'der <em>'+esc(nm)+'</em>':'<em>unserer Klasse</em>'}</h1><p>${esc(String(S.settings.untertitel||'').trim()||'Klick auf einen Test zum Lernen.')}</p>${String(S.settings.hinweis||'').trim()?`<p class="notice"><b>Info</b><span>${linkify(String(S.settings.hinweis).trim())}</span></p>`:''}</div>
-    <div class="plan" aria-label="Klausurplan der nächsten ${P.weeks} Wochen"><div class="ph"><h2>Klausurplan</h2><span>${cal.range}</span></div><div class="cal">${cal.html}</div></div>
+    <div class="plan" aria-label="Klausurplan der nächsten ${P.weeks} Wochen"><div class="ph"><h2>Klausurplan</h2><span>${cal.range}</span></div><div class="cal${anim?' anim':''}">${cal.html}</div></div>
     <div class="next">${nextHtml()}</div></div></section>
   <section class="band"><div class="wrap"><div class="sh"><div><h2>Anstehende Tests</h2><p>${up.length?`${up.length} ${up.length===1?'Test steht':'Tests stehen'} an`:''}</p></div>${isAdmin()?'<a class="btn" href="#/dashboard">Im Dashboard verwalten</a>':canUp()?'<a class="btn" href="#/dashboard">Inhalte hochladen</a>':''}</div>${ch}
     <ol class="tests">${up.length?up.map(testRow).join(''):`<li class="empty">${S.filter==='Alle'?(canUp()?'Noch kein Test eingetragen. Im Dashboard legst du den ersten an.':'Noch kein Test eingetragen.'):`In ${esc(S.filter)} steht gerade kein Test an.`}</li>`}</ol>
@@ -688,6 +715,8 @@ document.addEventListener('click',e=>{
   if(a==='atab'){S.authTab=id;renderAuth()}
   else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];document.body.classList.remove('lock');location.hash='';start()}
   else if(a==='recheck')start(true);
+  else if(a==='day')zoomDay(b);
+  else if(a==='dayback')unzoomDay();
   else if(a==='filter'){S.filter=id;route()}
   else if(a==='pref'){const k=b.dataset.k;savePrefs({[k]:k==='weeks'?+b.dataset.v:b.dataset.v});route()}
   else if(a==='prefreset'){savePrefs(PREF0);route();toast('Einstellungen zurückgesetzt.')}
@@ -720,7 +749,9 @@ addEventListener('message',e=>{
   const d=e.data;if(!d||typeof d!=='object'||typeof d.lpH!=='number'||!isFinite(d.lpH))return;
   document.querySelectorAll('iframe.hqf').forEach(f=>{if(f.contentWindow!==e.source)return;const h=Math.round(Math.max(380,Math.min(2400,d.lpH))),cur=parseInt(f.style.height)||0;if(Math.abs(h-cur)>24)f.style.height=h+'px'});
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const w=document.querySelector('.hq.max');if(w){const b=w.querySelector('[data-act="hqmax"]');if(b)b.click()}});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.act==='day'){e.preventDefault();zoomDay(e.target);return}
+  if(e.key!=='Escape')return;if(document.querySelector('.dz.open')){unzoomDay();return}const w=document.querySelector('.hq.max');if(w){const b=w.querySelector('[data-act="hqmax"]');if(b)b.click()}});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.pref;if(k)savePrefs({[k]:e.target.checked})});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('qdet'))S.qOpen=e.target.open},true);
 document.addEventListener('reset',e=>{const f=e.target;if(f.id==='fQuiz')setTimeout(()=>{f.dataset.id='';const h=$('fQuizH');if(h)h.textContent='Quiz anlegen'},0)});

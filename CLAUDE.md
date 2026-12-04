@@ -11,6 +11,7 @@ Statische Website für eine Schulklasse: Klausurplan, Tests mit Lernmaterial (Vi
 - `index.html` lädt `config.js`, supabase-js 2.49.4 (jsDelivr) und `app.js`.
 - `app.js`: die ganze App, ein IIFE ohne Framework. Routen über den Hash: `#/` Start, `#/test/<id>`, `#/forum`, `#/post/<id>`, `#/dashboard/<tests|konten|klasse|test/<id>>`, `#/einstellungen`.
   - Zustand in `S`, Seiten werden als HTML-Strings gebaut (`viewStart`, `viewTest`, `viewSettings` …). Klicks über `data-act`, Formulare über einen zentralen `submit`-Handler.
+  - Kalender: Klick auf einen Tag zoomt hinein (`zoomDay`/`unzoomDay`), erst dort geht es zum Test. Forum-Zahl in der Navigation zählt neue Beiträge seit dem letzten Besuch (`localStorage`).
   - Eigene Einstellungen (Akzentfarbe, Schriftgröße, Wochen im Plan, Schalter) liegen in `localStorage` unter `lernplan-einstellungen` (`P`, `savePrefs`, `applyPrefs`).
   - `window.LERNPLAN_API` ersetzt die Supabase-Anbindung, praktisch zum Testen mit Beispieldaten.
 - `style.css`: alle Stile. Schriften: Bricolage Grotesque (Überschriften), Figtree (Text).
