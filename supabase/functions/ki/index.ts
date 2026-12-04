@@ -9,10 +9,15 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-// Kostenlose Modelle, der Reihe nach probiert. Änderbar über das Secret OPENROUTER_MODELLE (durch Komma getrennt).
-const MODELLE = (Deno.env.get('OPENROUTER_MODELLE') ||
-  'google/gemma-4-31b-it:free,openrouter/free,nvidia/nemotron-3-ultra-550b-a55b:free')
-  .split(',').map((s) => s.trim()).filter(Boolean).slice(0, 3);
+// NUR kostenlose Modelle, der Reihe nach probiert. Änderbar über das Secret OPENROUTER_MODELLE (durch Komma getrennt).
+// Erlaubt sind ausschließlich Modelle mit ":free" am Ende und der Gratis-Router "openrouter/free".
+// Alles andere wird ignoriert, damit nie Kosten entstehen.
+const STANDARD = ['google/gemma-4-31b-it:free', 'openrouter/free', 'nvidia/nemotron-3-ultra-550b-a55b:free'];
+const istGratis = (m: string) => /:free$/.test(m) || m === 'openrouter/free';
+const gewaehlt = (Deno.env.get('OPENROUTER_MODELLE') || '').split(',').map((s) => s.trim()).filter(istGratis);
+const MODELLE = (gewaehlt.length ? gewaehlt : STANDARD).slice(0, 3);
+// Zusätzliche Sicherung bei OpenRouter: Höchstpreis 0 $, also nie ein bezahlter Anbieter.
+const NUR_GRATIS = { max_price: { prompt: 0, completion: 0 }, allow_fallbacks: true };
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -130,7 +135,7 @@ Deno.serve(async (req) => {
         'HTTP-Referer': req.headers.get('origin') || 'https://xmondrenx.github.io',
         'X-Title': 'Lernplan',
       },
-      body: JSON.stringify({ models: MODELLE, messages, max_tokens: art === 'quiz' ? 1800 : 700, temperature: art === 'quiz' ? 0.5 : 0.4 }),
+      body: JSON.stringify({ models: MODELLE, provider: NUR_GRATIS, messages, max_tokens: art === 'quiz' ? 1800 : 700, temperature: art === 'quiz' ? 0.5 : 0.4 }),
     });
   } catch {
     return fehler(502, 'Die KI ist gerade nicht erreichbar. Versuch es später nochmal.');

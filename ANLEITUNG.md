@@ -146,6 +146,8 @@ Gut zu wissen:
   Steht dort etwas von *data policy* oder *privacy*, dann bei OpenRouter unter **Settings → Privacy** die kostenlosen Modelle erlauben.
 - **Modelle**: Standard ist `google/gemma-4-31b-it:free`, ersatzweise `openrouter/free`.
   Andere Modelle trägst du als Secret `OPENROUTER_MODELLE` ein (höchstens 3, mit Komma getrennt).
+  Es werden **nur kostenlose Modelle** verwendet: Namen ohne `:free` am Ende (außer `openrouter/free`) ignoriert die Funktion,
+  und OpenRouter bekommt einen Höchstpreis von 0 $ mit. Es können also keine Kosten entstehen.
 - Der Code der Funktion liegt in `supabase/functions/ki/index.ts`.
 
 ---
