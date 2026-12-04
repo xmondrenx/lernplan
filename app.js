@@ -48,7 +48,7 @@ const MAIL_HOST=(()=>{try{return new URL(CFG.url).hostname}catch(e){return ''}})
 const validName=n=>/^[a-z0-9][a-z0-9._-]{1,18}[a-z0-9]$/i.test(n)&&!/[._-]{2}/.test(n);
 const mailOf=n=>String(n).trim().toLowerCase()+'@'+MAIL_HOST;
 
-const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" style="fill:var(--acc)"/><g fill="#0a0b12"><rect x="7" y="9" width="5" height="5" rx="1.5"/><rect x="13.5" y="9" width="5" height="5" rx="1.5"/><rect x="20" y="9" width="5" height="5" rx="1.5"/><rect x="7" y="18" width="5" height="5" rx="1.5"/><rect x="13.5" y="18" width="5" height="5" rx="1.5"/></g><rect x="20" y="18" width="5" height="5" rx="1.5" fill="#ef7f90"/></svg>';
+const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="25" rx="7" style="fill:var(--acc)"/><rect x="2" y="5" width="28" height="8" rx="4" fill="#0a0b12" opacity=".16"/><rect x="8.5" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><rect x="20" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><path d="M10 20.5l4.2 4.2L22.5 16" fill="none" stroke="#0a0b12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const UP='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 3 11h4.5v6h5v-6H17z" fill="currentColor"/></svg>';
 const DOWN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 9h4.5V3h5v6H17z" fill="currentColor"/></svg>';
 
@@ -82,7 +82,7 @@ function supaApi(){
 const api=window.LERNPLAN_API||supaApi();
 
 /* ---------- Eigene Einstellungen: nur auf diesem Gerät gespeichert ---------- */
-const ACCENTS={lime:['Pistazie','#c5d88a'],cyan:['Türkis','#8ccfdc'],violett:['Violett','#b4a8f0'],orange:['Orange','#efb486'],pink:['Rosa','#eda3c4']};
+const ACCENTS={lime:['Limette','#b6d82c'],cyan:['Türkis','#2fbad8'],violett:['Violett','#8f80f2'],orange:['Orange','#ec9238'],pink:['Pink','#e4609c']};
 const PREF0={acc:'lime',size:'normal',weeks:7,forum:true,past:true,motion:true};
 const PK='lernplan-einstellungen';
 let P=(()=>{try{return Object.assign({},PREF0,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){return Object.assign({},PREF0)}})();

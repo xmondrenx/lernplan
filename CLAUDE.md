@@ -23,7 +23,7 @@ Statische Website für eine Schulklasse: Klausurplan, Tests mit Lernmaterial (Vi
 - Rollen: `admin`, Uploader (`can_upload`), Mitglied. Profile ändert nur der Admin. Klassen-Einstellungen in der Tabelle `settings` (`klasse`, `untertitel`, `hinweis`).
 
 ## Design-Regeln
-- Dunkles Design: Grund `#08090f`, Karten `#131624`, Akzent Pistazie `#c5d88a` (`--acc`, ruhig, nicht grell), jedes Fach hat eine gedämpfte Farbe (`SUBJ` in `app.js`).
+- Dunkles Design: Grund `#08090f`, Karten `#131624`, Akzent Limette `#b6d82c` (`--acc`, kräftig, aber nicht grell), jedes Fach hat eine gedämpfte Farbe (`SUBJ` in `app.js`).
 - Kleine bis mittlere Rundungen (8 bis 16 px), Überschriften maßvoll.
 - Flach: **kein** Glow/Leuchten, keine Farbverläufe, kein Glassmorphism/Blur, keine Leucht-Schatten. Das Karoraster im Hintergrund bleibt.
 - Muss auf dem Handy gut aussehen (bei 390 px prüfen): nichts abgeschnitten, Kopfleiste einzeilig.
