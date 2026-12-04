@@ -358,7 +358,7 @@ function pushGrp(){
     :st==='blockiert'?`<div class="srow"><span>Aufs Handy</span><small class="hint">Im Browser blockiert</small></div>`
     :st==='nein'?`<div class="srow"><span>Aufs Handy</span>${ios?'<button class="btn sm" type="button" data-act="install">Erst installieren</button>':'<small class="hint">Nicht möglich</small>'}</div>`
     :`<div class="srow"><span>Aufs Handy</span><button class="btn sm pri" type="button" data-act="pushon">Einschalten</button></div>`;
-  return `<div class="sgrp"><h3>Mitteilungen</h3><div class="scard">${head}${standalone()?'':'<div class="srow"><span>App auf dem Homebildschirm</span><button class="btn sm" type="button" data-act="install">Hinzufügen</button></div>'}</div><p class="hint">${ios?'Am iPhone gehen Mitteilungen nur, wenn Lernplan auf dem Homebildschirm ist.':st==='blockiert'?'In den Website-Einstellungen des Browsers wieder erlauben.':'Gilt für dieses Gerät.'}</p></div>`;
+  return `<div class="sgrp" id="mitteilungen"><h3>Mitteilungen</h3><div class="scard">${head}${standalone()?'':'<div class="srow"><span>App auf dem Homebildschirm</span><button class="btn sm" type="button" data-act="install">Hinzufügen</button></div>'}</div><p class="hint">${ios?'Am iPhone gehen Mitteilungen nur, wenn Lernplan auf dem Homebildschirm ist.':st==='blockiert'?'In den Website-Einstellungen des Browsers wieder erlauben.':'Gilt für dieses Gerät.'}</p></div>`;
 }
 function viewSettings(v){
   const me=S.me;
@@ -1114,7 +1114,7 @@ function bellHtml(){
 const MIC={test:'📅',mat:'📚',forum:'💬',reply:'↩️',rem:'⏰'};
 function bellPanel(){
   const L=mitteilungen();
-  return `<div class="bph"><b>Mitteilungen</b>${pushState()==='an'?'':`<a href="#/einstellungen" class="lnk">Aufs Handy</a>`}</div>
+  return `<div class="bph"><b>Mitteilungen</b>${pushState()==='an'?'':`<button type="button" class="btn sm" data-act="pushgo">Aufs Handy</button>`}</div>
   ${L.length?`<ul class="bpl">${L.map(x=>`<li${x.neu?' class="neu"':''}><a href="${esc(x.h)}"><span class="bpi" aria-hidden="true">${MIC[x.ic]}</span><span class="bpt"><b>${esc(x.t)}</b><span>${esc(String(x.b).slice(0,90))}</span>${x.rem?'':`<small>${ago(x.at)}</small>`}</span></a></li>`).join('')}</ul>`:'<p class="hint" style="padding:14px">Noch keine Mitteilungen.</p>'}`;
 }
 function openBell(b){
@@ -1219,6 +1219,7 @@ document.addEventListener('click',e=>{
   else if(a==='setrole'){const v=b.dataset.v;setProfile(id,v==='admin'?{role:'admin'}:{role:'student',can_upload:v==='upl'},v==='admin'?'Ist jetzt Admin.':v==='upl'?'Ist jetzt Uploader.':'Ist jetzt Mitglied.')}
   else if(a==='pmenu'){const d=b.nextElementSibling,o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o))}
   else if(a==='bell')openBell(b);
+  else if(a==='pushgo'){const bp2=b.closest('.bpan');if(bp2)bp2.hidden=true;if(pushState()==='aus')pushOn().catch(e2=>toast(errText(e2)));else{const go=()=>{const g=$('mitteilungen');if(g)g.scrollIntoView({behavior:smooth(),block:'start'})};if(location.hash==='#/einstellungen')go();else{location.hash='#/einstellungen';setTimeout(go,80)}}}
   else if(a==='install')install();
   else if(a==='sheetx'){const d=$('sheet');if(d)d.hidden=true}
   else if(a==='pushon'){b.disabled=true;pushOn().catch(e2=>{toast(errText(e2));route()})}
