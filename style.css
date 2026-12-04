@@ -682,3 +682,11 @@ body:has(.lnav){padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .perr{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.test:hover,.pc:hover,.opt:hover:not(:disabled),.pdf:hover{transform:none}}
+
+/* App auf dem Homebildschirm (iPhone): Platz für Uhrzeit, Notch und Home-Leiste lassen */
+@supports (padding:env(safe-area-inset-top)){
+.top{padding-top:env(safe-area-inset-top);padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
+@media(max-width:420px){.top{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}}
+html{scroll-padding-top:calc(84px + env(safe-area-inset-top))}
+#sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+}
