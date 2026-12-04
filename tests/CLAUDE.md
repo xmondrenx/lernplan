@@ -1,0 +1,65 @@
+# Einen Test einrichten (Lerninhalte)
+
+Diese Anleitung gilt für Claude und alle, die Lerninhalte für einen Test anlegen.
+Pro Test gibt es eine Datei `tests/<test-kurzname>.json`. Sie ist die Quelle für die Inhalte in Supabase.
+
+## Grundprinzip (für jede Testart gleich)
+- Ein Test hat **Themen**. Jedes Thema hat einen **Lernpfad** aus nummerierten **Lektionen**.
+- Jede Lektion: (Video) → Lesen → Selbst erklären → Mini-Check (bis zu 3 Fragen mit `lektion`).
+- Dazu pro Thema **Fragen** (Quiz, Testsimulation) und **Karteikarten** (Leitner: 0, 1, 3, 7, 14, 30 Tage).
+- Je nach Testart verschiebt sich das Gewicht:
+  - Schularbeit oder Test: Lektionen und Fragen, ein paar Karten für Begriffe.
+  - Vokabeltest: vor allem Karteikarten (Vorderseite Wort, Rückseite Übersetzung), wenige kurze Lektionen.
+  - Referat oder Abgabe: kurze Lektionen mit Checkliste im Text, kaum Fragen.
+- Lernvideos: Bei der Lektion `video` setzen (YouTube-Link mit https:// oder die id eines hochgeladenen Videos aus `materials`).
+- Tabs ohne Inhalt werden ausgeblendet. Für die Testsimulation braucht es mindestens 3 Fragen.
+
+## Regeln
+- **Quellen nie erfinden.** Jede Aussage, Frage und Karte bekommt die Stelle aus dem Material, aus dem sie stammt
+  (z. B. `{"bezeichnung":"Heft","stelle":"S. 12"}`, `"Skript Kapitel 3"`, `"Folie 7"`, Dateiname, Link).
+  Wenn die Quelle nicht sicher ist: `quelle` weglassen. Die Seite zeigt dann „quelle unbekannt“.
+  Diese Inhalte dem Benutzer am Ende als Liste nennen.
+- `auszug`: der Originaltext aus dem Material, aus dem die Aussage abgeleitet ist (wörtlich, kurz).
+- `herkunft`: `"material"`, wenn es direkt aus dem Material stammt, `"ki"`, wenn Claude es formuliert oder ergänzt hat.
+- IDs sind fest und eindeutig über alle Tests: nur a bis z, 0 bis 9, Punkt, Minus, Unterstrich.
+  Schema: `<fach>-<thema>` für Themen, `<thema-id>.l1`, `.f1`, `.k1` für Lektion, Frage, Karte.
+  Eine ID nie für etwas anderes wiederverwenden: Fortschritt und Forum-Beiträge hängen daran.
+- Beim Ändern eines Inhalts `version` erhöhen (der Import macht das automatisch, wenn sich der Text ändert).
+- Texte kurz, Deutsch, keine langen Gedankenstriche. Lektion: 2 bis 5 kurze Absätze, Leerzeile trennt Absätze.
+  Jeder Absatz ist einzeln im Forum zitierbar, also pro Absatz eine klare Aussage.
+- Frage: 3 oder 4 Antworten, `richtig` ist der Index ab 0, `erklaerung` ein Satz.
+
+## Format
+```json
+{
+  "themen": [
+    { "id": "chemie-atombau", "titel": "Atombau", "farbe": "#6cc6d3" }
+  ],
+  "inhalte": [
+    { "id": "chemie-atombau.l1", "typ": "lektion", "thema": "chemie-atombau", "titel": "Kern und Hülle",
+      "text": "Atome bestehen aus Kern und Hülle.\n\nIm Kern sitzen Protonen und Neutronen.",
+      "video": "https://www.youtube.com/watch?v=...",
+      "quelle": { "bezeichnung": "Heft", "stelle": "S. 12" }, "auszug": "Atome bestehen aus ...",
+      "herkunft": "material", "version": 1 },
+    { "id": "chemie-atombau.f1", "typ": "frage", "thema": "chemie-atombau", "lektion": "chemie-atombau.l1",
+      "text": "Wo sind die Elektronen?", "antworten": ["In der Hülle", "Im Kern", "Nirgends"], "richtig": 0,
+      "erklaerung": "Der Kern enthält Protonen und Neutronen.", "quelle": { "bezeichnung": "Heft", "stelle": "S. 12" },
+      "herkunft": "material", "version": 1 },
+    { "id": "chemie-atombau.k1", "typ": "karte", "thema": "chemie-atombau", "text": "Proton",
+      "rueckseite": "Positiv geladenes Teilchen im Kern", "herkunft": "ki", "version": 1 }
+  ]
+}
+```
+`farbe` ist optional (sonst automatisch). Weitere Typen: `aussage` (einzelner Merksatz), `video` (eigenständiges Video mit `text` als Beschreibung).
+
+## Ablauf für Claude
+1. Material lesen (Uploads im Test, PDFs, Notizen, Fotos vom Heft). Testart und Datum beachten.
+2. Themen festlegen, dann pro Thema Lektionen, Fragen, Karten schreiben. Quellen und Auszüge mitschreiben.
+3. Datei `tests/<kurzname>.json` anlegen und mit `node tests/check.mjs tests/<kurzname>.json` prüfen.
+4. Einspielen, eine der zwei Wege:
+   - **Dashboard:** Test öffnen → „Lerninhalte importieren“ → JSON einfügen → Importieren.
+   - **Supabase (Claude mit Token):** `node tests/check.mjs tests/<kurzname>.json --sql <test-uuid>` erzeugt SQL;
+     über die Management API ausführen (`POST https://api.supabase.com/v1/projects/ugjehptseytjgztzqmfl/database/query`).
+     Die Test-UUID steht in der Tabelle `tests`. Nur mit Zustimmung des Benutzers in die echte Datenbank schreiben.
+5. In der Vorschau oder auf der Seite prüfen: Lernpfad, Mini-Checks, Simulation.
+6. Dem Benutzer kurz melden: was angelegt wurde und welche Inhalte **ohne Quelle** sind.

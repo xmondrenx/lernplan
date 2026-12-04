@@ -307,3 +307,84 @@ create policy material_loeschen on storage.objects for delete to authenticated
   using (bucket_id = 'material' and (public.is_admin() or (public.darf_hochladen() and owner_id = (select auth.uid())::text)));
 
 -- Fertig. Als Nächstes: config.js ausfüllen und dich als "admin" registrieren (siehe ANLEITUNG.md).
+
+-- ---------- Lernbereich: Themen, Lerninhalte, Lernstand, Forum-Bezug ----
+-- Themen und Inhalte haben feste Text-IDs (z. B. "chemie-atombau.l1"), damit Fortschritt und Forum-Bezüge stabil bleiben.
+create table if not exists public.themen (
+  id          text primary key check (id ~ '^[a-z0-9][a-z0-9_.-]{0,79}$'),
+  test_id     uuid not null references public.tests(id) on delete cascade,
+  titel       text not null check (char_length(titel) between 1 and 120),
+  farbe       text check (farbe is null or farbe ~ '^#[0-9a-fA-F]{6}$'),
+  reihenfolge int not null default 0,
+  created_by  uuid default auth.uid() references public.profiles(id) on delete set null,
+  created_at  timestamptz not null default now()
+);
+
+create table if not exists public.inhalte (
+  id          text primary key check (id ~ '^[a-z0-9][a-z0-9_.-]{0,119}$'),
+  test_id     uuid not null references public.tests(id) on delete cascade,
+  thema_id    text references public.themen(id) on delete cascade,
+  typ         text not null check (typ in ('lektion', 'aussage', 'frage', 'karte', 'video')),
+  titel       text not null default '' check (char_length(titel) <= 200),
+  text        text not null check (char_length(text) between 1 and 20000),
+  daten       jsonb not null default '{}' check (octet_length(daten::text) < 20000),
+  quelle      jsonb check (quelle is null or octet_length(quelle::text) < 2000),   -- {bezeichnung, stelle, link}
+  auszug      text check (auszug is null or char_length(auszug) <= 5000),          -- Originaltext aus dem Material
+  herkunft    text not null default 'material' check (herkunft in ('material', 'ki')),
+  version     int not null default 1 check (version >= 1),
+  reihenfolge int not null default 0,
+  created_by  uuid default auth.uid() references public.profiles(id) on delete set null,
+  created_at  timestamptz not null default now()
+);
+create index if not exists inhalte_test_idx on public.inhalte (test_id);
+
+do $$
+declare t text;
+begin
+  foreach t in array array['themen', 'inhalte'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists %I on public.%I', t || '_lesen', t);
+    execute format('create policy %I on public.%I for select to authenticated using (public.is_approved())', t || '_lesen', t);
+    execute format('drop policy if exists %I on public.%I', t || '_admin', t);
+    execute format('create policy %I on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t || '_admin', t);
+    execute format('drop policy if exists %I on public.%I', t || '_hochladen', t);
+    execute format('create policy %I on public.%I for insert to authenticated with check (public.darf_hochladen() and created_by = auth.uid())', t || '_hochladen', t);
+    execute format('drop policy if exists %I on public.%I', t || '_eigene_aendern', t);
+    execute format('create policy %I on public.%I for update to authenticated using (public.darf_hochladen() and created_by = auth.uid()) with check (created_by = auth.uid())', t || '_eigene_aendern', t);
+    execute format('drop policy if exists %I on public.%I', t || '_eigene_loeschen', t);
+    execute format('create policy %I on public.%I for delete to authenticated using (public.darf_hochladen() and created_by = auth.uid())', t || '_eigene_loeschen', t);
+  end loop;
+end $$;
+
+-- Lernstand: eine Zeile pro Person und Test (Lektionen, Karteikarten, Antworten, Simulationen, Lerntage).
+create table if not exists public.lernstand (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  test_id    uuid not null references public.tests(id) on delete cascade,
+  daten      jsonb not null default '{}' check (octet_length(daten::text) < 300000),
+  updated_at timestamptz not null default now(),
+  unique (user_id, test_id)
+);
+alter table public.lernstand enable row level security;
+drop policy if exists lernstand_lesen on public.lernstand;
+create policy lernstand_lesen on public.lernstand for select to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists lernstand_schreiben on public.lernstand;
+create policy lernstand_schreiben on public.lernstand for insert to authenticated with check (public.is_approved() and user_id = auth.uid());
+drop policy if exists lernstand_aendern on public.lernstand;
+create policy lernstand_aendern on public.lernstand for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Forum: Bezug auf einen Lerninhalt. Wird beim Posten festgehalten und kann danach nicht mehr geändert werden.
+alter table public.posts add column if not exists bezug jsonb check (bezug is null or octet_length(bezug::text) < 20000);
+alter table public.posts add column if not exists inhalt_id text check (inhalt_id is null or char_length(inhalt_id) <= 200);
+create index if not exists posts_inhalt_idx on public.posts (inhalt_id);
+create or replace function public.bezug_fest() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.bezug is distinct from old.bezug or new.inhalt_id is distinct from old.inhalt_id then
+    raise exception 'Der Bezug eines Beitrags kann nicht geändert werden.';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists posts_bezug_fest on public.posts;
+create trigger posts_bezug_fest before update on public.posts for each row execute function public.bezug_fest();

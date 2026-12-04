@@ -69,6 +69,7 @@ function supaApi(){
     all:async(t,order)=>ok(await sb.from(t).select('*').order(order||'created_at',{ascending:true})),
     insert:async(t,row)=>ok(await sb.from(t).insert(row).select().single()),
     update:async(t,id,patch)=>ok(await sb.from(t).update(patch).eq('id',id).select().single()),
+    upsert:async(t,rows,onConflict)=>ok(await sb.from(t).upsert(rows,onConflict?{onConflict}:{}).select()),
     remove:async(t,id)=>{const d=ok(await sb.from(t).delete().eq('id',id).select('id'));if(!d||!d.length)throw new Error('permission denied')},
     setSetting:async(key,value)=>{ok(await sb.from('settings').upsert({key,value}))},
     upload:async(file,type)=>{const id=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);const path=id+'.'+EXT[type];ok(await sb.storage.from(B).upload(path,file,{contentType:type,upsert:false}));return path},
@@ -98,7 +99,7 @@ function savePrefs(patch){P=Object.assign({},P,patch);try{localStorage.setItem(P
 applyPrefs();
 
 /* ---------- Zustand ---------- */
-const S={session:null,me:null,profiles:[],tests:[],materials:[],quizzes:[],results:[],posts:[],comments:[],votes:[],progress:[],settings:{},urls:{},loaded:false,loadedAt:0,
+const S={session:null,me:null,profiles:[],tests:[],materials:[],quizzes:[],results:[],posts:[],comments:[],votes:[],progress:[],themen:[],inhalte:[],lern:[],lstep:{},lcheck:{},spick:{},kz:null,pq:null,sim:null,simT:0,askRef:null,askSubj:'',settings:{},urls:{},loaded:false,loadedAt:0,
   filter:'Alle',fsort:'neu',newPost:false,replyTo:null,q:null,authTab:'login',busy:false,matKind:'video',renaming:null,ki:{},kiBusy:false};
 const app=$('app');
 const isAdmin=()=>!!(S.me&&S.me.approved&&S.me.role==='admin');
@@ -137,8 +138,9 @@ const myDone=id=>S.progress.find(x=>x.user_id===S.me.id&&x.material_id===id);
 const passed=(qz,uid)=>S.results.some(x=>x.quiz_id===qz.id&&x.user_id===uid&&x.total>0&&x.score/x.total>=PASS);
 function progOf(testId,uid){
   uid=uid||S.me.id;
-  const mats=matsOf(testId),qs=quizzesOf(testId).filter(q=>validQs(q).length),total=mats.length+qs.length;
-  const done=mats.filter(m=>S.progress.some(x=>x.user_id===uid&&x.material_id===m.id)).length+qs.filter(q=>passed(q,uid)).length;
+  const mats=matsOf(testId),qs=quizzesOf(testId).filter(q=>validQs(q).length),les=S.inhalte.filter(x=>x.test_id===testId&&x.typ==='lektion'),ka=S.inhalte.filter(x=>x.test_id===testId&&x.typ==='karte');
+  const ls=uid===S.me.id?myLs(testId):lsOf(testId,uid),total=mats.length+qs.length+les.length+ka.length;
+  const done=mats.filter(m=>S.progress.some(x=>x.user_id===uid&&x.material_id===m.id)).length+qs.filter(q=>passed(q,uid)).length+les.filter(l=>ls.lektionen[l.id]).length+ka.filter(k=>(ls.karten[k.id]||{}).box>=2).length;
   return {done,total,pct:total?Math.round(done/total*100):0};
 }
 const pmini=p=>`<span class="pmini" aria-hidden="true"><i style="width:${p.pct}%"></i></span>`;
@@ -243,17 +245,20 @@ function shell(view){
   const fnew=S.posts.concat(S.comments).filter(x=>x.author_id!==S.me.id&&String(x.created_at)>seen).length;
   const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   app.innerHTML=`<header class="top"><div class="tin"><a class="brand" href="#/">${LOGO}<span>Lernplan</span></a>
-  <nav class="nav" aria-label="Bereiche">${nav.map(([k,h,l])=>`<a href="${h}"${cur===k?' aria-current="page"':''}>${l}${k==='dashboard'&&pend?`<span class="badge" title="Konten warten auf Freischaltung">${pend}</span>`:''}${k==='forum'&&fnew?`<span class="badge" title="Neu im Forum">${fnew>99?'99+':fnew}</span>`:''}</a>`).join('')}</nav>
-  <div class="who"><b>${esc(nameOf(S.me))}</b><span class="role${isAdmin()?' adm':canUp()?' upl':''}">${roleOf(S.me)}</span><a class="btn sm ghost ico" href="#/einstellungen" aria-label="Einstellungen"${cur==='einstellungen'?' aria-current="page"':''}>${GEAR}<span class="lbl">Einstellungen</span></a><button class="btn sm ghost out" type="button" data-act="logout">Abmelden</button></div></div></header><main id="view"></main>`;
+  <nav class="nav" aria-label="Bereiche">${nav.map(([k,h,l])=>`<a href="${h}"${cur===k?' aria-current="page"':''}${k==='dashboard'?` aria-label="${l}"`:''}>${k==='dashboard'?`<svg class="nico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="nl">${l}</span>`:l}${k==='dashboard'&&pend?`<span class="badge" title="Konten warten auf Freischaltung">${pend}</span>`:''}${k==='forum'&&fnew?`<span class="badge" title="Neu im Forum">${fnew>99?'99+':fnew}</span>`:''}</a>`).join('')}</nav>
+  <div class="who">${flameHtml()}<b>${esc(nameOf(S.me))}</b><span class="role${isAdmin()?' adm':canUp()?' upl':''}">${roleOf(S.me)}</span><a class="btn sm ghost ico" href="#/einstellungen" aria-label="Einstellungen"${cur==='einstellungen'?' aria-current="page"':''}>${GEAR}<span class="lbl">Einstellungen</span></a><button class="btn sm ghost out" type="button" data-act="logout">Abmelden</button>
+  <div class="pm"><button class="av" type="button" data-act="pmenu" aria-expanded="false" aria-haspopup="true" aria-label="Profil">${esc(nameOf(S.me).slice(0,1).toUpperCase())}${pend?'<i class="avb"></i>':''}</button>
+  <div class="pdrop" hidden><p><b>${esc(nameOf(S.me))}</b><span>${roleOf(S.me)}</span></p>${canUp()?`<a href="#/dashboard">${isAdmin()?'Dashboard':'Hochladen'}${pend?`<span class="badge">${pend}</span>`:''}</a>`:''}<a href="#/einstellungen">Einstellungen</a><button type="button" data-act="logout">Abmelden</button></div></div></div></div></header><main id="view"></main>`;
 }
 function route(){
   if(!S.loaded||!S.me||!S.me.approved)return;
   const parts=location.hash.replace(/^#\/?/,'').split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});
-  const view=parts[0]||'start',arg=parts[1]||'',arg2=parts[2]||'',key=parts.join('/');
+  const view=parts[0]||'start',arg=parts[1]||'',arg2=parts[2]||'',arg3=parts[3]||'',arg4=parts[4]||'',key=parts.join('/');
   const drafts={};let focus='';
   if(key===lastView){document.querySelectorAll('#view textarea,#view input[type=text]').forEach(el=>{if(el.id&&el.value)drafts[el.id]=el.value});if(document.activeElement&&document.activeElement.id)focus=document.activeElement.id}
   document.body.classList.remove('lock');shell(view);const v=$('view');
-  if(view==='test')viewTest(v,arg);
+  if(view!=='test')stopSim();
+  if(view==='test')viewTest(v,arg,arg2,arg3,arg4);
   else if(view==='forum')viewForum(v);
   else if(view==='post')viewPost(v,arg);
   else if(view==='einstellungen')viewSettings(v);
@@ -414,34 +419,355 @@ async function mark(id){
   }catch(e){S.progress=ex?S.progress.concat(ex):S.progress.filter(x=>x!==tmp);paintMark(id);toast(errText(e))}
   finally{S.busy=false}
 }
-function viewTest(v,id){
+/* ---------- Lernbereich pro Test ----------
+   Routen: #/test/<id>[/start|themen[/<thema>]|lektion/<id>[/p<n>]|ueben[/karten[/<thema>]|quiz/<modus>]|sim|stelle/<inhalt>]
+   Inhalte: Tabelle "inhalte" (feste Text-IDs). Lernstand pro Benutzer und Test: Tabelle "lernstand" (JSON, mit LS0 zusammengeführt). */
+const TH_COLS=['#7a9cf0','#ef7f90','#efc86a','#6fcf97','#a991ef','#6cc6d3','#e0a26c','#ec8cc4'];
+const LEIT=[0,1,3,7,14,30];
+const ord=(a,b)=>(a.reihenfolge||0)-(b.reihenfolge||0)||String(a.id).localeCompare(String(b.id));
+const themenOf=tid=>S.themen.filter(x=>x.test_id===tid).sort(ord);
+const thOf=id=>S.themen.find(x=>x.id===id)||null;
+function thCol(id){const th=thOf(id);if(!th)return '#9aa0b8';if(/^#[0-9a-f]{6}$/i.test(th.farbe||''))return th.farbe;return TH_COLS[Math.max(0,themenOf(th.test_id).indexOf(th))%TH_COLS.length]}
+const inhOf=(tid,typ,th)=>S.inhalte.filter(x=>x.test_id===tid&&(!typ||x.typ===typ)&&(!th||x.thema_id===th)).sort(ord);
+const D=x=>x&&x.daten&&typeof x.daten==='object'?x.daten:{};
+const parasOf=s=>String(s||'').trim().split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+const addDays=n=>{const d=today();d.setDate(d.getDate()+n);return ymd(d)};
+const okQ=q=>Array.isArray(q.a)&&q.a.length>1&&Number.isInteger(q.c)&&q.c>=0&&q.c<q.a.length&&q.text;
+// Alle Fragen eines Tests: eigene Lerninhalte (typ frage) und Fragen aus den bestehenden Quiz.
+function fragenOf(tid,th){
+  const own=inhOf(tid,'frage').map(x=>{const d=D(x);return {id:x.id,test_id:tid,thema_id:x.thema_id||'',text:x.text,a:Array.isArray(d.antworten)?d.antworten.map(String):[],c:Number(d.richtig),x:String(d.erklaerung||''),lektion:String(d.lektion||''),quelle:x.quelle,auszug:x.auszug||'',herkunft:x.herkunft||'',version:x.version||1}});
+  const old=[];quizzesOf(tid).forEach(qz=>(Array.isArray(qz.questions)?qz.questions:[]).forEach((q,i)=>{if(!q)return;old.push({id:String(q.id||qz.id+'.'+i),test_id:tid,thema_id:String(q.thema||''),text:String(q.q||''),a:Array.isArray(q.a)?q.a.map(String):[],c:q.c,x:String(q.x||''),lektion:'',quelle:q.quelle||null,auszug:q.auszug||'',herkunft:q.herkunft||'',version:q.version||1,quiz:qz.id})}));
+  return own.concat(old).filter(q=>okQ(q)&&(!th||q.thema_id===th));
+}
+const allFragen=()=>S.tests.reduce((a,t)=>a.concat(fragenOf(t.id)),[]);
+// Lektionen in Lernpfad-Reihenfolge: erst nach Thema, dann nach Reihenfolge.
+function lessonsOf(tid,th){const ths=themenOf(tid).map(x=>x.id),ti=id=>{const i=ths.indexOf(id);return i<0?999:i};return inhOf(tid,'lektion',th).sort((a,b)=>ti(a.thema_id)-ti(b.thema_id)||ord(a,b))}
+
+/* Lernstand */
+const LS0=()=>({v:1,lektionen:{},erkl:{},karten:{},fragen:{},sim:[],tage:[]});
+function mergeLs(d){const o=LS0();d=d&&typeof d==='object'?d:{};for(const k in d)if(!has(o,k))o[k]=d[k];for(const k in o){const v=d[k];if(v!=null&&Array.isArray(v)===Array.isArray(o[k])&&typeof v===typeof o[k])o[k]=v}return o}
+function lsOf(tid,uid){const r=S.lern.find(x=>x.test_id===tid&&x.user_id===uid);return mergeLs(r&&r.daten)}
+function myLs(tid){let r=S.lern.find(x=>x.test_id===tid&&x.user_id===S.me.id);if(!r){r={test_id:tid,user_id:S.me.id,daten:{}};S.lern.push(r)}if(!r._m){r.daten=mergeLs(r.daten);r._m=1}return r.daten}
+const lsT={};
+function saveLs(tid){
+  const ls=myLs(tid),d=ymd(today());if(!ls.tage.includes(d)){ls.tage.push(d);if(ls.tage.length>400)ls.tage=ls.tage.slice(-400);paintFlame()}
+  clearTimeout(lsT[tid]);lsT[tid]=setTimeout(async()=>{try{await api.upsert('lernstand',{user_id:S.me.id,test_id:tid,daten:ls,updated_at:new Date().toISOString()},'user_id,test_id')}catch(e){toast('Dein Lernstand konnte gerade nicht gespeichert werden.')}},500);
+}
+function flammen(){
+  const set=new Set();S.lern.filter(r=>r.user_id===S.me.id).forEach(r=>{const t=r.daten&&r.daten.tage;if(Array.isArray(t))t.forEach(x=>set.add(x))});
+  const d=today(),heute=set.has(ymd(d));if(!heute)d.setDate(d.getDate()-1);let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}
+  return {n,heute};
+}
+const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.3.8 2.2 1.9 2.2 1.3 0 2-1 2-2.6 2.6 1.8 4.1 4.4 4.1 7.1A6.5 6.5 0 0 1 12 22a6.5 6.5 0 0 1-6.5-6.2C5.5 10.6 10.4 8 12 2z" fill="currentColor"/></svg>';
+function flameHtml(){const f=flammen();return `<span class="flame${f.heute?' on':''}" id="flame" title="${f.n?f.n+(f.n===1?' Tag':' Tage')+' in Folge gelernt'+(f.heute?'':'. Lern heute, sonst geht die Serie verloren.'):'Lern heute, dann startet deine Serie.'}">${FLAME}<b>${f.n}</b></span>`}
+function paintFlame(){const el=$('flame');if(el)el.outerHTML=flameHtml()}
+
+/* Fortschritt pro Thema, fällige Karten, Fehler */
+const kState=(ls,id)=>ls.karten[id]||null;
+// Fällig = schon gelernt und Wiederholung ist dran. Neue Karten zählen extra.
+function dueOf(tid,th){const ls=myLs(tid),t0=ymd(today());return inhOf(tid,'karte',th).filter(k=>{const s=kState(ls,k.id);return s&&(!s.due||s.due<=t0)})}
+function newOf(tid,th){const ls=myLs(tid);return inhOf(tid,'karte',th).filter(k=>!kState(ls,k.id))}
+function wrongOf(tid,th){const ls=myLs(tid);return fragenOf(tid,th).filter(q=>ls.fragen[q.id]&&ls.fragen[q.id].ok===false)}
+function thProg(tid,th,ls){
+  ls=ls||myLs(tid);const L=inhOf(tid,'lektion',th),K=inhOf(tid,'karte',th),F=fragenOf(tid,th),total=L.length+K.length+F.length;
+  const done=L.filter(x=>ls.lektionen[x.id]).length+K.filter(x=>(kState(ls,x.id)||{}).box>=2).length+F.filter(q=>ls.fragen[q.id]&&ls.fragen[q.id].ok).length;
+  return {done,total,pct:total?Math.round(done/total*100):0,lessons:L.length,lDone:L.filter(x=>ls.lektionen[x.id]).length};
+}
+function ring(p,c){const r=15.5,u=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>${p>0?`<circle cx="18" cy="18" r="${r}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(u*p/100).toFixed(1)} ${u.toFixed(1)}" transform="rotate(-90 18 18)"/>`:''}</svg>`}
+const NOTE=p=>p>=.88?1:p>=.75?2:p>=.62?3:p>=.5?4:5;
+// Cooked-Meter: wie viel ist noch offen im Verhältnis zu den Tagen bis zum Test?
+function cooked(tid){
+  const t=S.tests.find(x=>x.id===tid);if(!t)return null;const n=daysTo(t.date);if(n<0)return null;
+  const p=progOf(tid),ls=myLs(tid),last=ls.sim[ls.sim.length-1];if(!p.total&&!last)return null;
+  let r=p.total?p.pct/100:0;if(last)r=p.total?(r+last.r)/2:last.r;
+  const druck=(1-r)/Math.max(n,1)*7,lv=r>=.9?0:druck<.35?1:druck<.7?2:druck<1.4?3:4;
+  return {lv,label:['Chillig','Passt','Wird knapp','Cooked','Komplett cooked'][lv],txt:['Du bist bereit.','Du liegst gut im Plan.','Heute etwas tun.','Jetzt Gas geben.','Alles andere kann warten.'][lv]};
+}
+function cookHtml(tid){
+  const c=cooked(tid);if(!c)return '';
+  return `<div class="cook lv${c.lv}" title="Wie sehr bist du cooked?"><div class="cookb" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i${i<=c.lv?' class="on"':''}></i>`).join('')}</div><p><b>${c.label}</b><span>${c.txt}</span></p></div>`;
+}
+
+/* Als Nächstes: fällige Karten, nächste Lektion, Fehler, Simulation */
+function naechstes(tid){
+  const base='#/test/'+encodeURIComponent(tid),ls=myLs(tid),due=dueOf(tid),L=lessonsOf(tid),nl=L.find(l=>!ls.lektionen[l.id]),fe=wrongOf(tid),fr=fragenOf(tid);
+  if(due.length>=5)return {k:'Wiederholen',t:`${due.length} Karten sind fällig`,b:'Karten wiederholen',h:base+'/ueben/karten'};
+  if(nl){const th=thOf(nl.thema_id),i=L.indexOf(nl);return {k:th?th.titel:'Lektion',t:nl.titel||'Lektion '+(i+1),b:ls.lektionen&&Object.keys(ls.lektionen).length?'Weiterlernen':'Los geht’s',h:base+'/lektion/'+encodeURIComponent(nl.id),c:th?thCol(th.id):''}}
+  if(fe.length)return {k:'Fehler ausbessern',t:`${fe.length} ${fe.length===1?'Frage':'Fragen'} zuletzt falsch`,b:'Fehler üben',h:base+'/ueben/quiz/fehler'};
+  const neu=newOf(tid);if(neu.length)return {k:'Karteikarten',t:`${neu.length} neue Karten`,b:'Karten lernen',h:base+'/ueben/karten'};
+  if(fr.length>=3)return {k:'Testsimulation',t:'Probier den Ernstfall',b:'Simulation starten',h:base+'/sim'};
+  if(due.length)return {k:'Wiederholen',t:`${due.length} ${due.length===1?'Karte ist':'Karten sind'} fällig`,b:'Karten wiederholen',h:base+'/ueben/karten'};
+  const m=matsOf(tid).find(x=>!myDone(x.id));
+  if(m)return {k:'Material',t:m.title||'Lernmaterial ansehen',b:'Ansehen',h:base+'/themen'};
+  return null;
+}
+
+/* "Im Forum fragen": Knopf mit Zähler und Bezugs-Box */
+function askBtn(rid){
+  const n=S.posts.filter(p=>p.inhalt_id===rid).length,r=esc(rid);
+  return `<span class="ask">${n?`<button class="askn" type="button" data-act="askn" data-ref="${r}" aria-expanded="false" title="Schon ${n} ${n===1?'Beitrag':'Beiträge'} im Forum">💬 ${n}</button>`:''}<button class="askb" type="button" data-act="ask" data-ref="${r}">Im Forum fragen</button></span>`;
+}
+function askList(rid){
+  const ps=S.posts.filter(p=>p.inhalt_id===rid).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  return `<div class="askl"><p class="hint">Schon gefragt:</p>${ps.map(p=>`<a href="#/post/${esc(p.id)}">${esc(p.title)}<span>${ccount(p.id)} ${ccount(p.id)===1?'Antwort':'Antworten'}</span></a>`).join('')}<button class="lnk" type="button" data-act="ask" data-ref="${esc(rid)}">Trotzdem neu fragen</button></div>`;
+}
+function bezugFor(rid){
+  const [base,frag]=String(rid).split('#'),q=allFragen().find(x=>x.id===base),it=S.inhalte.find(x=>x.id===base);
+  if(!q&&!it)return null;
+  const tid=q?q.test_id:it.test_id,t=S.tests.find(x=>x.id===tid),thid=q?q.thema_id:it.thema_id,th=thOf(thid),src=q||it;
+  const T='#/test/'+encodeURIComponent(tid),qu=src.quelle&&typeof src.quelle==='object'&&src.quelle.bezeichnung?{bezeichnung:String(src.quelle.bezeichnung),stelle:String(src.quelle.stelle||''),link:safeUrl(src.quelle.link)}:{bezeichnung:'quelle unbekannt',stelle:'',link:''};
+  const b={inhalt_id:rid,version:src.version||1,herkunft:src.herkunft||'',quelle:qu,auszug:String(src.auszug||''),typ:'',text:'',pfad:[t?t.title:'',th?th.titel:''],link:''};
+  if(q){b.typ='frage';b.text=q.text;b.optionen=q.a;b.richtig=q.a[q.c];b.erklaerung=q.x;b.pfad.push('Frage');b.link=T+'/stelle/'+encodeURIComponent(q.id)}
+  else if(it.typ==='lektion'){
+    if(frag&&/^p\d+$/.test(frag)){const i=+frag.slice(1);b.typ='aussage';b.text=parasOf(it.text)[i]||'';b.pfad.push((it.titel||'Lektion')+', Absatz '+(i+1));b.link=T+'/lektion/'+encodeURIComponent(it.id)+'/'+frag}
+    else{b.typ='lektion';b.text=(it.titel||'Lektion')+(frag==='video'?' (Video)':'');b.pfad.push(it.titel||'Lektion');b.link=T+'/lektion/'+encodeURIComponent(it.id)}
+  }else{b.typ=it.typ;b.text=it.text;if(it.typ==='karte')b.rueckseite=String(D(it).rueckseite||'');b.pfad.push(it.typ==='karte'?'Karteikarte':it.titel||'Aussage');b.link=T+'/stelle/'+encodeURIComponent(it.id)}
+  return b;
+}
+const safeLink=l=>/^#\/test\/[^\s"'<>]+$/.test(String(l||''))?String(l):'';
+function bezugBox(b,opt){
+  if(!b||typeof b!=='object')return '';opt=opt||{};
+  const link=safeLink(b.link),path=(Array.isArray(b.pfad)?b.pfad:[]).filter(Boolean).map(x=>esc(x)).join(' → ');
+  const q=b.quelle&&typeof b.quelle==='object'?b.quelle:{},ql=safeUrl(q.link),opts=Array.isArray(b.optionen)?b.optionen:[];
+  const cur=opt.check?bezugFor(b.inhalt_id):null,changed=cur&&String(cur.version)!==String(b.version);
+  const her=b.herkunft==='ki'?'Von der KI erstellt':b.herkunft==='material'?'Aus dem Originalmaterial':'Herkunft unbekannt';
+  return `<div class="bz"><p class="bzp">${link?`<a href="${esc(link)}">${path}</a>`:path}</p>
+  <p class="bzt">${esc(b.text)}</p>
+  ${opts.length?`<ol class="bzo">${opts.map(o=>`<li${String(o)===String(b.richtig)?' class="ok"':''}>${esc(o)}${String(o)===String(b.richtig)?' <b>✓ richtig</b>':''}</li>`).join('')}</ol>`:''}
+  ${b.rueckseite?`<p class="bzx"><b>Rückseite:</b> ${esc(b.rueckseite)}</p>`:''}
+  ${b.erklaerung?`<p class="bzx"><b>Erklärung:</b> ${esc(b.erklaerung)}</p>`:''}
+  ${changed?`<p class="bzc">Dieser Inhalt wurde seitdem geändert (Version ${esc(b.version)} → ${esc(cur.version)}).</p>`:''}
+  <details class="bzq"><summary>Quelle anzeigen</summary><p><b>Quelle:</b> ${esc(q.bezeichnung||'quelle unbekannt')}${q.stelle?', '+esc(q.stelle):''}${ql?` · <a href="${esc(ql)}" target="_blank" rel="noopener noreferrer">${esc(host(ql)||'Link')}</a>`:''}</p>${b.auszug?`<blockquote>${esc(b.auszug)}</blockquote>`:''}<p class="hint">${her} · ID ${esc(b.inhalt_id)} · Version ${esc(b.version)}</p></details>
+  ${link&&opt.jump?`<div class="row" style="margin-top:4px"><a class="btn sm ghost" href="${esc(link)}">Zur Stelle springen</a></div>`:''}</div>`;
+}
+function startAsk(rid){
+  const b=bezugFor(rid);if(!b){toast('Dieser Inhalt wurde nicht gefunden.');return}
+  S.askRef=b;S.newPost=true;const t=S.tests.find(x=>x.id===(S.inhalte.find(x=>x.id===String(rid).split('#')[0])||allFragen().find(x=>x.id===String(rid).split('#')[0])||{}).test_id);S.askSubj=t?t.subject:'Allgemein';
+  if(location.hash==='#/forum')route();else location.hash='#/forum';
+}
+
+/* Ansicht */
+function lnav(tid,cur){
+  const T='#/test/'+encodeURIComponent(tid),hasTh=themenOf(tid).length||matsOf(tid).length,hasU=inhOf(tid,'karte').length||fragenOf(tid).length,hasS=fragenOf(tid).length>=3;
+  const I={start:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',themen:'<path d="M4 5h16M4 12h16M4 19h10"/>',ueben:'<rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a1 1 0 0 1 1 1v12"/>',sim:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'};
+  const L=[['start','Start',T],hasTh&&['themen','Themen',T+'/themen'],hasU&&['ueben','Üben',T+'/ueben'],hasS&&['sim','Testsimulation',T+'/sim']].filter(Boolean);
+  return `<nav class="lnav" aria-label="Lernbereich">${L.map(([k,l,h])=>`<a href="${h}"${cur===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${k==='sim'?'<span class="lg">Testsimulation</span><span class="mo">Simulation</span>':l}</span></a>`).join('')}</nav>`;
+}
+function viewTest(v,id,tab,a1,a2){
   const t=S.tests.find(x=>x.id===id);
   if(!t){v.innerHTML=`<section class="band"><div class="wrap narrow"><a class="back" href="#/">← Alle Tests</a><p class="empty">Diesen Test gibt es nicht mehr.</p></div></section>`;return}
-  const n=daysTo(t.date),tops=Array.isArray(t.topics)?t.topics:[],all=matsOf(id),mats=all.filter(m=>m.kind!=='html'),hq=all.filter(m=>m.kind==='html'),qs=quizzesOf(id),sum=matSummary(id).filter(x=>!/Quiz/.test(x));
-  if(S.q&&!qs.some(q=>q.id===S.q.id))S.q=null;
-  if(!S.q&&qs.length)S.q=newRun(qs[0]);
-  v.innerHTML=`<section class="thero band" style="--c:${col(t.subject)}"><div class="wrap narrow">
-    <a class="back" href="#/">← Alle Tests</a>
-    <p class="pill">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)}</p>
-    <h1>${esc(t.title)}</h1>
-    <p class="tmeta"><span>${longDate(t.date)}</span><span class="left${n>=0&&n<=3?' soon':''}">${n>=0?leftTxt(n):'vorbei'}</span></p>
-    ${tops.length?`<h2 class="sr">Was drankommt</h2><ul class="tops">${tops.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-    <div class="prog" id="tprog" data-test="${esc(id)}" aria-live="polite">${progHtml(id)}</div>
-    <div class="row">${qs.length||hq.length?'<button class="btn hl" type="button" data-act="toquiz">Zum Quiz</button>':''}<button class="btn ghost" type="button" data-act="toki">KI fragen</button>${canUp()?`<a class="btn ghost" href="${editHref(id)}">${isAdmin()?'Inhalte bearbeiten':'Inhalte hinzufügen'}</a>`:''}</div>
-  </div></section>
-  <section class="band"><div class="wrap narrow"><div class="sh"><div><h2>Lernmaterial</h2><p>${sum.length?esc(sum.join(', ')):''}</p></div></div>
-    <div class="mats">${mats.length?mats.map(m=>matHtml(m,t.subject)).join(''):`<p class="empty">${canUp()?'Noch kein Material. Über „Inhalte bearbeiten“ fügst du Videos, Bilder oder Notizen hinzu.':'Für diesen Test gibt es noch kein Lernmaterial.'}</p>`}</div></div></section>
-  <section class="band" id="ki"><div class="wrap narrow"><div class="sh"><div><h2>KI-Lernhelfer</h2><p>Fragen zum Stoff stellen.</p></div></div>
-    <div class="card kibox"><div class="kilog" id="kilog" aria-live="polite">${kiLog(id)}</div>
+  if(tab!=='sim')stopSim();
+  const cur=tab==='lektion'?'themen':tab==='stelle'?'':tab||'start',n=daysTo(t.date),p=progOf(id);
+  const head=`<section class="lhead" style="--c:${col(t.subject)}"><div class="wrap narrow"><a class="back" href="#/">← Alle Tests</a>
+    <div class="lht"><div><p class="pill">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)}</p><h1>${esc(t.title)}</h1>
+    <p class="tmeta"><span>${longDate(t.date)}</span><span class="left${n>=0&&n<=3?' soon':''}">${n>=0?leftTxt(n):'vorbei'}</span>${p.total?`<span>${p.pct} % geschafft</span>`:''}</p></div>
+    ${canUp()?`<a class="btn sm ghost" href="${editHref(id)}">${isAdmin()?'Bearbeiten':'Hinzufügen'}</a>`:''}</div>${lnav(id,cur)}</div></section>`;
+  let body='';
+  if(tab==='lektion')body=viewLesson(t,a1,a2);
+  else if(tab==='themen')body=a1?viewThema(t,a1):viewThemen(t);
+  else if(tab==='ueben')body=viewUeben(t,a1,a2);
+  else if(tab==='sim')body=viewSim(t);
+  else if(tab==='stelle')body=viewStelle(t,a1);
+  else body=viewLStart(t);
+  v.innerHTML=(tab==='lektion'?`<section class="lhead slim"><div class="wrap narrow">${lnav(id,cur)}</div></section>`:head)+`<section class="band lbody"><div class="wrap narrow">${body}</div></section>`;
+  if(tab==='ueben'&&a1==='quiz'&&String(a2||'').startsWith('alt:')){renderQuizSel();renderPlayer()}
+  if(tab==='lektion'&&a2&&/^p\d+$/.test(a2)){const el=$('para-'+a2);if(el){el.classList.add('hit');setTimeout(()=>el.scrollIntoView({behavior:smooth(),block:'center'}),60)}}
+  if(tab==='sim')tickSim();
+}
+function thCard(t,th){
+  const pr=thProg(t.id,th.id),c=thCol(th.id),due=dueOf(t.id,th.id).length;
+  return `<a class="thc" href="#/test/${encodeURIComponent(t.id)}/themen/${encodeURIComponent(th.id)}" style="--c:${c}">${ring(pr.pct,c)}<span class="thci"><b>${esc(th.titel)}</b><span>${pr.lessons?`${pr.lDone} von ${pr.lessons} Lektionen`:pr.total?pr.pct+' %':'noch leer'}${due?` · ${due} Karten fällig`:''}</span></span><span class="thcp">${pr.pct} %</span></a>`;
+}
+function viewLStart(t){
+  const nx=naechstes(t.id),ths=themenOf(t.id),T='#/test/'+encodeURIComponent(t.id),due=dueOf(t.id).length,fe=wrongOf(t.id).length,fr=fragenOf(t.id).length,ls=myLs(t.id),last=ls.sim[ls.sim.length-1];
+  const quick=[due&&[`${due} ${due===1?'Karte':'Karten'} fällig`,T+'/ueben/karten'],fe&&[`${fe} ${fe===1?'Fehler':'Fehler'} ausbessern`,T+'/ueben/quiz/fehler'],fr>=3&&[last?`Letzte Simulation: Note ${last.note}`:'Testsimulation',T+'/sim']].filter(Boolean).slice(0,3);
+  const empty=!ths.length&&!matsOf(t.id).length&&!fr;
+  return `<div class="lstart">
+    ${nx?`<div class="nextc"${nx.c?` style="--c:${nx.c}"`:''}><p class="eyebrow">Als Nächstes · ${esc(nx.k)}</p><h2>${esc(nx.t)}</h2><a class="btn hl big" href="${esc(nx.h)}">${esc(nx.b)} →</a></div>`
+      :`<div class="nextc"><p class="eyebrow">Als Nächstes</p><h2>${empty?'Noch keine Lerninhalte':'Alles erledigt'}</h2><p class="hint">${empty?(canUp()?'Über „Bearbeiten“ fügst du Themen, Lektionen und Fragen hinzu.':'Sobald Inhalte da sind, geht es hier los.'):'Stark! Wiederhol ab und zu die Karten.'}</p></div>`}
+    ${cookHtml(t.id)}
+  </div>
+  ${quick.length?`<div class="quick">${quick.map(([l,h])=>`<a href="${esc(h)}">${esc(l)}</a>`).join('')}</div>`:''}
+  ${ths.length?`<h2 class="lh2">Themen</h2><div class="thgrid">${ths.map(th=>thCard(t,th)).join('')}</div>`:''}
+  ${kiBox(t.id)}`;
+}
+function kiBox(id){
+  return `<details class="card kid" id="ki"><summary>KI-Lernhelfer</summary><div class="kibox"><div class="kilog" id="kilog" aria-live="polite">${kiLog(id)}</div>
     <div class="chips" aria-label="Vorschläge">${KI_SUG.map(s=>`<button class="chip" type="button" data-act="kisug" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-    <form id="fKi" class="kiform" data-test="${esc(id)}" autocomplete="off"><label class="sr" for="kiFrage">Deine Frage an die KI</label><textarea id="kiFrage" rows="2" maxlength="1000" required placeholder="Deine Frage, z. B.: Wie erkenne ich …?"></textarea><button class="btn pri">Fragen</button></form>
-    <p class="hint">Kann sich irren. Keine persönlichen Daten. 10 Fragen pro Tag.</p></div></div></section>
-  <section class="band" id="quiz"><div class="wrap narrow"><div class="sh"><div><h2>Quiz</h2><p>${qs.length?'Zählt ab 80 % richtig.':''}</p></div></div>
-    ${hq.length?`<div class="mats">${hq.map(m=>matHtml(m,t.subject)).join('')}</div>`:''}
-    ${qs.length>1?'<div class="chips" id="qsel" aria-label="Quiz auswählen"></div>':''}
-    ${qs.length?'<div class="player" id="player" aria-live="polite"></div>':hq.length?'':`<p class="empty">${canUp()?'Noch kein Quiz. Über „Inhalte bearbeiten“ lädst du ein HTML-Quiz hoch.':'Für diesen Test gibt es noch kein Quiz.'}</p>`}
-  </div></section>`;
-  renderQuizSel();renderPlayer();
+    <form id="fKi" class="kiform" data-test="${esc(id)}" autocomplete="off"><label class="sr" for="kiFrage">Deine Frage an die KI</label><textarea id="kiFrage" rows="2" maxlength="1000" required placeholder="Deine Frage …"></textarea><button class="btn">Fragen</button></form>
+    <p class="hint">Kann sich irren. 10 Fragen pro Tag.</p></div></details>`;
+}
+function viewThemen(t){
+  const ths=themenOf(t.id),all=matsOf(t.id);
+  return `${ths.length?`<div class="thgrid">${ths.map(th=>thCard(t,th)).join('')}</div>`:''}
+  ${all.length?`<h2 class="lh2">Material</h2><div class="mats">${all.map(m=>matHtml(m,t.subject)).join('')}</div>`:''}
+  ${!ths.length&&!all.length?'<p class="empty">Noch keine Themen.</p>':''}`;
+}
+function viewThema(t,thid){
+  const th=thOf(thid);if(!th||th.test_id!==t.id)return '<p class="empty">Dieses Thema gibt es nicht mehr.</p>';
+  const T='#/test/'+encodeURIComponent(t.id),c=thCol(thid),ls=myLs(t.id),L=lessonsOf(t.id,thid),nl=L.find(l=>!ls.lektionen[l.id]),pr=thProg(t.id,thid);
+  const K=inhOf(t.id,'karte',thid),due=dueOf(t.id,thid).length,F=fragenOf(t.id,thid),fe=wrongOf(t.id,thid).length;
+  return `<div class="thhead" style="--c:${c}"><a class="back" href="${T}/themen">← Themen</a><div class="thh">${ring(pr.pct,c)}<div><h2>${esc(th.titel)}</h2><p class="hint">${pr.pct} % · ${pr.lDone} von ${L.length} Lektionen</p></div></div></div>
+  ${L.length?`<ol class="path" style="--c:${c}">${L.map((l,i)=>{const d=!!ls.lektionen[l.id],nx=l===nl;return `<li class="${d?'done':nx?'nx':''}"><a href="${T}/lektion/${encodeURIComponent(l.id)}"><span class="pn">${d?'✓':i+1}</span><span class="pt"><b>${esc(l.titel||'Lektion '+(i+1))}</b><small>${d?'erledigt':nx?'als Nächstes':'offen'}</small></span></a></li>`}).join('')}</ol>`:''}
+  ${nl?`<div class="row"><a class="btn hl" href="${T}/lektion/${encodeURIComponent(nl.id)}">${L.indexOf(nl)?'Weiter: ':'Starten: '}${esc(nl.titel||'Lektion')} →</a></div>`:''}
+  ${K.length||F.length?`<h3 class="lh3">Üben zu ${esc(th.titel)}</h3><div class="tiles">
+    ${F.length?`<a class="tile" href="${T}/ueben/quiz/thema:${encodeURIComponent(thid)}"><b>Quiz</b><span>${F.length} ${F.length===1?'Frage':'Fragen'}${fe?` · ${fe} falsch`:''}</span></a>`:''}
+    ${K.length?`<a class="tile" href="${T}/ueben/karten/${encodeURIComponent(thid)}"><b>Karteikarten</b><span>${K.length} Karten${due?` · ${due} fällig`:''}</span></a>`:''}</div>`:''}`;
+}
+
+/* Lektion: (Video) → Lesen → Selbst erklären → Mini-Check */
+function lessonSteps(l){const d=D(l);return (d.video?['video']:[]).concat(['lesen','erklaeren','check'])}
+function checkQs(l){const F=fragenOf(l.test_id),own=F.filter(q=>q.lektion===l.id);return (own.length?own:F.filter(q=>q.thema_id===l.thema_id&&!q.lektion)).slice(0,3)}
+function lessonVideo(l){
+  const v=String(D(l).video||''),m=S.materials.find(x=>x.id===v);if(m)return videoBox(m,(S.tests.find(x=>x.id===l.test_id)||{}).subject);
+  const yt=ytId(v);if(yt)return `<div class="th"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="${esc(l.titel||'Video')}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
+  const u=safeUrl(v);return u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Video öffnen (${esc(host(u))})</a>`:'';
+}
+function viewLesson(t,lid,anchor){
+  const l=S.inhalte.find(x=>x.id===lid&&x.typ==='lektion');if(!l||l.test_id!==t.id)return '<p class="empty">Diese Lektion gibt es nicht mehr.</p>';
+  const T='#/test/'+encodeURIComponent(t.id),th=thOf(l.thema_id),c=thCol(l.thema_id),L=lessonsOf(t.id,l.thema_id),i=L.indexOf(l),ls=myLs(t.id),steps=lessonSteps(l);
+  if(anchor&&/^p\d+$/.test(anchor))S.lstep[lid]=steps.indexOf('lesen');
+  const si=Math.min(S.lstep[lid]||0,steps.length-1),st=steps[si],SN={video:'Ansehen',lesen:'Lesen',erklaeren:'Selbst erklären',check:'Mini-Check'};
+  const done=!!ls.lektionen[lid];
+  let inner='';
+  if(st==='video')inner=`<div class="lvid">${lessonVideo(l)}</div><div class="lfoot">${askBtn(lid+'#video')}</div>`;
+  else if(st==='lesen'){const ps=parasOf(l.text);inner=`<div class="lread">${ps.map((p,k)=>`<div class="para" id="para-p${k}"><p>${linkify(p).replace(/\n/g,'<br>')}</p>${askBtn(lid+'#p'+k)}</div>`).join('')||'<p class="empty">Kein Text.</p>'}</div>
+    <div class="kiinl"><button class="btn sm ghost" type="button" data-act="kihelp" data-k="einfach" data-id="${esc(lid)}">Erklär mir das einfacher</button><div class="kiout" id="kio-${esc(lid)}"></div></div>`}
+  else if(st==='erklaeren')inner=`<label class="fld" for="erkl-${esc(lid)}">Erklär es in eigenen Worten<textarea id="erkl-${esc(lid)}" data-erkl="${esc(lid)}" data-test="${esc(t.id)}" rows="6" maxlength="3000" placeholder="So würde ich es einem Freund erklären …">${esc(ls.erkl[lid]||'')}</textarea></label><p class="hint">Wird automatisch gespeichert.</p>
+    <div class="kiinl"><button class="btn sm ghost" type="button" data-act="kihelp" data-k="feedback" data-id="${esc(lid)}">Feedback von der KI</button><div class="kiout" id="kio-${esc(lid)}"></div></div>`;
+  else{const qs=checkQs(l),ans=S.lcheck[lid]||{};inner=qs.length?qs.map((q,k)=>qBlock(q,ans[q.id],'lpick',lid)).join(''):'<p class="empty">Zu dieser Lektion gibt es keine Fragen.</p>'}
+  const last=si===steps.length-1,allAns=checkQs(l).every(q=>(S.lcheck[lid]||{})[q.id]!=null);
+  const nextL=L[i+1]||lessonsOf(t.id).find(x=>!ls.lektionen[x.id]&&x!==l);
+  return `<div class="lesson" style="--c:${c}">
+    <div class="lbar"><a class="back" href="${T}/themen/${encodeURIComponent(l.thema_id||'')}">← ${esc(th?th.titel:'Themen')}</a><span>Lektion ${i+1} von ${L.length}</span></div>
+    <div class="track"><i style="width:${Math.round(((i+(done?1:(si)/steps.length)))/Math.max(L.length,1)*100)}%"></i></div>
+    <h2>${esc(l.titel||'Lektion '+(i+1))}${done?' <span class="tag">✓ erledigt</span>':''}</h2>
+    <ol class="steps">${steps.map((s,k)=>`<li${k===si?' aria-current="step"':k<si?' class="ok"':''}><button type="button" data-act="lstep" data-id="${esc(lid)}" data-v="${k}">${k+1}. ${SN[s]}</button></li>`).join('')}</ol>
+    <div class="lstep">${inner}</div>
+    <div class="row lnext">${last?`<button class="btn hl" type="button" data-act="ldone" data-id="${esc(lid)}" data-next="${nextL?esc(nextL.id):''}"${allAns?'':' disabled'}>Abschließen &amp; weiter →</button>${allAns?'':'<span class="hint">Erst alle Fragen beantworten.</span>'}`:`<button class="btn hl" type="button" data-act="lstep" data-id="${esc(lid)}" data-v="${si+1}">Weiter →</button>`}</div>
+  </div>`;
+}
+// Eine Frage mit sofortiger Begründung (Mini-Check, Üben, Stelle)
+function qBlock(q,picked,act,ctx){
+  const on=picked!=null;
+  return `<div class="qb" id="q-${esc(q.id)}"><h3 class="qq">${esc(q.text)}</h3>
+  <div class="opts">${q.a.map((o,k)=>`<button class="opt${!on?'':k===q.c?' ok':k===picked?' no':''}" type="button" data-act="${act}" data-q="${esc(q.id)}" data-id="${k}" data-ctx="${esc(ctx||'')}"${on?' disabled':''}><b>${'ABCDEFGH'[k]||k+1}</b><span>${esc(o)}</span></button>`).join('')}</div>
+  ${on?`<div class="fb"><p>${picked===q.c?'<b class="g">Richtig!</b>':`<b class="x">Leider falsch.</b> Richtig ist: ${esc(q.a[q.c])}`}</p>${q.x?`<p>${esc(q.x)}</p>`:''}</div>`:''}
+  <div class="lfoot">${askBtn(q.id)}</div></div>`;
+}
+function answer(tid,qid,ok){const ls=myLs(tid);ls.fragen[qid]={ok,at:ymd(today())};saveLs(tid)}
+
+/* Üben: Karteikarten (Leitner) und Quiz */
+function viewUeben(t,a1,a2){
+  const T='#/test/'+encodeURIComponent(t.id);
+  if(a1==='karten')return viewKarten(t,a2||'');
+  if(a1==='quiz')return viewPQuiz(t,a2||'mix');
+  const K=inhOf(t.id,'karte'),due=dueOf(t.id).length,neu=newOf(t.id).length,F=fragenOf(t.id),fe=wrongOf(t.id).length,ths=themenOf(t.id).filter(th=>fragenOf(t.id,th.id).length),qz=quizzesOf(t.id).filter(q=>validQs(q).length);
+  const main=due||(!F.length)?'karten':'mix';
+  return `${K.length?`<div class="card ucard"><div><h3>Karteikarten</h3><p class="hint">${K.length} Karten · ${[due&&due+' fällig',neu&&neu+' neu'].filter(Boolean).join(' · ')||'nichts fällig'}</p></div><a class="btn${main==='karten'?' hl':''}" href="${T}/ueben/karten">${due?'Wiederholen':neu?'Neue Karten lernen':'Alle Karten üben'}</a></div>`:''}
+  ${F.length?`<div class="card ucard"><div><h3>Quiz</h3><p class="hint">${F.length} Fragen</p></div><div class="row" style="margin-top:0"><a class="btn${main==='mix'?' hl':''}" href="${T}/ueben/quiz/mix">Gemischt</a>${fe?`<a class="btn ghost" href="${T}/ueben/quiz/fehler">Nur Fehler (${fe})</a>`:''}</div>
+    ${ths.length>1?`<div class="chips" aria-label="Nach Thema">${ths.map(th=>`<a class="chip" href="${T}/ueben/quiz/thema:${encodeURIComponent(th.id)}"><i class="dot" style="background:${thCol(th.id)}"></i>${esc(th.titel)}</a>`).join('')}</div>`:''}
+    ${qz.length?`<p class="hint">Ganze Quiz (zählen ab 80 %): ${qz.map(q=>`<a href="${T}/ueben/quiz/alt:${encodeURIComponent(q.id)}">${esc(q.title)}</a>`).join(' · ')}</p>`:''}</div>`:''}
+  ${!K.length&&!F.length?'<p class="empty">Noch nichts zum Üben.</p>':''}`;
+}
+function viewKarten(t,th){
+  const T='#/test/'+encodeURIComponent(t.id),key=t.id+'|'+th,ls=myLs(t.id);
+  if(!S.kz||S.kz.key!==key)S.kz={key,q:shuffle(dueOf(t.id,th).map(k=>k.id)).concat(newOf(t.id,th).slice(0,15).map(k=>k.id)),i:0,flip:false,ok:0};
+  const Z=S.kz,all=inhOf(t.id,'karte',th),back=`<a class="back" href="${th?T+'/themen/'+encodeURIComponent(th):T+'/ueben'}">← ${th?esc((thOf(th)||{}).titel||'Thema'):'Üben'}</a>`;
+  if(Z.i>=Z.q.length){
+    const nx=all.map(k=>(kState(ls,k.id)||{}).due).filter(Boolean).sort()[0];
+    return `${back}<div class="card kdone"><h2>${Z.q.length?'Fertig für heute!':'Nichts fällig'}</h2><p class="hint">${Z.q.length?`${Z.ok} von ${Z.q.length} gewusst.`:''}${nx?` Nächste Wiederholung: ${shortDate(nx)}.`:''}</p><div class="row"><button class="btn hl" type="button" data-act="kall" data-id="${esc(th)}" data-test="${esc(t.id)}">Alle Karten nochmal</button></div></div>`;
+  }
+  const k=S.inhalte.find(x=>x.id===Z.q[Z.i]);if(!k){Z.i++;return viewKarten(t,th)}
+  const s=kState(ls,k.id)||{box:0};
+  return `${back}<div class="kprog"><span>Karte ${Z.i+1} von ${Z.q.length}</span><span>Fach ${(s.box||0)+1} von 6</span></div><div class="track"><i style="width:${Math.round(Z.i/Z.q.length*100)}%"></i></div>
+  <div class="kcard${Z.flip?' flip':''}" style="--c:${thCol(k.thema_id)}"><p class="kfront">${esc(k.text)}</p>${Z.flip?`<p class="kback">${esc(D(k).rueckseite||'')}</p>`:''}</div>
+  <div class="row kact">${Z.flip?`<button class="btn hl" type="button" data-act="kok" data-id="${esc(k.id)}" data-test="${esc(t.id)}">Gewusst</button><button class="btn ghost" type="button" data-act="kno" data-id="${esc(k.id)}" data-test="${esc(t.id)}">Nochmal</button>`:`<button class="btn hl" type="button" data-act="kflip">Umdrehen</button>`}</div>
+  <div class="lfoot">${askBtn(k.id)}</div>`;
+}
+function rateCard(tid,id,ok){
+  const ls=myLs(tid),s=ls.karten[id]||{box:0},box=ok?Math.min((s.box||0)+1,LEIT.length-1):0;
+  ls.karten[id]={box,due:addDays(LEIT[box]),at:ymd(today())};saveLs(tid);
+  const Z=S.kz;if(Z){if(ok)Z.ok++;Z.i++;Z.flip=false}route();
+}
+function poolFor(tid,mode){
+  if(mode==='fehler')return wrongOf(tid);
+  if(mode.startsWith('thema:'))return fragenOf(tid,decodeURIComponent(mode.slice(6)));
+  return shuffle(fragenOf(tid).slice()).slice(0,10);
+}
+function viewPQuiz(t,mode){
+  const T='#/test/'+encodeURIComponent(t.id),back=`<a class="back" href="${T}/ueben">← Üben</a>`;
+  if(mode.startsWith('alt:')){const id=decodeURIComponent(mode.slice(4));if(!S.q||S.q.id!==id)startQuiz(id);return `${back}<div class="player" id="player" aria-live="polite"></div>`}
+  const key=t.id+'|'+mode;
+  if(!S.pq||S.pq.key!==key){const qs=mode==='fehler'?shuffle(poolFor(t.id,mode).slice()):mode.startsWith('thema:')?shuffle(poolFor(t.id,mode).slice()):poolFor(t.id,mode);S.pq={key,ids:qs.map(q=>q.id),i:0,picked:null,ok:0}}
+  const Q=S.pq,F=fragenOf(t.id),title=mode==='fehler'?'Nur Fehler':mode.startsWith('thema:')?((thOf(decodeURIComponent(mode.slice(6)))||{}).titel||'Thema'):'Gemischt';
+  if(!Q.ids.length)return `${back}<p class="empty">${mode==='fehler'?'Keine Fehler. Stark!':'Keine Fragen.'}</p>`;
+  if(Q.i>=Q.ids.length){const r=Q.ok/Q.ids.length;return `${back}<div class="card"><p class="subj">${esc(title)}</p><div class="score"><b>${Q.ok}</b><span>von ${Q.ids.length} richtig</span></div><div class="track"><i style="width:${Math.round(r*100)}%"></i></div><div class="row"><button class="btn hl" type="button" data-act="pqagain">Nochmal</button></div></div>`}
+  const q=F.find(x=>x.id===Q.ids[Q.i]);if(!q){Q.i++;return viewPQuiz(t,mode)}
+  return `${back}<div class="kprog"><span>${esc(title)}</span><span>Frage ${Q.i+1} von ${Q.ids.length}</span></div><div class="track"><i style="width:${Math.round((Q.i+(Q.picked!=null?1:0))/Q.ids.length*100)}%"></i></div>
+  ${qBlock(q,Q.picked,'ppick',t.id)}${Q.picked!=null?`<div class="row"><button class="btn hl" type="button" data-act="pqnext" id="nextBtn">${Q.i+1<Q.ids.length?'Nächste Frage':'Ergebnis'}</button></div>`:''}`;
+}
+
+/* Testsimulation: Fragen aus allen Themen mit Zeitlimit */
+const SIM_N=20,SIM_SEK=60;
+function stopSim(){if(S.simT){clearInterval(S.simT);S.simT=0}}
+function viewSim(t){
+  const F=fragenOf(t.id),ls=myLs(t.id),R=S.sim&&S.sim.tid===t.id?S.sim:null;
+  if(F.length<3)return '<p class="empty">Für eine Simulation braucht es mindestens 3 Fragen.</p>';
+  const hist=ls.sim.slice().reverse();
+  const histHtml=hist.length?`<h3 class="lh3">Frühere Versuche</h3><ul class="alist">${hist.slice(0,10).map(h=>`<li><div class="info"><b>Note ${esc(h.note)}</b><span>${shortDate(h.at)} · ${Math.round(h.r*100)} % · ${esc(h.n)} Fragen</span></div></li>`).join('')}</ul>`:'';
+  if(!R){const n=Math.min(SIM_N,F.length);return `<div class="card simc"><h2>Testsimulation</h2><p class="hint">${n} Fragen aus allen Themen · ${Math.round(n*SIM_SEK/60)} Minuten</p><div class="row"><button class="btn hl big" type="button" data-act="simgo" data-test="${esc(t.id)}">Simulation starten</button></div></div>${histHtml}`}
+  if(R.done){
+    const per={};R.ids.forEach((id,k)=>{const q=F.find(x=>x.id===id);if(!q)return;const th=q.thema_id||'';per[th]=per[th]||[0,0];per[th][1]++;if(R.ans[k]===q.c)per[th][0]++});
+    const wrong=R.ids.map((id,k)=>({q:F.find(x=>x.id===id),a:R.ans[k]})).filter(x=>x.q&&x.a!==x.q.c);
+    return `<div class="card simr"><p class="eyebrow">Ergebnis</p><div class="score"><b>Note ${R.note}</b><span>${R.ok} von ${R.ids.length} richtig · ${Math.round(R.r*100)} %</span></div>
+    <div class="per">${Object.entries(per).map(([th,[a,b]])=>`<div class="perr"><span>${esc(th?(thOf(th)||{}).titel||'Thema':'Ohne Thema')}</span><div class="track"><i style="width:${Math.round(a/b*100)}%;background:${th?thCol(th):'var(--acc)'}"></i></div><b>${a}/${b}</b></div>`).join('')}</div>
+    <div class="row"><button class="btn hl" type="button" data-act="simnew">Neuer Versuch</button></div></div>
+    ${wrong.length?`<h3 class="lh3">Falsch beantwortet</h3>${wrong.map(w=>`<div class="qb"><p class="qq">${esc(w.q.text)}</p><p class="hint">Deine Antwort: ${w.a!=null&&w.a>=0?esc(w.q.a[w.a]):'keine'} · Richtig: <b>${esc(w.q.a[w.q.c])}</b></p>${w.q.x?`<p class="hint">${esc(w.q.x)}</p>`:''}<div class="lfoot">${askBtn(w.q.id)}</div></div>`).join('')}`:''}
+    ${histHtml}`;
+  }
+  const q=F.find(x=>x.id===R.ids[R.i]);
+  return `<div class="kprog"><span>Frage ${R.i+1} von ${R.ids.length}</span><span class="simt" id="simt"></span></div><div class="track"><i style="width:${Math.round(R.i/R.ids.length*100)}%"></i></div>
+  <div class="qb"><h3 class="qq">${esc(q.text)}</h3><div class="opts">${q.a.map((o,k)=>`<button class="opt${R.ans[R.i]===k?' sel':''}" type="button" data-act="simpick" data-id="${k}"><b>${'ABCDEFGH'[k]||k+1}</b><span>${esc(o)}</span></button>`).join('')}</div></div>
+  <div class="row"><button class="btn hl" type="button" data-act="simnext"${R.ans[R.i]==null?' disabled':''}>${R.i+1<R.ids.length?'Weiter':'Abgeben'}</button></div>`;
+}
+function startSim(tid){const F=shuffle(fragenOf(tid).slice()).slice(0,SIM_N);S.sim={tid,ids:F.map(q=>q.id),i:0,ans:[],end:Date.now()+F.length*SIM_SEK*1000,start:Date.now(),done:false};route()}
+function finishSim(){
+  const R=S.sim;if(!R||R.done)return;stopSim();const F=fragenOf(R.tid),ls=myLs(R.tid);let ok=0;const th={};
+  R.ids.forEach((id,k)=>{const q=F.find(x=>x.id===id);if(!q)return;const good=R.ans[k]===q.c;if(good)ok++;ls.fragen[id]={ok:good,at:ymd(today())};const t=q.thema_id||'';th[t]=th[t]||[0,0];th[t][1]++;if(good)th[t][0]++});
+  R.ok=ok;R.r=R.ids.length?ok/R.ids.length:0;R.note=NOTE(R.r);R.done=true;
+  ls.sim.push({at:ymd(today()),n:R.ids.length,ok,r:R.r,note:R.note,sek:Math.round((Date.now()-R.start)/1000),th});if(ls.sim.length>30)ls.sim=ls.sim.slice(-30);
+  saveLs(R.tid);route();
+}
+function tickSim(){
+  stopSim();const R=S.sim;if(!R||R.done||!$('simt'))return;
+  const f=()=>{const el=$('simt');if(!el){stopSim();return}const s=Math.max(0,Math.round((R.end-Date.now())/1000));el.textContent=`⏱ ${Math.floor(s/60)}:${pad(s%60)}`;el.classList.toggle('low',s<60);if(!s)finishSim()};
+  f();S.simT=setInterval(f,1000);
+}
+
+/* Stelle: einzelner Inhalt (Ziel von "Zur Stelle springen") */
+function viewStelle(t,rid){
+  const T='#/test/'+encodeURIComponent(t.id),q=fragenOf(t.id).find(x=>x.id===rid),it=S.inhalte.find(x=>x.id===rid);
+  const thid=q?q.thema_id:it&&it.thema_id,back=thid&&thOf(thid)?`<a class="back" href="${T}/themen/${encodeURIComponent(thid)}">← ${esc(thOf(thid).titel)}</a>`:`<a class="back" href="${T}">← Lernbereich</a>`;
+  if(q)return back+qBlock(q,S.spick[q.id],'spick',t.id);
+  if(!it)return back+'<p class="empty">Diesen Inhalt gibt es nicht mehr.</p>';
+  if(it.typ==='lektion'){location.replace(T+'/lektion/'+encodeURIComponent(it.id));return ''}
+  if(it.typ==='karte')return back+`<div class="kcard flip" style="--c:${thCol(it.thema_id)}"><p class="kfront">${esc(it.text)}</p><p class="kback">${esc(D(it).rueckseite||'')}</p></div><div class="lfoot">${askBtn(it.id)}</div>`;
+  return back+`<div class="card"><p>${esc(it.text)}</p><div class="lfoot">${askBtn(it.id)}</div></div>`;
+}
+
+/* KI an passenden Stellen: bestehende Funktion "ki" (art: frage) */
+async function kiHelp(b){
+  const lid=b.dataset.id,l=S.inhalte.find(x=>x.id===lid),box=$('kio-'+lid);if(!l||!box||S.kiBusy)return;
+  let frage;
+  if(b.dataset.k==='feedback'){const ta=$('erkl-'+lid),txt=ta?ta.value.trim():'';if(txt.length<20){toast('Schreib zuerst ein paar Sätze.');return}
+    frage=`Lektion „${l.titel}“. So habe ich es erklärt: „${txt.slice(0,600)}“. Gib mir kurzes Feedback: Was stimmt, was fehlt oder ist falsch?`}
+  else frage=`Erklär mir das einfacher, mit einem Beispiel: „${String(l.titel)}: ${parasOf(l.text).join(' ').slice(0,750)}“`;
+  S.kiBusy='lern';b.disabled=true;box.innerHTML='<p class="hint">KI denkt nach …</p>';
+  try{const r=await api.ki({art:'frage',test_id:l.test_id,frage:frage.slice(0,1000)});box.innerHTML=`<div class="kim ai">${fmtAi(String(r&&r.text||'').trim()||'Keine Antwort.')}</div>`;
+    if(r&&typeof r.rest==='number'&&r.rest>=0&&r.rest<=3)toast(r.rest?`Du hast heute noch ${r.rest} KI-${r.rest===1?'Frage':'Fragen'}.`:'Das war deine letzte KI-Frage für heute.')}
+  catch(e){box.innerHTML='';toast(errText(e))}
+  finally{S.kiBusy=false;if(b.isConnected)b.disabled=false}
 }
 
 /* ---------- Quiz ---------- */
@@ -519,7 +845,7 @@ function voteBox(k,id,cls){
 }
 function postCard(p){
   const n=ccount(p.id);
-  return `<article class="pc">${voteBox('p',p.id,'vote')}</div><a class="pb" href="#/post/${esc(p.id)}"><p class="subj">${dotOf(p.subject)}${esc(p.subject)} · ${esc(uname(p.author_id))} · ${ago(p.created_at)}</p><h3>${esc(p.title)}</h3><p class="ex">${esc(p.body)}</p><p class="meta">${n} ${n===1?'Kommentar':'Kommentare'}</p></a></article>`;
+  return `<article class="pc">${voteBox('p',p.id,'vote')}</div><a class="pb" href="#/post/${esc(p.id)}"><p class="subj">${dotOf(p.subject)}${esc(p.subject)} · ${esc(uname(p.author_id))} · ${ago(p.created_at)}</p><h3>${esc(p.title)}</h3>${p.bezug&&Array.isArray(p.bezug.pfad)?`<p class="bzmini">↳ ${p.bezug.pfad.filter(Boolean).map(x=>esc(x)).join(' → ')}</p>`:''}<p class="ex">${esc(p.body)}</p><p class="meta">${n} ${n===1?'Kommentar':'Kommentare'}</p></a></article>`;
 }
 function viewForum(v){
   const last=p=>S.comments.filter(c=>c.post_id===p.id).reduce((a,c)=>String(c.created_at)>a?String(c.created_at):a,String(p.created_at));
@@ -528,13 +854,15 @@ function viewForum(v){
   else if(S.fsort==='aktiv')ps.sort((a,b)=>last(b).localeCompare(last(a)));
   else ps.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
   v.innerHTML=`<section class="band"><div class="wrap narrow"><div class="sh"><div><h2>Forum</h2></div><button class="btn pri" type="button" data-act="newpost">${S.newPost?'Schließen':'Neuer Beitrag'}</button></div>
-  ${S.newPost?`<form id="fPost" class="card g1" style="margin-bottom:22px"><h3>Neuer Beitrag</h3><div class="g2"><label class="fld" for="pSubj">Fach<select id="pSubj">${subjOpts(S.filter!=='Alle'?S.filter:'Allgemein')}</select></label></div>
-    <label class="fld" for="pTitle">Überschrift<input id="pTitle" type="text" maxlength="150" required placeholder="Worum geht es?"></label>
-    <label class="fld" for="pBody">Text<textarea id="pBody" rows="5" maxlength="5000" required placeholder="Beschreib deine Frage so genau wie möglich."></textarea></label>
+  ${S.newPost?`<form id="fPost" class="card g1" style="margin-bottom:22px"><h3>Neuer Beitrag</h3>
+    ${S.askRef?`<div class="bzwrap"><p class="hint">Bezug (wird angehängt)</p>${bezugBox(S.askRef)}</div>${S.posts.some(p=>p.inhalt_id===S.askRef.inhalt_id)?askList(S.askRef.inhalt_id).replace(/<button[^]*<\/button>/,''):''}`:''}
+    <div class="g2"><label class="fld" for="pSubj">Fach<select id="pSubj">${subjOpts(S.askRef?S.askSubj:S.filter!=='Alle'?S.filter:'Allgemein')}</select></label></div>
+    <label class="fld" for="pTitle">Überschrift<input id="pTitle" type="text" maxlength="150" required placeholder="Worum geht es?"${S.askRef?` value="${esc(('Frage zu: '+S.askRef.text).slice(0,90))}"`:''}></label>
+    <label class="fld" for="pBody">${S.askRef?'Deine Frage':'Text'}<textarea id="pBody" rows="5" maxlength="5000" required placeholder="${S.askRef?'Was genau verstehst du nicht?':'Beschreib deine Frage so genau wie möglich.'}"></textarea></label>
     <div class="row" style="margin-top:0"><button class="btn pri">Posten</button></div></form>`:''}
   <div class="frow">${ch}<div class="seg" role="group" aria-label="Sortieren">${[['neu','Neu'],['top','Top'],['aktiv','Aktiv']].map(([k,l])=>`<button type="button" data-act="fsort" data-id="${k}" aria-pressed="${S.fsort===k}">${l}</button>`).join('')}</div></div>
   <div class="plist">${ps.length?ps.map(postCard).join(''):`<p class="empty">Noch keine Beiträge${S.filter!=='Alle'?' in '+esc(S.filter):''}. Stell die erste Frage!</p>`}</div></div></section>`;
-  if(S.newPost&&$('pTitle')&&!document.activeElement.closest('#fPost'))$('pTitle').focus({preventScroll:true});
+  if(S.newPost&&!document.activeElement.closest('#fPost')){const f=S.askRef?$('pBody'):$('pTitle');if(f)f.focus({preventScroll:true})}
 }
 function viewPost(v,id){
   const p=S.posts.find(x=>x.id===id);
@@ -549,11 +877,11 @@ function viewPost(v,id){
     ${ch.length?`<div class="${d<5?'kids':''}">${ch.map(x=>node(x,d+1)).join('')}</div>`:''}</div>`};
   const canDel=p.author_id===S.me.id||isAdmin();
   v.innerHTML=`<section class="band"><div class="wrap narrow"><a class="back" href="#/forum">← Zurück zum Forum</a>
-  <article class="pc big">${voteBox('p',p.id,'vote')}</div><div class="pb"><p class="subj">${dotOf(p.subject)}${esc(p.subject)} · ${esc(uname(p.author_id))} · ${ago(p.created_at)}</p><h1>${esc(p.title)}</h1><p class="body">${esc(p.body)}</p>
+  <article class="pc big">${voteBox('p',p.id,'vote')}</div><div class="pb"><p class="subj">${dotOf(p.subject)}${esc(p.subject)} · ${esc(uname(p.author_id))} · ${ago(p.created_at)}</p>${p.bezug?bezugBox(p.bezug,{jump:true,check:true}):''}<h1>${esc(p.title)}</h1><p class="body">${esc(p.body)}</p>
   ${canDel?`<div class="row"><button class="btn sm del" type="button" data-act="del" data-t="posts" data-id="${esc(p.id)}">Beitrag löschen</button></div>`:''}</div></article>
-  <form class="cform" data-post="${esc(p.id)}" data-parent=""><label class="sr" for="c-root">Kommentar schreiben</label><textarea id="c-root" rows="3" maxlength="3000" required placeholder="Weißt du die Antwort? Schreib einen Kommentar …"></textarea><div class="row"><button class="btn pri">Kommentieren</button></div></form>
-  <h3>${cs.length} ${cs.length===1?'Kommentar':'Kommentare'}</h3>
-  <div class="thread">${sortC(kids.root||[]).map(c=>node(c,0)).join('')}</div></div></section>`;
+  <h3 class="chead">${cs.length?`${cs.length} ${cs.length===1?'Kommentar':'Kommentare'}`:'Noch keine Kommentare'}</h3>
+  <div class="thread">${sortC(kids.root||[]).map(c=>node(c,0)).join('')}</div>
+  <form class="cform cnew" data-post="${esc(p.id)}" data-parent=""><label class="sr" for="c-root">Kommentar schreiben</label><textarea id="c-root" rows="2" maxlength="3000" required placeholder="Weißt du die Antwort? Schreib einen Kommentar …"></textarea><div class="row"><button class="btn pri">Kommentieren</button></div></form></div></section>`;
   if(S.replyTo&&$('r-'+S.replyTo))$('r-'+S.replyTo).focus({preventScroll:true});
 }
 async function vote(k,id,val){
@@ -626,7 +954,12 @@ function dashTest(id){
       <label class="fld" for="qText">Fragen <span class="hint">„+“ richtig, „-“ falsch, „&gt;“ Erklärung. Leerzeile zwischen Fragen.</span><textarea id="qText" rows="12" required placeholder="Was ist 3 · 4?&#10;+ 12&#10;- 7&#10;- 34&#10;&gt; Drei Vierer sind zwölf.&#10;&#10;Nächste Frage …"></textarea></label>
       <div class="row" style="margin-top:0"><button class="btn pri">Quiz speichern</button>${isAdmin()?`<button class="btn" type="button" data-act="kiquiz" data-id="${esc(id)}">Mit KI vorschlagen</button>`:''}<button class="btn" type="reset">Leeren</button></div>
       ${isAdmin()?'<p class="hint">„Mit KI vorschlagen“ erstellt 5 Fragen. Vor dem Speichern prüfen.</p>':''}</form></details>
+    <details class="card"><summary>Lerninhalte importieren (Themen, Lektionen, Karten, Fragen)</summary>
+    <form id="fLern" class="g1" autocomplete="off" data-test="${esc(id)}">
+      <label class="fld" for="lJson">JSON <span class="hint">Format: tests/CLAUDE.md. Gleiche id = wird ersetzt.</span><textarea id="lJson" rows="12" spellcheck="false" required placeholder='{"themen":[…],"inhalte":[…]}'></textarea></label>
+      <div class="row" style="margin-top:0"><button class="btn pri">Importieren</button><button class="btn" type="button" data-act="lernvorlage" data-test="${esc(id)}">Vorlage einfügen</button></div></form></details>
   </div><div>
+    ${lernListe(id)}
     <h3>Lernmaterial (${mats.length})</h3><ul class="alist" style="margin-top:12px">${mats.length?mats.map(m=>`<li><div class="info"><b><span class="tag">${KL[m.kind]||esc(m.kind)}</span>${esc(m.title||'(ohne Titel)')}</b><span>${esc(mdesc(m))}${by(m)}</span></div>${mine(m)?`<div class="acts"><button class="btn sm del" type="button" data-act="del" data-t="materials" data-id="${esc(m.id)}">Löschen</button></div>`:''}</li>`).join(''):'<li class="empty">Noch kein Material. Links Video, Bild, Notizen oder ein HTML-Quiz hinzufügen.</li>'}</ul>
     <h3 style="margin-top:26px">Fragen-Quiz (${qs.length})</h3><ul class="alist" style="margin-top:12px">${qs.length?qs.map(q=>`<li><div class="info"><b>${esc(q.title)}</b><span>${validQs(q).length} Fragen${by(q)}</span></div>${mine(q)?`<div class="acts"><button class="btn sm" type="button" data-act="eq" data-id="${esc(q.id)}">Ändern</button><button class="btn sm del" type="button" data-act="del" data-t="quizzes" data-id="${esc(q.id)}">Löschen</button></div>`:''}</li>`).join(''):'<li class="empty">Noch kein Fragen-Quiz.</li>'}</ul>
     ${isAdmin()?`<h3 style="margin-top:26px">Lernfortschritt der Klasse</h3><ul class="alist clist" style="margin-top:12px">${klasseHtml(id)}</ul>`:''}
@@ -664,13 +997,57 @@ const parseQ=txt=>String(txt).split(/\n\s*\n/).map(b=>b.split('\n').map(l=>l.tri
   return q}).filter(q=>q.q&&q.a.length>1&&q.c>=0);
 const serQ=qs=>validQs({questions:qs}).map(q=>[q.q,...q.a.map((t,i)=>(i===q.c?'+ ':'- ')+t),...(q.x?['> '+q.x]:[])].join('\n')).join('\n\n');
 
+/* Lerninhalte: Import aus JSON und Liste im Dashboard */
+const ID_RE=/^[a-z0-9][a-z0-9_.-]{0,119}$/;
+const TYPEN=['lektion','aussage','frage','karte','video'];
+function lernRows(j,tid){
+  if(!j||typeof j!=='object'||Array.isArray(j))return {err:'Erwartet wird {"themen":[…],"inhalte":[…]}.'};
+  const th=Array.isArray(j.themen)?j.themen:[],ih=Array.isArray(j.inhalte)?j.inhalte:[],themen=[],inhalte=[],known=new Set(S.themen.filter(x=>x.test_id===tid).map(x=>x.id)),seen=new Set();
+  for(const [i,x] of th.entries()){
+    const id=String(x&&x.id||'');if(!ID_RE.test(id)||id.length>80)return {err:`Thema ${i+1}: ungültige id.`};
+    if(!String(x.titel||'').trim())return {err:`Thema ${id}: titel fehlt.`};
+    const o=S.themen.find(y=>y.id===id);if(o&&o.test_id!==tid)return {err:`Die id ${id} gehört schon zu einem anderen Test.`};
+    themen.push({id,test_id:tid,titel:String(x.titel).trim().slice(0,120),farbe:/^#[0-9a-f]{6}$/i.test(x.farbe||'')?x.farbe:null,reihenfolge:Number.isFinite(+x.reihenfolge)?+x.reihenfolge:i});known.add(id);
+  }
+  for(const [i,x] of ih.entries()){
+    const id=String(x&&x.id||''),typ=String(x&&x.typ||'');
+    if(!ID_RE.test(id))return {err:`Inhalt ${i+1}: ungültige id (a bis z, 0 bis 9, Punkt, Minus, Unterstrich).`};
+    if(seen.has(id))return {err:`Die id ${id} kommt doppelt vor.`};seen.add(id);
+    if(!TYPEN.includes(typ))return {err:`${id}: typ muss lektion, aussage, frage, karte oder video sein.`};
+    const thema=x.thema?String(x.thema):'';if(thema&&!known.has(thema))return {err:`${id}: Das Thema ${thema} gibt es nicht.`};
+    const o=S.inhalte.find(y=>y.id===id);if(o&&o.test_id!==tid)return {err:`Die id ${id} gehört schon zu einem anderen Test.`};
+    const text=String(x.text||'').trim();if(!text)return {err:`${id}: text fehlt.`};
+    const daten={};
+    if(typ==='frage'){const a=Array.isArray(x.antworten)?x.antworten.map(String):[],c=Number(x.richtig);if(a.length<2||!Number.isInteger(c)||c<0||c>=a.length)return {err:`${id}: antworten (mindestens 2) und richtig (Zahl ab 0) prüfen.`};daten.antworten=a;daten.richtig=c;if(x.erklaerung)daten.erklaerung=String(x.erklaerung);if(x.lektion)daten.lektion=String(x.lektion)}
+    if(typ==='karte'){if(!String(x.rueckseite||'').trim())return {err:`${id}: rueckseite fehlt.`};daten.rueckseite=String(x.rueckseite)}
+    if((typ==='lektion'||typ==='video')&&x.video)daten.video=String(x.video);
+    const qx=x.quelle&&typeof x.quelle==='object'?x.quelle:{},q=String(qx.bezeichnung||'').trim()?{bezeichnung:String(qx.bezeichnung).trim().slice(0,200),stelle:String(qx.stelle||qx.seite||'').trim().slice(0,200),link:safeUrl(qx.link)||''}:null;
+    const row={id,test_id:tid,thema_id:thema||null,typ,titel:String(x.titel||'').trim().slice(0,200),text:text.slice(0,20000),daten,quelle:q,auszug:x.auszug?String(x.auszug).slice(0,5000):null,herkunft:x.herkunft==='ki'?'ki':'material',reihenfolge:Number.isFinite(+x.reihenfolge)?+x.reihenfolge:i};
+    const same=o&&JSON.stringify([o.titel,o.text,o.daten,o.quelle,o.auszug||null])===JSON.stringify([row.titel,row.text,row.daten,row.quelle,row.auszug]);
+    const v=Number.isInteger(x.version)&&x.version>0?x.version:0;row.version=Math.max(o?(same?o.version:(o.version||1)+1):1,v);
+    inhalte.push(row);
+  }
+  if(!themen.length&&!inhalte.length)return {err:'Keine Themen und keine Inhalte gefunden.'};
+  return {themen,inhalte};
+}
+const LERN_VORLAGE=tid=>JSON.stringify({themen:[{id:'thema-1',titel:'Erstes Thema'}],inhalte:[
+  {id:'thema-1.l1',typ:'lektion',thema:'thema-1',titel:'Worum es geht',text:'Erster Absatz.\n\nZweiter Absatz.',video:'',quelle:{bezeichnung:'Heft',stelle:'S. 12'},auszug:'Originaltext aus dem Heft',herkunft:'material',version:1},
+  {id:'thema-1.f1',typ:'frage',thema:'thema-1',lektion:'thema-1.l1',text:'Frage?',antworten:['richtig','falsch','falsch'],richtig:0,erklaerung:'Warum.',quelle:{bezeichnung:'Heft',stelle:'S. 12'},herkunft:'material',version:1},
+  {id:'thema-1.k1',typ:'karte',thema:'thema-1',text:'Vorderseite',rueckseite:'Rückseite',quelle:{bezeichnung:'Heft',stelle:'S. 13'},herkunft:'material',version:1}]},null,2);
+function lernListe(id){
+  const ths=themenOf(id),ih=inhOf(id),TL={lektion:'Lektion',aussage:'Aussage',frage:'Frage',karte:'Karte',video:'Video'};
+  const ohne=ih.filter(x=>!x.quelle||!x.quelle.bezeichnung).length;
+  return `<h3>Themen (${ths.length})</h3><ul class="alist" style="margin-top:12px">${ths.length?ths.map(th=>`<li><div class="info"><b><i class="dot" style="background:${thCol(th.id)}"></i> ${esc(th.titel)}</b><span>${inhOf(id,'',th.id).length} Inhalte · id ${esc(th.id)}</span></div>${mine(th)?`<div class="acts"><button class="btn sm del" type="button" data-act="del" data-t="themen" data-id="${esc(th.id)}">Löschen</button></div>`:''}</li>`).join(''):'<li class="empty">Noch keine Themen. Links per JSON importieren.</li>'}</ul>
+  ${ih.length?`<details style="margin-top:20px"><summary>Lerninhalte (${ih.length})${ohne?` · ${ohne} ohne Quelle`:''}</summary><ul class="alist" style="margin-top:12px">${ih.map(x=>`<li><div class="info"><b><span class="tag">${TL[x.typ]||esc(x.typ)}</span>${esc(x.titel||String(x.text).slice(0,60))}</b><span>${esc(x.id)} · v${esc(x.version||1)} · ${x.herkunft==='ki'?'KI':'Material'} · ${x.quelle&&x.quelle.bezeichnung?esc(x.quelle.bezeichnung+(x.quelle.stelle?', '+x.quelle.stelle:'')):'<b class="warn">quelle unbekannt</b>'}</span></div>${mine(x)?`<div class="acts"><button class="btn sm del" type="button" data-act="del" data-t="inhalte" data-id="${esc(x.id)}">Löschen</button></div>`:''}</li>`).join('')}</ul></details>`:''}`;
+}
+
 /* ---------- Laden ---------- */
 async function loadAll(){
-  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress']];
+  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at']];
   const r=await Promise.all(T.map(([t,o])=>api.all(t,o).catch(e=>{console.warn('Laden fehlgeschlagen:',t,e);return []})));
   [S.profiles,S.tests,S.materials,S.quizzes,S.results,S.posts,S.comments,S.votes]=r;
   S.settings=Object.fromEntries((r[8]||[]).map(x=>[x.key,x.value]));
-  S.progress=r[9]||[];
+  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];
   const me=S.profiles.find(p=>p.id===(S.me&&S.me.id));if(me)S.me=me;
   const paths=S.materials.map(x=>x.storage_path).filter(Boolean);
   S.urls=paths.length?await api.urls(paths).catch(()=>({})):{};
@@ -710,18 +1087,39 @@ async function doDelete(t,id){
 async function setProfile(id,patch,done){try{await api.update('profiles',id,patch);toast(done);await reload()}catch(e){toast(errText(e))}}
 
 document.addEventListener('click',e=>{
+  const pd=document.querySelector('.pdrop:not([hidden])');if(pd&&!e.target.closest('.pm')){pd.hidden=true;const av=document.querySelector('.av');if(av)av.setAttribute('aria-expanded','false')}
+  if(e.target.closest('.pdrop a')){const d=e.target.closest('.pdrop');d.hidden=true}
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='atab'){S.authTab=id;renderAuth()}
-  else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];document.body.classList.remove('lock');location.hash='';start()}
+  else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];S.lern=[];S.sim=null;S.kz=null;S.pq=null;S.askRef=null;stopSim();document.body.classList.remove('lock');location.hash='';start()}
   else if(a==='recheck')start(true);
+  else if(a==='ask')startAsk(b.dataset.ref);
+  else if(a==='askn'){const w=b.closest('.ask'),nx=w&&w.nextElementSibling;if(nx&&nx.classList.contains('askl')){nx.remove();b.setAttribute('aria-expanded','false')}else if(w){w.insertAdjacentHTML('afterend',askList(b.dataset.ref));b.setAttribute('aria-expanded','true')}}
+  else if(a==='lstep'){S.lstep[id]=+b.dataset.v;route();window.scrollTo({top:0,behavior:smooth()})}
+  else if(a==='ldone'){const l=S.inhalte.find(x=>x.id===id);if(l){const ls=myLs(l.test_id);ls.lektionen[id]={done:true,at:ymd(today())};saveLs(l.test_id);const nx=b.dataset.next;S.lstep[nx]=0;toast('Lektion geschafft!');location.hash='#/test/'+encodeURIComponent(l.test_id)+(nx?'/lektion/'+encodeURIComponent(nx):'')}}
+  else if(a==='lpick'){const lid=b.dataset.ctx,l=S.inhalte.find(x=>x.id===lid),q=l&&checkQs(l).find(x=>x.id===b.dataset.q);if(q){(S.lcheck[lid]=S.lcheck[lid]||{})[q.id]=+id;answer(l.test_id,q.id,+id===q.c);route()}}
+  else if(a==='ppick'&&S.pq&&S.pq.picked==null){const tid=b.dataset.ctx,q=fragenOf(tid).find(x=>x.id===b.dataset.q);if(q){S.pq.picked=+id;if(+id===q.c)S.pq.ok++;answer(tid,q.id,+id===q.c);route();const n=$('nextBtn');if(n)n.focus({preventScroll:true})}}
+  else if(a==='pqnext'&&S.pq){S.pq.i++;S.pq.picked=null;route()}
+  else if(a==='pqagain'){S.pq=null;route()}
+  else if(a==='spick'){const tid=b.dataset.ctx,q=fragenOf(tid).find(x=>x.id===b.dataset.q);if(q){S.spick[q.id]=+id;answer(tid,q.id,+id===q.c);route()}}
+  else if(a==='kflip'&&S.kz){S.kz.flip=true;route()}
+  else if(a==='kok'||a==='kno')rateCard(b.dataset.test,id,a==='kok');
+  else if(a==='kall'){const tid=b.dataset.test;S.kz={key:tid+'|'+(id||''),q:shuffle(inhOf(tid,'karte',id||'').map(k=>k.id)),i:0,flip:false,ok:0};route()}
+  else if(a==='simgo')startSim(b.dataset.test);
+  else if(a==='simpick'&&S.sim){S.sim.ans[S.sim.i]=+id;route()}
+  else if(a==='simnext'&&S.sim){if(S.sim.i+1<S.sim.ids.length){S.sim.i++;route()}else finishSim()}
+  else if(a==='simnew'){S.sim=null;route()}
+  else if(a==='kihelp')kiHelp(b);
+  else if(a==='lernvorlage'){const ta=$('lJson');if(ta&&!ta.value.trim())ta.value=LERN_VORLAGE(b.dataset.test)}
+  else if(a==='pmenu'){const d=b.nextElementSibling,o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o))}
   else if(a==='day')zoomDay(b);
   else if(a==='dayback')unzoomDay();
   else if(a==='filter'){S.filter=id;route()}
   else if(a==='pref'){const k=b.dataset.k;savePrefs({[k]:k==='weeks'?+b.dataset.v:b.dataset.v});route()}
   else if(a==='prefreset'){savePrefs(PREF0);route();toast('Einstellungen zurückgesetzt.')}
   else if(a==='fsort'){S.fsort=id;route()}
-  else if(a==='newpost'){S.newPost=!S.newPost;route()}
+  else if(a==='newpost'){S.newPost=!S.newPost;if(!S.newPost)S.askRef=null;route()}
   else if(a==='toquiz'){const q=$('quiz');if(q)q.scrollIntoView({behavior:smooth(),block:'start'})}
   else if(a==='toki'){const k=$('ki');if(k){k.scrollIntoView({behavior:smooth(),block:'start'});const ta=$('kiFrage');if(ta)ta.focus({preventScroll:true})}}
   else if(a==='quiz'){startQuiz(id);renderQuizSel();renderPlayer()}
@@ -752,6 +1150,8 @@ addEventListener('message',e=>{
 document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.act==='day'){e.preventDefault();zoomDay(e.target);return}
   if(e.key!=='Escape')return;if(document.querySelector('.dz.open')){unzoomDay();return}const w=document.querySelector('.hq.max');if(w){const b=w.querySelector('[data-act="hqmax"]');if(b)b.click()}});
+let erT=0;
+document.addEventListener('input',e=>{const lid=e.target.dataset&&e.target.dataset.erkl;if(!lid)return;const tid=e.target.dataset.test,v=e.target.value;clearTimeout(erT);erT=setTimeout(()=>{myLs(tid).erkl[lid]=v;saveLs(tid)},700)});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.pref;if(k)savePrefs({[k]:e.target.checked})});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('qdet'))S.qOpen=e.target.open},true);
 document.addEventListener('reset',e=>{const f=e.target;if(f.id==='fQuiz')setTimeout(()=>{f.dataset.id='';const h=$('fQuizH');if(h)h.textContent='Quiz anlegen'},0)});
@@ -815,6 +1215,11 @@ document.addEventListener('submit',async e=>{
       busy(true);
       try{await api.insert('materials',row)}catch(err){if(row.storage_path){try{await api.removeFiles([row.storage_path])}catch(x){}}throw err}
       f.reset();toast('Hinzugefügt.');await reload();
+    }else if(f.id==='fLern'){
+      let j;try{j=JSON.parse($('lJson').value)}catch(x){toast('Das ist kein gültiges JSON.');return}
+      const res=lernRows(j,f.dataset.test);if(res.err){toast(res.err);return}
+      busy(true);if(res.themen.length)await api.upsert('themen',res.themen);if(res.inhalte.length)await api.upsert('inhalte',res.inhalte);
+      f.reset();toast(`Gespeichert: ${res.themen.length} Themen, ${res.inhalte.length} Inhalte.`);await reload();
     }else if(f.id==='fQuiz'){
       const qs=parseQ($('qText').value);
       if(!qs.length){toast('Keine gültige Frage gefunden. Jede Frage braucht eine Zeile mit + und mindestens eine mit -.');return}
@@ -846,8 +1251,9 @@ document.addEventListener('submit',async e=>{
       busy(true);try{await api.updatePassword(a);f.reset();toast('Passwort geändert.')}catch(e2){err.textContent=errText(e2)}finally{busy(false)}
     }else if(f.id==='fPost'){
       const title=$('pTitle').value.trim(),body=$('pBody').value.trim();if(!title||!body)return;
-      busy(true);const r=await api.insert('posts',{subject:$('pSubj').value,title,body});
-      S.newPost=false;S.posts.push(r);location.hash='#/post/'+encodeURIComponent(r.id);
+      const row={subject:$('pSubj').value,title,body};if(S.askRef){row.bezug=S.askRef;row.inhalt_id=S.askRef.inhalt_id}
+      busy(true);const r=await api.insert('posts',row);
+      S.newPost=false;S.askRef=null;S.posts.push(r);location.hash='#/post/'+encodeURIComponent(r.id);
     }else if(f.classList.contains('cform')){
       const ta=f.querySelector('textarea'),body=ta.value.trim();if(!body)return;
       busy(true);const r=await api.insert('comments',{post_id:f.dataset.post,parent_id:f.dataset.parent||null,body});

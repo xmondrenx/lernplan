@@ -11,12 +11,23 @@ Statische Website für eine Schulklasse: Klausurplan, Tests mit Lernmaterial (Vi
 - `index.html` lädt `config.js`, supabase-js 2.49.4 (jsDelivr) und `app.js`.
 - `app.js`: die ganze App, ein IIFE ohne Framework. Routen über den Hash: `#/` Start, `#/test/<id>`, `#/forum`, `#/post/<id>`, `#/dashboard/<tests|konten|klasse|test/<id>>`, `#/einstellungen`.
   - Zustand in `S`, Seiten werden als HTML-Strings gebaut (`viewStart`, `viewTest`, `viewSettings` …). Klicks über `data-act`, Formulare über einen zentralen `submit`-Handler.
+  - Lernbereich pro Test (`#/test/<id>/…`): Unternavigation Start · Themen · Üben · Testsimulation (am Handy unten fest).
+    Start zeigt „Als Nächstes“ (`naechstes`: fällige Karten, nächste Lektion, Fehler, neue Karten, Simulation), Cooked-Meter (`cooked`) und Themenkarten.
+    Lektion: (Video) → Lesen → Selbst erklären → Mini-Check → „Abschließen & weiter“. Karteikarten nach Leitner (0, 1, 3, 7, 14, 30 Tage).
+    Testsimulation: bis 20 Fragen, 1 Minute pro Frage, österreichische Note 1 bis 5.
+  - Lerninhalte in den Tabellen `themen` und `inhalte` (feste Text-IDs). Alte Quiz-Fragen zählen mit (ID `<quiz-id>.<index>` oder `id` in der Frage).
+  - Lernstand pro Benutzer und Test in `lernstand.daten` (JSON), wird mit `LS0()` zusammengeführt. Daraus kommen auch die Flammen (Lerntage in Folge).
+  - „Im Forum fragen“ (`askBtn`, `bezugFor`, `bezugBox`): hängt eine feste Bezugs-Box an den Beitrag (`posts.bezug`, `posts.inhalt_id`). Ein Trigger verhindert Änderungen.
+  - KI im Lernbereich nutzt nur die bestehende Funktion `ki` mit `art: 'frage'`.
   - Kalender: Klick auf einen Tag zoomt hinein (`zoomDay`/`unzoomDay`), erst dort geht es zum Test. Forum-Zahl in der Navigation zählt neue Beiträge seit dem letzten Besuch (`localStorage`).
   - Eigene Einstellungen (Akzentfarbe, Schriftgröße, Wochen im Plan, Schalter) liegen in `localStorage` unter `lernplan-einstellungen` (`P`, `savePrefs`, `applyPrefs`).
   - `window.LERNPLAN_API` ersetzt die Supabase-Anbindung, praktisch zum Testen mit Beispieldaten.
 - `style.css`: alle Stile. Schriften: Bricolage Grotesque (Überschriften), Figtree (Text).
 - `setup.sql`: Tabellen, Row Level Security, Speicher-Bucket `material`. Darf mehrfach laufen.
 - `supabase/functions/ki/index.ts`: Edge Function `ki` (Deno), ruft OpenRouter auf. Schlüssel nur als Supabase-Secret `OPENROUTER_API_KEY`, nie im Repo.
+
+## Tests einrichten
+Wie Claude Themen, Lektionen, Fragen und Karten für einen Test anlegt: **`tests/CLAUDE.md`**. Quellen nie erfinden.
 
 ## Supabase
 - Projekt-Ref: `ugjehptseytjgztzqmfl` (URL `https://ugjehptseytjgztzqmfl.supabase.co`)
@@ -33,5 +44,6 @@ Statische Website für eine Schulklasse: Klausurplan, Tests mit Lernmaterial (Vi
 
 ## Arbeiten
 - Nach Änderungen: `node --check app.js`.
+- Neue Tabellen oder Spalten nur als Ergänzung am Ende von `setup.sql` (muss mehrfach laufen können).
 - Ansicht prüfen: Seite mit `window.LERNPLAN_API` (Beispieldaten) laden und mit Playwright bei 1440 px und 390 px Breite ansehen.
 - Supabase-Funktion prüfen: `deno check supabase/functions/ki/index.ts`.
