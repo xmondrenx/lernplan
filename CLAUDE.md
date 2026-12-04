@@ -27,7 +27,7 @@ Statische Website für eine Schulklasse: Klausurplan, Tests mit Lernmaterial (Vi
 - `setup.sql`: Tabellen, Row Level Security, Speicher-Bucket `material`. Darf mehrfach laufen.
 - PWA: `manifest.webmanifest`, `sw.js` (Netz zuerst, Push-Anzeige), `icons/`. „Zum Homebildschirm“ (`install`) im Profilmenü und in den Einstellungen.
 - Mitteilungen: Glocke (`mitteilungen`, `bellHtml`) wird aus den geladenen Daten gebaut. Web Push: Abo in `push_abos`, nach dem Anlegen ruft `notify(art,id)` die Funktion `push` auf.
-- `supabase/functions/push/index.ts`: Edge Function `push`, ohne JWT-Prüfung deployt (`--no-verify-jwt`), prüft selbst. Secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET` nur in Supabase. In `config.js` steht nur der öffentliche VAPID-Schlüssel.
+- `supabase/functions/push/index.ts`: Edge Function `push`, ohne JWT-Prüfung deployt (`--no-verify-jwt`), prüft selbst. Schlüssel nur im Supabase Vault (`lernplan_vapid_public`, `lernplan_vapid_private`, `lernplan_cron`, gelesen über `push_geheimnis()`). Tägliche Erinnerung: pg_cron-Job `lernplan-erinnerung`. In `config.js` steht nur der öffentliche VAPID-Schlüssel.
 - `supabase/functions/ki/index.ts`: Edge Function `ki` (Deno), ruft OpenRouter auf. Schlüssel nur als Supabase-Secret `OPENROUTER_API_KEY`, nie im Repo.
 
 ## Tests einrichten

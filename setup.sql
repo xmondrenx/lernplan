@@ -417,10 +417,23 @@ create table if not exists public.push_log (
 );
 alter table public.push_log enable row level security;
 
--- Tägliche Erinnerung vor Tests: pg_cron ruft die Funktion "push" auf.
--- Das CRON_SECRET steht nur im Supabase-Secret und im Cron-Auftrag, nie hier. Einrichten (einmal, im SQL Editor):
+-- Schlüssel für "push" liegen im Supabase Vault (verschlüsselt), nie in dieser Datei:
+--   lernplan_vapid_public, lernplan_vapid_private, lernplan_cron
+-- Einmal anlegen (im SQL Editor, Werte selbst einsetzen):
+--   select vault.create_secret('<wert>', 'lernplan_vapid_private');
+-- Nur die Funktion (service_role) darf sie lesen.
+create or replace function public.push_geheimnis(n text) returns text
+language sql stable security definer set search_path = '' as $$
+  select decrypted_secret from vault.decrypted_secrets where name = n and n like 'lernplan\_%'
+$$;
+revoke all on function public.push_geheimnis(text) from public, anon, authenticated;
+grant execute on function public.push_geheimnis(text) to service_role;
+
+-- Tägliche Erinnerung vor Tests (16:07 UTC): pg_cron ruft die Funktion "push" auf.
+-- Das Geheimnis kommt zur Laufzeit aus dem Vault, steht also auch nicht im Cron-Auftrag.
 --   create extension if not exists pg_cron; create extension if not exists pg_net;
 --   select cron.schedule('lernplan-erinnerung', '7 16 * * *', $$ select net.http_post(
 --     url := 'https://<projekt-ref>.supabase.co/functions/v1/push',
---     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', '<CRON_SECRET>'),
+--     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret',
+--       (select decrypted_secret from vault.decrypted_secrets where name = 'lernplan_cron')),
 --     body := '{"art":"erinnerung"}'::jsonb) $$);

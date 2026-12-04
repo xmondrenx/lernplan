@@ -164,7 +164,7 @@ Bei jedem Inhalt gibt es „Im Forum fragen“. Der Beitrag zeigt dann den Inhal
 - **Zum Homebildschirm:** Profil oben rechts → „Zum Homebildschirm“. iPhone: in Safari Teilen → „Zum Home-Bildschirm“.
 - **Glocke** oben: neue Tests, neues Material, Forum, Antworten an dich, Tests in den nächsten 3 Tagen.
 - **Aufs Handy:** Einstellungen → Mitteilungen → Einschalten. Am iPhone geht das nur in der App vom Homebildschirm.
-- Technik: Supabase-Funktion `push` (Secrets `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`), Tabellen `push_abos` und `push_log`. Die tägliche Erinnerung (16:07 Uhr UTC) läuft per `pg_cron`, Vorlage am Ende von `setup.sql`.
+- Technik: Supabase-Funktion `push`, Schlüssel im Supabase Vault (`lernplan_vapid_public`, `lernplan_vapid_private`, `lernplan_cron`), Tabellen `push_abos` und `push_log`. Die tägliche Erinnerung (16:07 Uhr UTC) läuft per `pg_cron`, Vorlage am Ende von `setup.sql`.
 
 ## Gut zu wissen
 

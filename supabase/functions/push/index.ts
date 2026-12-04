@@ -1,5 +1,6 @@
 // Supabase Edge Function "push": schickt Mitteilungen aufs Handy (Web Push).
-// Geheimnisse nur als Supabase-Secrets: VAPID_PRIVATE_KEY, VAPID_PUBLIC_KEY, CRON_SECRET. Nie ins Repository.
+// Geheimnisse nur in Supabase, nie ins Repository: als Secrets (VAPID_PRIVATE_KEY, VAPID_PUBLIC_KEY, CRON_SECRET)
+// oder im Vault (lernplan_vapid_private, lernplan_vapid_public, lernplan_cron), gelesen über push_geheimnis().
 // Aufrufe:
 //  - aus der App nach dem Anlegen: { art: 'test' | 'material' | 'post' | 'comment', id }  (mit Anmeldung)
 //    Die Funktion prüft selbst, dass der Eintrag existiert, gerade erst angelegt wurde und von der Person stammt.
@@ -30,6 +31,14 @@ const admin = () => createClient(Deno.env.get('SUPABASE_URL') || '', Deno.env.ge
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
+const cache: Record<string, string> = {};
+async function geheim(db: ReturnType<typeof admin>, env: string, vault: string) {
+  const e = Deno.env.get(env);
+  if (e) return e;
+  if (!(vault in cache)) { const { data } = await db.rpc('push_geheimnis', { n: vault }); cache[vault] = typeof data === 'string' ? data : ''; }
+  return cache[vault];
+}
+
 // Nur einmal pro Ereignis senden (Tabelle push_log, Schlüssel eindeutig).
 async function einmal(db: ReturnType<typeof admin>, schluessel: string) {
   const { error } = await db.from('push_log').insert({ schluessel });
@@ -37,7 +46,7 @@ async function einmal(db: ReturnType<typeof admin>, schluessel: string) {
 }
 
 async function senden(db: ReturnType<typeof admin>, abos: Abo[], n: Nachricht) {
-  const pub = Deno.env.get('VAPID_PUBLIC_KEY') || '', priv = Deno.env.get('VAPID_PRIVATE_KEY') || '';
+  const pub = await geheim(db, 'VAPID_PUBLIC_KEY', 'lernplan_vapid_public'), priv = await geheim(db, 'VAPID_PRIVATE_KEY', 'lernplan_vapid_private');
   if (!pub || !priv) return 0;
   webpush.setVapidDetails('mailto:lernplan@example.invalid', pub, priv);
   const payload = JSON.stringify({ ...n, url: SITE + n.url });
@@ -73,8 +82,8 @@ Deno.serve(async (req) => {
 
   // Tägliche Erinnerung (pg_cron)
   if (art === 'erinnerung') {
-    const geheim = Deno.env.get('CRON_SECRET') || '';
-    if (!geheim || req.headers.get('x-cron-secret') !== geheim) return json(401, { fehler: 'Nicht erlaubt.' });
+    const cron = await geheim(db, 'CRON_SECRET', 'lernplan_cron');
+    if (!cron || req.headers.get('x-cron-secret') !== cron) return json(401, { fehler: 'Nicht erlaubt.' });
     const heute = wienHeute(), morgen = plusTage(heute, 1), in3 = plusTage(heute, 3);
     const { data: tests } = await db.from('tests').select('id,subject,kind,title,date').in('date', [morgen, in3]);
     let n = 0;
