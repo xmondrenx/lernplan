@@ -354,7 +354,7 @@ function viewStart(v){
 function pushGrp(){
   const st=pushState(),a=myAbo(),ar=new Set(a?a.arten||[]:[]),ios=isIOS()&&!standalone();
   const art=(k,l)=>`<label class="srow tgl"><span>${l}</span><input type="checkbox" data-part="${k}"${ar.has(k)?' checked':''}></label>`;
-  const home=standalone()?'':'<div class="srow"><span>1. Zum Homebildschirm</span><button class="btn sm pri" type="button" data-act="install">Hinzufügen</button></div>';
+  const home=standalone()?'':`<div class="srow"><span>${ios?'':'1. '}Zum Homebildschirm</span><button class="btn sm pri" type="button" data-act="install">Hinzufügen</button></div>`;
   const push=ios?'':st==='an'?`<div class="srow"><span>Mitteilungen</span><button class="btn sm" type="button" data-act="pushoff">Ausschalten</button></div>${art('tests','Neue Tests und Material')}${art('forum','Forum und Antworten an mich')}${art('erinnerung','Erinnerung vor Tests')}`
     :st==='blockiert'?'<div class="srow"><span>Mitteilungen</span><small class="hint">Im Browser blockiert</small></div>'
     :st==='nein'?'<div class="srow"><span>Mitteilungen</span><small class="hint">Hier nicht möglich</small></div>'
