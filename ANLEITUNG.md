@@ -154,7 +154,7 @@ Gut zu wissen:
 
 ## Gut zu wissen
 
-- **Benutzernamen**: 3 bis 20 Zeichen aus a–z, 0–9, Punkt, Minus oder Unterstrich, ohne Umlaute und Leerzeichen.
+- **Benutzernamen**: 3 bis 20 Zeichen aus a bis z, 0 bis 9, Punkt, Minus oder Unterstrich, ohne Umlaute und Leerzeichen.
   Groß- und Kleinschreibung spielt beim Anmelden keine Rolle.
   Intern speichert Supabase jedes Konto als `benutzername@<dein-projekt>.supabase.co`.
   Das ist keine echte E-Mail-Adresse, und es wird nichts verschickt.

@@ -1,10 +1,10 @@
-/* Lernplan der Klasse – Web-App. Supabase liefert Datenbank, Anmeldung und Dateispeicher. */
+/* Lernplan der Klasse: Web-App. Supabase liefert Datenbank, Anmeldung und Dateispeicher. */
 (() => {
 'use strict';
 const CFG = window.LERNPLAN_CONFIG || {};
 
 /* ---------- Grundlagen ---------- */
-const SUBJ={Mathe:'#4d7cff',Deutsch:'#ff4d6a',Englisch:'#ffc233',Biologie:'#2fd47a',Geschichte:'#e0893c',Physik:'#9b6bff',Chemie:'#22c3d6',Erdkunde:'#a3d13a','Französisch':'#ff5cb8',Latein:'#c98a5f',Informatik:'#8fa3c4',Kunst:'#ff7a3d',Allgemein:'#9aa0b8'};
+const SUBJ={Mathe:'#7a9cf0',Deutsch:'#ef7f90',Englisch:'#efc86a',Biologie:'#6fcf97',Geschichte:'#e0a26c',Physik:'#a991ef',Chemie:'#6cc6d3',Erdkunde:'#b2cf6c','Französisch':'#ec8cc4',Latein:'#c9a07f',Informatik:'#a3b3cc',Kunst:'#ef9a6c',Allgemein:'#9aa0b8'};
 const ABBR={Mathe:'M',Deutsch:'D',Englisch:'E',Biologie:'Bio',Geschichte:'G',Physik:'Ph',Chemie:'Ch',Erdkunde:'Ek','Französisch':'F',Latein:'L',Informatik:'Inf',Kunst:'Ku',Allgemein:'All'};
 const KINDS={Klassenarbeit:'KA',Test:'Test',Vokabeltest:'Voka',Referat:'Ref',Abgabe:'Abg'};
 const MON=['Jan','Feb','März','Apr','Mai','Juni','Juli','Aug','Sep','Okt','Nov','Dez'];
@@ -48,7 +48,7 @@ const MAIL_HOST=(()=>{try{return new URL(CFG.url).hostname}catch(e){return ''}})
 const validName=n=>/^[a-z0-9][a-z0-9._-]{1,18}[a-z0-9]$/i.test(n)&&!/[._-]{2}/.test(n);
 const mailOf=n=>String(n).trim().toLowerCase()+'@'+MAIL_HOST;
 
-const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" style="fill:var(--acc)"/><g fill="#0a0b12"><rect x="7" y="9" width="5" height="5" rx="1.5"/><rect x="13.5" y="9" width="5" height="5" rx="1.5"/><rect x="20" y="9" width="5" height="5" rx="1.5"/><rect x="7" y="18" width="5" height="5" rx="1.5"/><rect x="13.5" y="18" width="5" height="5" rx="1.5"/></g><rect x="20" y="18" width="5" height="5" rx="1.5" fill="#ff4d6a"/></svg>';
+const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" style="fill:var(--acc)"/><g fill="#0a0b12"><rect x="7" y="9" width="5" height="5" rx="1.5"/><rect x="13.5" y="9" width="5" height="5" rx="1.5"/><rect x="20" y="9" width="5" height="5" rx="1.5"/><rect x="7" y="18" width="5" height="5" rx="1.5"/><rect x="13.5" y="18" width="5" height="5" rx="1.5"/></g><rect x="20" y="18" width="5" height="5" rx="1.5" fill="#ef7f90"/></svg>';
 const UP='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 3 11h4.5v6h5v-6H17z" fill="currentColor"/></svg>';
 const DOWN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 9h4.5V3h5v6H17z" fill="currentColor"/></svg>';
 
@@ -82,7 +82,7 @@ function supaApi(){
 const api=window.LERNPLAN_API||supaApi();
 
 /* ---------- Eigene Einstellungen: nur auf diesem Gerät gespeichert ---------- */
-const ACCENTS={lime:['Limette','#d4ff3f'],cyan:['Türkis','#3fd8ff'],violett:['Violett','#a99bff'],orange:['Orange','#ffa94d'],pink:['Pink','#ff7ab6']};
+const ACCENTS={lime:['Pistazie','#c5d88a'],cyan:['Türkis','#8ccfdc'],violett:['Violett','#b4a8f0'],orange:['Orange','#efb486'],pink:['Rosa','#eda3c4']};
 const PREF0={acc:'lime',size:'normal',weeks:7,forum:true,past:true,motion:true};
 const PK='lernplan-einstellungen';
 let P=(()=>{try{return Object.assign({},PREF0,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){return Object.assign({},PREF0)}})();
@@ -147,7 +147,7 @@ function progHtml(testId){
   if(!p.total)return '';
   return `<div class="ph2"><b>Dein Lernfortschritt</b><span>${p.done} von ${p.total} erledigt · ${p.pct} %</span></div>
   <div class="track" role="progressbar" aria-label="Dein Lernfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><i style="width:${p.pct}%"></i></div>
-  <p class="msg">${p.pct===100?'Alles erledigt. Du bist gut vorbereitet!':p.done?'Weiter so! Hak ab, was du gelernt hast.':'Hak unten ab, was du gelernt hast. Ein Quiz zählt ab 80 % richtig.'}</p>`;
+  <p class="msg">${p.pct===100?'Alles erledigt. Du bist gut vorbereitet!':p.done?'Weiter so!':'Hak ab, was du gelernt hast.'}</p>`;
 }
 function paintProg(){const el=$('tprog');if(el)el.innerHTML=progHtml(el.dataset.test)}
 
@@ -157,7 +157,7 @@ function errText(e){
   const m=String(e&&(e.message||e.error_description||e.msg)||e||'');
   if(/Invalid login credentials/i.test(m))return 'Benutzername oder Passwort stimmt nicht.';
   if(/already (been )?registered|already exists|Database error saving new user/i.test(m))return 'Diesen Benutzernamen gibt es schon. Nimm einen anderen.';
-  if(/email_address_invalid|Email address .* is invalid|Unable to validate email/i.test(m))return 'Dieser Benutzername geht nicht. Erlaubt sind a–z, 0–9, Punkt, Minus und Unterstrich.';
+  if(/email_address_invalid|Email address .* is invalid|Unable to validate email/i.test(m))return 'Dieser Benutzername geht nicht. Erlaubt: a bis z, 0 bis 9, Punkt, Minus, Unterstrich.';
   if(/Signups not allowed/i.test(m))return 'Neue Konten sind in Supabase gerade ausgeschaltet. Admin: siehe ANLEITUNG.md, Schritt 3.';
   if(/Email not confirmed/i.test(m))return 'Dieses Konto ist noch nicht bestätigt. Admin: In Supabase „Confirm email“ ausschalten (ANLEITUNG.md, Schritt 3).';
   if(/same_password|should be different/i.test(m))return 'Das neue Passwort ist dasselbe wie das alte.';
@@ -197,36 +197,36 @@ function renderSetup(){
 }
 function renderAuth(msg){
   const reg=S.authTab==='reg';
-  const mini=Array.from({length:15},(_,i)=>{const c={1:'Mathe',8:'Englisch',11:'Biologie',13:'Deutsch'}[i];return `<span${c?` style="background:${col(c)}"`:i===3?' style="background:#d4ff3f"':''}></span>`}).join('');
+  const mini=Array.from({length:15},(_,i)=>{const c={1:'Mathe',8:'Englisch',11:'Biologie',13:'Deutsch'}[i];return `<span${c?` style="background:${col(c)}"`:i===3?' style="background:var(--acc)"':''}></span>`}).join('');
   app.innerHTML=`<div class="auth">
   <section class="aside band"><span class="brand">${LOGO}<span>Lernplan</span></span>
     <h1>Lernen, <em>bevor</em> es ernst wird.</h1>
-    <p>Alle anstehenden Tests auf einen Blick. Zu jedem Test gibt es Videos, Notizen und Quiz zum Üben, dazu ein Forum für eure Fragen.</p>
+    <p>Alle Tests auf einen Blick, mit Material, Quiz und Forum.</p>
     <div class="mini" aria-hidden="true">${mini}</div>
   </section>
   <section class="abox"><div class="card">
     <div class="atabs"><button type="button" data-act="atab" data-id="login" aria-pressed="${!reg}">Anmelden</button><button type="button" data-act="atab" data-id="reg" aria-pressed="${reg}">Konto erstellen</button></div>
     ${reg?`<form id="fReg" class="g1" autocomplete="on">
-      <label class="fld" for="rName">Benutzername<input id="rName" name="username" type="text" required minlength="3" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false"><span class="hint">3 bis 20 Zeichen: Buchstaben a–z, Zahlen, Punkt, Minus oder Unterstrich. So sehen dich die anderen.</span></label>
-      <label class="fld" for="rPw">Passwort<input id="rPw" type="password" required minlength="6" autocomplete="new-password"><span class="hint">Mindestens 6 Zeichen. Gut merken: Es gibt kein „Passwort vergessen“.</span></label>
+      <label class="fld" for="rName">Benutzername<input id="rName" name="username" type="text" required minlength="3" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false"><span class="hint">3 bis 20 Zeichen: a bis z, 0 bis 9, Punkt, Minus, Unterstrich.</span></label>
+      <label class="fld" for="rPw">Passwort<input id="rPw" type="password" required minlength="6" autocomplete="new-password"><span class="hint">Mindestens 6 Zeichen. Gut merken!</span></label>
       <label class="fld" for="rPw2">Passwort wiederholen<input id="rPw2" type="password" required minlength="6" autocomplete="new-password"></label>
       <p class="err" id="aErr" role="alert">${esc(msg||'')}</p>
       <button class="btn pri">Konto erstellen</button>
-      <p class="hint">Danach schaltet der Admin dein Konto frei.</p></form>`
+      </form>`
     :`<form id="fLogin" class="g1" autocomplete="on">
       <label class="fld" for="lName">Benutzername<input id="lName" name="username" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
       <label class="fld" for="lPw">Passwort<input id="lPw" type="password" required autocomplete="current-password"></label>
       <p class="err" id="aErr" role="alert">${esc(msg||'')}</p>
       <button class="btn pri">Anmelden</button>
-      <p class="hint">Noch kein Konto? Oben auf „Konto erstellen“ klicken.</p></form>`}
+      </form>`}
   </div></section></div>`;
 }
 function renderPending(){
-  app.innerHTML=card(`<h2>Fast geschafft, ${esc(nameOf(S.me))}!</h2><p>Dein Konto ist angelegt und wartet auf Freischaltung. Sag dem Admin Bescheid, dann kannst du loslegen.</p>
+  app.innerHTML=card(`<h2>Fast geschafft, ${esc(nameOf(S.me))}!</h2><p>Dein Konto wartet auf Freischaltung durch den Admin.</p>
   <div class="row"><button class="btn pri" type="button" data-act="recheck">Nochmal prüfen</button><button class="btn" type="button" data-act="logout">Abmelden</button></div>`);
 }
 function renderNoProfile(){
-  app.innerHTML=card(`<h2>Kein Zugang</h2><p>Zu diesem Konto gibt es kein Profil mehr. Es wurde abgelehnt oder gelöscht. Wende dich an den Admin.</p>
+  app.innerHTML=card(`<h2>Kein Zugang</h2><p>Dieses Konto gibt es nicht mehr. Frag den Admin.</p>
   <div class="row"><button class="btn" type="button" data-act="logout">Abmelden</button></div>`);
 }
 
@@ -305,13 +305,13 @@ function viewStart(v){
   const up=all.filter(t=>String(t.date)>=t0&&on(t.subject)),past=all.filter(t=>String(t.date)<t0&&on(t.subject)).reverse();
   const latest=S.posts.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,3);
   v.innerHTML=`<section class="hero band"><div class="hin">
-    <div class="ttl"><p class="eyebrow">Hallo ${esc(nameOf(S.me))}!</p><h1>Lernplan ${nm?'der <em>'+esc(nm)+'</em>':'<em>unserer Klasse</em>'}</h1><p>${esc(String(S.settings.untertitel||'').trim()||'Klick auf einen Test: Dort warten Videos, Bilder, Notizen und Quiz zum Üben.')}</p>${String(S.settings.hinweis||'').trim()?`<p class="notice"><b>Info</b><span>${linkify(String(S.settings.hinweis).trim())}</span></p>`:''}</div>
+    <div class="ttl"><p class="eyebrow">Hallo ${esc(nameOf(S.me))}!</p><h1>Lernplan ${nm?'der <em>'+esc(nm)+'</em>':'<em>unserer Klasse</em>'}</h1><p>${esc(String(S.settings.untertitel||'').trim()||'Klick auf einen Test zum Lernen.')}</p>${String(S.settings.hinweis||'').trim()?`<p class="notice"><b>Info</b><span>${linkify(String(S.settings.hinweis).trim())}</span></p>`:''}</div>
     <div class="plan" aria-label="Klausurplan der nächsten ${P.weeks} Wochen"><div class="ph"><h2>Klausurplan</h2><span>${cal.range}</span></div><div class="cal">${cal.html}</div></div>
     <div class="next">${nextHtml()}</div></div></section>
   <section class="band"><div class="wrap"><div class="sh"><div><h2>Anstehende Tests</h2><p>${up.length?`${up.length} ${up.length===1?'Test steht':'Tests stehen'} an`:''}</p></div>${isAdmin()?'<a class="btn" href="#/dashboard">Im Dashboard verwalten</a>':canUp()?'<a class="btn" href="#/dashboard">Inhalte hochladen</a>':''}</div>${ch}
     <ol class="tests">${up.length?up.map(testRow).join(''):`<li class="empty">${S.filter==='Alle'?(canUp()?'Noch kein Test eingetragen. Im Dashboard legst du den ersten an.':'Noch kein Test eingetragen.'):`In ${esc(S.filter)} steht gerade kein Test an.`}</li>`}</ol>
     ${P.past&&past.length?`<details><summary>Vergangene Tests (${past.length})</summary><ol class="tests">${past.map(testRow).join('')}</ol></details>`:''}</div></section>
-  ${P.forum?`<section class="band"><div class="wrap"><div class="sh"><div><h2>Neu im Forum</h2><p>Die letzten Fragen aus der Klasse.</p></div><a class="btn" href="#/forum">Zum Forum</a></div>
+  ${P.forum?`<section class="band"><div class="wrap"><div class="sh"><div><h2>Neu im Forum</h2></div><a class="btn" href="#/forum">Zum Forum</a></div>
     <div class="plist">${latest.length?latest.map(postCard).join(''):'<p class="empty">Noch keine Beiträge. Stell im Forum die erste Frage!</p>'}</div></div></section>`:''}`;
 }
 
@@ -320,11 +320,11 @@ function viewSettings(v){
   const me=S.me;
   const seg=(k,list)=>`<div class="seg">${list.map(([val,l])=>`<button type="button" data-act="pref" data-k="${k}" data-v="${val}" aria-pressed="${String(P[k])===String(val)}">${l}</button>`).join('')}</div>`;
   const tgl=(k,l,h)=>`<label class="tgl"><span>${l}${h?`<small>${h}</small>`:''}</span><input type="checkbox" data-pref="${k}"${P[k]?' checked':''}></label>`;
-  v.innerHTML=`<section class="band"><div class="wrap"><div class="sh"><div><h2>Einstellungen</h2><p>Dein Konto und wie der Lernplan für dich aussieht.</p></div></div>
+  v.innerHTML=`<section class="band"><div class="wrap"><div class="sh"><div><h2>Einstellungen</h2></div></div>
   <div class="set-grid">
     <div class="card"><h3>Dein Konto</h3>
       <dl class="kv"><div><dt>Name</dt><dd>${esc(nameOf(me))}</dd></div><div><dt>Anmeldename</dt><dd>${esc(me.username)}</dd></div><div><dt>Rolle</dt><dd>${roleOf(me)}</dd></div><div><dt>Dabei seit</dt><dd>${dayOf(me.created_at)}</dd></div></dl>
-      <p class="hint">Den Namen, den alle sehen, ändert der Admin.</p>
+      <p class="hint">Den Namen ändert der Admin.</p>
       <div class="row" style="margin-top:0"><button class="btn del" type="button" data-act="logout">Abmelden</button></div></div>
     <form id="fPw" class="card g1" autocomplete="off"><h3>Passwort ändern</h3>
       <input type="text" name="username" autocomplete="username" value="${esc(me.username)}" hidden>
@@ -337,9 +337,9 @@ function viewSettings(v){
       <fieldset class="fs"><legend>Schriftgröße</legend>${seg('size',[['normal','Normal'],['gross','Groß']])}</fieldset>
       <fieldset class="fs"><legend>Klausurplan</legend>${seg('weeks',[[5,'5 Wochen'],[7,'7 Wochen'],[10,'10 Wochen']])}</fieldset></div>
     <div class="card g1"><h3>Startseite</h3>
-      <div>${tgl('past','Vergangene Tests zeigen')}${tgl('forum','„Neu im Forum“ zeigen')}${tgl('motion','Animationen','Übergänge beim Darüberfahren und Einblenden')}</div>
+      <div>${tgl('past','Vergangene Tests zeigen')}${tgl('forum','„Neu im Forum“ zeigen')}${tgl('motion','Animationen')}</div>
       <div class="row" style="margin-top:0"><button class="btn sm" type="button" data-act="prefreset">Alles zurücksetzen</button></div></div>
-    ${isAdmin()?`<div class="card g1"><h3>Klasse verwalten</h3><p class="hint">Klassenname, Text auf der Startseite, Mitteilung an alle und Konten stellst du im Dashboard ein.</p><div class="row" style="margin-top:0"><a class="btn" href="#/dashboard/klasse">Zu den Klassen-Einstellungen</a></div></div>`:''}
+    ${isAdmin()?`<div class="card g1"><h3>Klasse verwalten</h3><p class="hint">Klasse, Startseite und Konten im Dashboard.</p><div class="row" style="margin-top:0"><a class="btn" href="#/dashboard/klasse">Zu den Klassen-Einstellungen</a></div></div>`:''}
   </div></div></section>`;
 }
 
@@ -404,12 +404,12 @@ function viewTest(v,id){
   </div></section>
   <section class="band"><div class="wrap narrow"><div class="sh"><div><h2>Lernmaterial</h2><p>${sum.length?esc(sum.join(', ')):''}</p></div></div>
     <div class="mats">${mats.length?mats.map(m=>matHtml(m,t.subject)).join(''):`<p class="empty">${canUp()?'Noch kein Material. Über „Inhalte bearbeiten“ fügst du Videos, Bilder oder Notizen hinzu.':'Für diesen Test gibt es noch kein Lernmaterial.'}</p>`}</div></div></section>
-  <section class="band" id="ki"><div class="wrap narrow"><div class="sh"><div><h2>KI-Lernhelfer</h2><p>Frag alles zu diesem Test. Die KI kennt das Thema, die Punkte und die Notizen oben.</p></div></div>
+  <section class="band" id="ki"><div class="wrap narrow"><div class="sh"><div><h2>KI-Lernhelfer</h2><p>Fragen zum Stoff stellen.</p></div></div>
     <div class="card kibox"><div class="kilog" id="kilog" aria-live="polite">${kiLog(id)}</div>
     <div class="chips" aria-label="Vorschläge">${KI_SUG.map(s=>`<button class="chip" type="button" data-act="kisug" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <form id="fKi" class="kiform" data-test="${esc(id)}" autocomplete="off"><label class="sr" for="kiFrage">Deine Frage an die KI</label><textarea id="kiFrage" rows="2" maxlength="1000" required placeholder="Deine Frage, z. B.: Wie erkenne ich …?"></textarea><button class="btn pri">Fragen</button></form>
-    <p class="hint">Die KI kann sich irren, prüf Wichtiges im Material nach. Gib keine persönlichen Daten ein. Jede Person hat 10 Fragen pro Tag.</p></div></div></section>
-  <section class="band" id="quiz"><div class="wrap narrow"><div class="sh"><div><h2>Quiz</h2><p>Teste dich selbst. ${hq.length?'Bist du mit einem HTML-Quiz fertig, hak es ab. ':''}${qs.length?'Ein Fragen-Quiz zählt ab 80 % richtig für deinen Lernfortschritt.':''}</p></div></div>
+    <p class="hint">Kann sich irren. Keine persönlichen Daten. 10 Fragen pro Tag.</p></div></div></section>
+  <section class="band" id="quiz"><div class="wrap narrow"><div class="sh"><div><h2>Quiz</h2><p>${qs.length?'Zählt ab 80 % richtig.':''}</p></div></div>
     ${hq.length?`<div class="mats">${hq.map(m=>matHtml(m,t.subject)).join('')}</div>`:''}
     ${qs.length>1?'<div class="chips" id="qsel" aria-label="Quiz auswählen"></div>':''}
     ${qs.length?'<div class="player" id="player" aria-live="polite"></div>':hq.length?'':`<p class="empty">${canUp()?'Noch kein Quiz. Über „Inhalte bearbeiten“ lädst du ein HTML-Quiz hoch.':'Für diesen Test gibt es noch kein Quiz.'}</p>`}
@@ -467,7 +467,7 @@ const fmtAi=s=>paras(s).replace(/\*\*([^*<]+)\*\*/g,'<b>$1</b>').replace(/(^|<p>
 function kiLog(id){
   const log=S.ki[id]||[];
   const items=log.map(m=>m.role==='user'?`<div class="kim me"><p>${esc(m.content)}</p></div>`:`<div class="kim ai">${fmtAi(m.content)}</div>`).join('');
-  return (items||'<p class="hint">Noch keine Frage gestellt. Tipp auf einen Vorschlag oder schreib unten deine eigene Frage.</p>')+(S.kiBusy===id?'<div class="kim ai wait"><p>KI denkt nach …</p></div>':'');
+  return (items||'<p class="hint">Wähl einen Vorschlag oder schreib deine Frage.</p>')+(S.kiBusy===id?'<div class="kim ai wait"><p>KI denkt nach …</p></div>':'');
 }
 function paintKi(id){const el=$('kilog');if(el){el.innerHTML=kiLog(id);el.scrollTop=el.scrollHeight}}
 // Antwort aus dem KI-Quiz in das Format des Quiz-Formulars bringen (Code-Blöcke und Nummern weg).
@@ -500,7 +500,7 @@ function viewForum(v){
   if(S.fsort==='top')ps.sort((a,b)=>score('p',b.id)-score('p',a.id)||String(b.created_at).localeCompare(String(a.created_at)));
   else if(S.fsort==='aktiv')ps.sort((a,b)=>last(b).localeCompare(last(a)));
   else ps.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
-  v.innerHTML=`<section class="band"><div class="wrap narrow"><div class="sh"><div><h2>Forum</h2><p>Stell Fragen, hilf anderen und stimm ab, was am meisten hilft.</p></div><button class="btn pri" type="button" data-act="newpost">${S.newPost?'Schließen':'Neuer Beitrag'}</button></div>
+  v.innerHTML=`<section class="band"><div class="wrap narrow"><div class="sh"><div><h2>Forum</h2></div><button class="btn pri" type="button" data-act="newpost">${S.newPost?'Schließen':'Neuer Beitrag'}</button></div>
   ${S.newPost?`<form id="fPost" class="card g1" style="margin-bottom:22px"><h3>Neuer Beitrag</h3><div class="g2"><label class="fld" for="pSubj">Fach<select id="pSubj">${subjOpts(S.filter!=='Alle'?S.filter:'Allgemein')}</select></label></div>
     <label class="fld" for="pTitle">Überschrift<input id="pTitle" type="text" maxlength="150" required placeholder="Worum geht es?"></label>
     <label class="fld" for="pBody">Text<textarea id="pBody" rows="5" maxlength="5000" required placeholder="Beschreib deine Frage so genau wie möglich."></textarea></label>
@@ -547,7 +547,7 @@ function viewDash(v,tab,arg){
   const tabs=[['tests','Tests'],['konten','Konten'],['klasse','Klasse']];
   const cur=tab==='test'?'tests':tab;
   const body=tab==='test'?dashTest(arg):tab==='konten'?dashKonten():tab==='klasse'?dashKlasse():dashTests();
-  v.innerHTML=`<section class="band"><div class="wrap"><div class="sh"><div><h2>${adm?'Dashboard':'Hochladen'}</h2><p>${adm?'Tests anlegen, Videos, Notizen und Quiz hinzufügen, Konten freischalten.':'Leg Tests an oder füg zu einem Test Videos, Bilder, Notizen oder ein HTML-Quiz hinzu. Löschen kannst du nur deine eigenen Sachen.'}</p></div></div>
+  v.innerHTML=`<section class="band"><div class="wrap"><div class="sh"><div><h2>${adm?'Dashboard':'Hochladen'}</h2><p>${adm?'Tests, Material und Konten verwalten.':'Tests und Material hochladen.'}</p></div></div>
   ${adm?`<nav class="tabs" aria-label="Dashboard-Bereiche">${tabs.map(([k,l])=>`<a href="#/dashboard/${k}"${cur===k?' aria-current="page"':''}>${l}${k==='konten'&&pend?`<span class="badge">${pend}</span>`:''}</a>`).join('')}</nav>`:''}${body}</div></section>`;
 }
 function testForm(t){
@@ -579,10 +579,10 @@ function dashTest(id){
       <label class="fld" for="mTitle">Titel<input id="mTitle" type="text" maxlength="120" placeholder="z. B. Quiz ${esc(t.title)}"></label>
       <label class="fld" for="mFile">HTML-Datei hochladen <span class="hint">.html, höchstens 500 KB</span><input id="mFile" type="file" accept=".html,.htm,text/html"></label>
       <label class="fld" for="mBody">oder HTML-Code einfügen<textarea id="mBody" rows="7" maxlength="${MAX_HTML}" spellcheck="false" placeholder="<!DOCTYPE html>…"></textarea></label>
-      <p class="hint">Das Quiz läuft abgeschottet in einem Rahmen: Es kann nicht auf Konten oder Daten der Seite zugreifen.</p>`
+      <p class="hint">Läuft abgeschottet, ohne Zugriff auf Konten.</p>`
     :`
       <label class="fld" for="mTitle">Titel<input id="mTitle" type="text" maxlength="120" required></label>
-      <label class="fld" for="mBody">Notizen schreiben <span class="hint">Leerzeile = neuer Absatz. Links mit https:// werden anklickbar.</span><textarea id="mBody" rows="8" maxlength="20000"></textarea></label>
+      <label class="fld" for="mBody">Notizen schreiben <span class="hint">Leerzeile = neuer Absatz.</span><textarea id="mBody" rows="8" maxlength="20000"></textarea></label>
       <label class="fld" for="mFile">oder PDF hochladen <span class="hint">höchstens 50 MB. Der Text oben wird dann zur Beschreibung.</span><input id="mFile" type="file" accept="application/pdf,.pdf"></label>`;
   const mdesc=m=>m.kind==='text'?String(m.body||'').slice(0,70)+(String(m.body||'').length>70?' …':''):m.kind==='bild'?'Bild':m.kind==='pdf'?'PDF-Datei':m.kind==='html'?`HTML · ${Math.max(1,Math.round(String(m.body||'').length/1024))} KB`:m.storage_path?'Hochgeladenes Video':ytId(m.url||'')?'YouTube':host(m.url||'')||'Link';
   const KL={video:'Video',bild:'Bild',text:'Notizen',pdf:'PDF',html:'HTML-Quiz'};
@@ -596,9 +596,9 @@ function dashTest(id){
     <details class="card qdet"${S.qOpen?' open':''}><summary>Quiz mit eigenen Fragen schreiben (ohne HTML)</summary>
     <form id="fQuiz" class="g1" autocomplete="off" data-test="${esc(id)}" data-id=""><h3 id="fQuizH">Quiz anlegen</h3>
       <label class="fld" for="qTitle">Titel<input id="qTitle" type="text" maxlength="100" required placeholder="z. B. Übung ${esc(t.title)}"></label>
-      <label class="fld" for="qText">Fragen <span class="hint">Frage in eine Zeile, darunter „+“ vor die richtige und „-“ vor jede falsche Antwort, „&gt;“ für eine Erklärung. Leerzeile zwischen den Fragen.</span><textarea id="qText" rows="12" required placeholder="Was ist 3 · 4?&#10;+ 12&#10;- 7&#10;- 34&#10;&gt; Drei Vierer sind zwölf.&#10;&#10;Nächste Frage …"></textarea></label>
+      <label class="fld" for="qText">Fragen <span class="hint">„+“ richtig, „-“ falsch, „&gt;“ Erklärung. Leerzeile zwischen Fragen.</span><textarea id="qText" rows="12" required placeholder="Was ist 3 · 4?&#10;+ 12&#10;- 7&#10;- 34&#10;&gt; Drei Vierer sind zwölf.&#10;&#10;Nächste Frage …"></textarea></label>
       <div class="row" style="margin-top:0"><button class="btn pri">Quiz speichern</button>${isAdmin()?`<button class="btn" type="button" data-act="kiquiz" data-id="${esc(id)}">Mit KI vorschlagen</button>`:''}<button class="btn" type="reset">Leeren</button></div>
-      ${isAdmin()?'<p class="hint">„Mit KI vorschlagen“ schreibt 5 Fragen aus Thema, „Was drankommt“ und deinen Notizen ins Feld. Prüf sie, bevor du speicherst.</p>':''}</form></details>
+      ${isAdmin()?'<p class="hint">„Mit KI vorschlagen“ erstellt 5 Fragen. Vor dem Speichern prüfen.</p>':''}</form></details>
   </div><div>
     <h3>Lernmaterial (${mats.length})</h3><ul class="alist" style="margin-top:12px">${mats.length?mats.map(m=>`<li><div class="info"><b><span class="tag">${KL[m.kind]||esc(m.kind)}</span>${esc(m.title||'(ohne Titel)')}</b><span>${esc(mdesc(m))}${by(m)}</span></div>${mine(m)?`<div class="acts"><button class="btn sm del" type="button" data-act="del" data-t="materials" data-id="${esc(m.id)}">Löschen</button></div>`:''}</li>`).join(''):'<li class="empty">Noch kein Material. Links Video, Bild, Notizen oder ein HTML-Quiz hinzufügen.</li>'}</ul>
     <h3 style="margin-top:26px">Fragen-Quiz (${qs.length})</h3><ul class="alist" style="margin-top:12px">${qs.length?qs.map(q=>`<li><div class="info"><b>${esc(q.title)}</b><span>${validQs(q).length} Fragen${by(q)}</span></div>${mine(q)?`<div class="acts"><button class="btn sm" type="button" data-act="eq" data-id="${esc(q.id)}">Ändern</button><button class="btn sm del" type="button" data-act="del" data-t="quizzes" data-id="${esc(q.id)}">Löschen</button></div>`:''}</li>`).join(''):'<li class="empty">Noch kein Fragen-Quiz.</li>'}</ul>
@@ -617,19 +617,19 @@ function dashKonten(){
   const login=p=>nameOf(p)!==p.username?`Anmeldename: ${esc(p.username)} · `:'';
   const renBtn=p=>`<button class="btn sm" type="button" data-act="rename" data-id="${esc(p.id)}">Name ändern</button>`;
   // Formular zum Umbenennen ersetzt die Knöpfe der Zeile, solange es offen ist.
-  const renForm=p=>{const id=esc(p.id);return `<form class="rform" data-id="${id}" autocomplete="off"><label class="sr" for="rn-${id}">Neuer Name für ${esc(p.username)}</label><input id="rn-${id}" type="text" maxlength="40" value="${esc(p.display_name||'')}" placeholder="${esc(p.username)}"><button class="btn sm pri">Speichern</button><button class="btn sm" type="button" data-act="rename" data-id="">Abbrechen</button><span class="hint" style="flex-basis:100%">Leer lassen = Anmeldename. Anmelden geht weiter mit „${esc(p.username)}“.</span></form>`};
-  return `<p class="hint" style="margin-bottom:16px">Uploader dürfen Tests anlegen und Videos, Bilder, Notizen und Quiz hochladen. Alle anderen können nur ansehen, üben und im Forum fragen.</p><div class="adm-grid"><div><h3>Warten auf Freischaltung (${pend.length})</h3><ul class="alist" style="margin-top:12px">${pend.length?pend.map(p=>`<li><div class="info"><b>${esc(nameOf(p))}</b><span>${login(p)}registriert ${ago(p.created_at)}</span></div>${S.renaming===p.id?renForm(p):`<div class="acts"><button class="btn sm pri" type="button" data-act="approve" data-id="${esc(p.id)}">Freischalten</button>${renBtn(p)}<button class="btn sm del" type="button" data-act="del" data-t="profiles" data-id="${esc(p.id)}">Ablehnen</button></div>`}</li>`).join(''):'<li class="empty">Gerade wartet niemand. Neue Konten erscheinen hier.</li>'}</ul></div>
+  const renForm=p=>{const id=esc(p.id);return `<form class="rform" data-id="${id}" autocomplete="off"><label class="sr" for="rn-${id}">Neuer Name für ${esc(p.username)}</label><input id="rn-${id}" type="text" maxlength="40" value="${esc(p.display_name||'')}" placeholder="${esc(p.username)}"><button class="btn sm pri">Speichern</button><button class="btn sm" type="button" data-act="rename" data-id="">Abbrechen</button><span class="hint" style="flex-basis:100%">Leer = Anmeldename.</span></form>`};
+  return `<p class="hint" style="margin-bottom:16px">Uploader dürfen Tests und Material hochladen.</p><div class="adm-grid"><div><h3>Warten auf Freischaltung (${pend.length})</h3><ul class="alist" style="margin-top:12px">${pend.length?pend.map(p=>`<li><div class="info"><b>${esc(nameOf(p))}</b><span>${login(p)}registriert ${ago(p.created_at)}</span></div>${S.renaming===p.id?renForm(p):`<div class="acts"><button class="btn sm pri" type="button" data-act="approve" data-id="${esc(p.id)}">Freischalten</button>${renBtn(p)}<button class="btn sm del" type="button" data-act="del" data-t="profiles" data-id="${esc(p.id)}">Ablehnen</button></div>`}</li>`).join(''):'<li class="empty">Gerade wartet niemand. Neue Konten erscheinen hier.</li>'}</ul></div>
   <div><h3>Freigeschaltet (${mem.length})</h3><ul class="alist" style="margin-top:12px">${mem.map(p=>{const self=p.id===S.me.id;return `<li><div class="info"><b>${esc(nameOf(p))}${p.role==='admin'?'<span class="tag adm">Admin</span>':p.can_upload?'<span class="tag upl">Uploader</span>':''}${self?'<span class="tag">du</span>':''}</b><span>${login(p)}dabei seit ${dayOf(p.created_at)}</span></div>${S.renaming===p.id?renForm(p):`<div class="acts">${renBtn(p)}${self?'':`${p.role==='admin'?'':`<button class="btn sm${p.can_upload?'':' pri'}" type="button" data-act="upl" data-id="${esc(p.id)}" data-v="${p.can_upload?'0':'1'}">${p.can_upload?'Hochladen verbieten':'Hochladen erlauben'}</button>`}<button class="btn sm" type="button" data-act="role" data-id="${esc(p.id)}" data-v="${p.role==='admin'?'student':'admin'}">${p.role==='admin'?'Admin entfernen':'Zum Admin machen'}</button><button class="btn sm del" type="button" data-act="block" data-id="${esc(p.id)}">Sperren</button>`}</div>`}</li>`}).join('')}</ul></div></div>`;
 }
 function dashKlasse(){
   const n={k:S.profiles.filter(p=>p.approved).length,t:S.tests.length,m:S.materials.length,q:S.quizzes.length,p:S.posts.length};
   return `<div class="adm-grid"><form id="fKlasse" class="card g1" autocomplete="off"><h3>Klasse und Startseite</h3>
     <label class="fld" for="kName">Name der Klasse <span class="hint">steht oben auf der Startseite</span><input id="kName" type="text" maxlength="40" value="${esc(S.settings.klasse||'')}" placeholder="z. B. Klasse 9b"></label>
-    <label class="fld" for="kSub">Text unter der Überschrift<input id="kSub" type="text" maxlength="160" value="${esc(S.settings.untertitel||'')}" placeholder="Klick auf einen Test: Dort warten Videos, Bilder, Notizen und Quiz zum Üben."><span class="hint">Leer lassen = Standardtext.</span></label>
-    <label class="fld" for="kNote">Mitteilung an die Klasse<textarea id="kNote" rows="3" maxlength="400" placeholder="z. B. Am Freitag fällt Mathe aus.">${esc(S.settings.hinweis||'')}</textarea><span class="hint">Erscheint für alle auf der Startseite. Leer lassen = keine Mitteilung.</span></label>
+    <label class="fld" for="kSub">Text unter der Überschrift<input id="kSub" type="text" maxlength="160" value="${esc(S.settings.untertitel||'')}" placeholder="Klick auf einen Test: Dort warten Videos, Bilder, Notizen und Quiz zum Üben."></label>
+    <label class="fld" for="kNote">Mitteilung an die Klasse<textarea id="kNote" rows="3" maxlength="400" placeholder="z. B. Am Freitag fällt Mathe aus.">${esc(S.settings.hinweis||'')}</textarea><span class="hint">Erscheint auf der Startseite.</span></label>
     <div class="row" style="margin-top:0"><button class="btn pri">Speichern</button></div></form>
   <div class="card"><h3>Überblick</h3><p>${n.k} freigeschaltete Konten, ${n.t} Tests, ${n.m} Lernmaterialien, ${n.q} Quiz, ${n.p} Forenbeiträge.</p>
-    <p class="hint">Kostenloser Supabase-Plan: 1 GB Speicher für Videos, Bilder und PDFs (höchstens 50 MB pro Datei). Wenn eine Woche lang niemand die Seite benutzt, pausiert Supabase das Projekt. Im Supabase-Dashboard startest du es mit „Restore“ wieder.</p></div></div>`;
+    <p class="hint">1 GB Speicher, max. 50 MB pro Datei. Nach einer Woche ohne Nutzung pausiert Supabase.</p></div></div>`;
 }
 const parseQ=txt=>String(txt).split(/\n\s*\n/).map(b=>b.split('\n').map(l=>l.trim()).filter(Boolean)).filter(b=>b.length).map(L=>{
   const q={q:'',a:[],c:-1,x:''};
@@ -736,7 +736,7 @@ document.addEventListener('submit',async e=>{
       const r=await api.signIn(mailOf(name),$('lPw').value);S.session=r.session;start();
     }else if(f.id==='fReg'){
       const name=$('rName').value.trim(),pw=$('rPw').value;
-      if(!validName(name)){$('aErr').textContent='Der Benutzername braucht 3 bis 20 Zeichen: Buchstaben a–z, Zahlen, Punkt, Minus oder Unterstrich (keine Umlaute, keine Leerzeichen).';return}
+      if(!validName(name)){$('aErr').textContent='Benutzername: 3 bis 20 Zeichen, a bis z, 0 bis 9, Punkt, Minus, Unterstrich.';return}
       if(pw.length<6){$('aErr').textContent='Das Passwort braucht mindestens 6 Zeichen.';return}
       if(pw!==$('rPw2').value){$('aErr').textContent='Die Passwörter sind nicht gleich.';return}
       busy(true);$('aErr').textContent='';

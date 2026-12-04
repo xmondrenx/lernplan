@@ -1,4 +1,4 @@
-# Lernplan der Klasse – Projektwissen
+# Lernplan der Klasse: Projektwissen
 
 Diese Datei gilt für alle Claude-Sitzungen in diesem Projekt. Antworte auf Deutsch, einfach und klar.
 
@@ -23,10 +23,12 @@ Statische Website für eine Schulklasse: Klausurplan, Tests mit Lernmaterial (Vi
 - Rollen: `admin`, Uploader (`can_upload`), Mitglied. Profile ändert nur der Admin. Klassen-Einstellungen in der Tabelle `settings` (`klasse`, `untertitel`, `hinweis`).
 
 ## Design-Regeln
-- Dunkles Design: Grund `#08090f`, Karten `#131624`, Akzent Lime `#d4ff3f` (`--acc`), jedes Fach hat seine Farbe (`SUBJ` in `app.js`).
+- Dunkles Design: Grund `#08090f`, Karten `#131624`, Akzent Pistazie `#c5d88a` (`--acc`, ruhig, nicht grell), jedes Fach hat eine gedämpfte Farbe (`SUBJ` in `app.js`).
+- Kleine bis mittlere Rundungen (8 bis 16 px), Überschriften maßvoll.
 - Flach: **kein** Glow/Leuchten, keine Farbverläufe, kein Glassmorphism/Blur, keine Leucht-Schatten. Das Karoraster im Hintergrund bleibt.
 - Muss auf dem Handy gut aussehen (bei 390 px prüfen): nichts abgeschnitten, Kopfleiste einzeilig.
-- Texte auf Deutsch, für Schüler verständlich.
+- Texte auf Deutsch, kurz. Beschreibungen nur wenn nötig, höchstens ein kurzer Satz.
+- Keine langen Gedankenstriche (– oder —) in Texten, Bindestriche sparsam.
 
 ## Arbeiten
 - Nach Änderungen: `node --check app.js`.
