@@ -84,7 +84,7 @@ const api=window.LERNPLAN_API||supaApi();
 
 /* ---------- Eigene Einstellungen: nur auf diesem Gerät gespeichert ---------- */
 const ACCENTS={lime:['Limette','#b6d82c'],cyan:['Türkis','#2fbad8'],violett:['Violett','#8f80f2'],orange:['Orange','#ec9238'],pink:['Pink','#e4609c']};
-const PREF0={acc:'lime',size:'normal',weeks:7,forum:true,past:true,motion:true};
+const PREF0={acc:'lime',size:'normal',weeks:5,forum:true,past:true,motion:true};
 const PK='lernplan-einstellungen';
 let P=(()=>{try{return Object.assign({},PREF0,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){return Object.assign({},PREF0)}})();
 function applyPrefs(){
