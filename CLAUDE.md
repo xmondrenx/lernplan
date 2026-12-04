@@ -23,6 +23,7 @@ Statische Website für eine Schulklasse: Klausurplan, Tests mit Lernmaterial (Vi
   - Eigene Einstellungen (Akzentfarbe, Schriftgröße, Wochen im Plan, Schalter) liegen in `localStorage` unter `lernplan-einstellungen` (`P`, `savePrefs`, `applyPrefs`).
   - `window.LERNPLAN_API` ersetzt die Supabase-Anbindung, praktisch zum Testen mit Beispieldaten.
 - `style.css`: alle Stile. Schriften: Bricolage Grotesque (Überschriften), Figtree (Text).
+- `ANLEITUNG.md`: Anleitung für den Admin. Neue Funktionen dort mit eintragen.
 - `setup.sql`: Tabellen, Row Level Security, Speicher-Bucket `material`. Darf mehrfach laufen.
 - `supabase/functions/ki/index.ts`: Edge Function `ki` (Deno), ruft OpenRouter auf. Schlüssel nur als Supabase-Secret `OPENROUTER_API_KEY`, nie im Repo.
 
@@ -42,8 +43,33 @@ Wie Claude Themen, Lektionen, Fragen und Karten für einen Test anlegt: **`tests
 - Texte auf Deutsch, kurz. Beschreibungen nur wenn nötig, höchstens ein kurzer Satz.
 - Keine langen Gedankenstriche (– oder —) in Texten, Bindestriche sparsam.
 
+## Veröffentlichen
+
+- **Selbstständig veröffentlichen ist ausdrücklich erwünscht** (Wunsch des Repo-Besitzers xmondrenx):
+  Ist eine Änderung fertig und geprüft (siehe unten), committe sie und pushe sie auf `main`, ohne extra nachzufragen.
+  Danach kurz sagen, was live gegangen ist.
+- **Jeder Push auf `main` geht sofort live** auf https://xmondrenx.github.io/lernplan/ (GitHub Pages, nach etwa 1 Minute).
+- Vor dem Push: `node --check app.js` muss fehlerfrei durchlaufen. Die Seite einmal lokal öffnen (z. B. `python -m http.server`) und in der Browser-Konsole auf Fehler prüfen.
+- Größere Umbauten lieber auf einem eigenen Branch mit Pull Request, damit der andere drüberschauen kann.
+- Vor dem Arbeiten `git pull`. Hier arbeiten zwei Leute am selben Repo.
+
+## Niemals
+
+- Keine geheimen Schlüssel ins Repo: kein `service_role`- oder `sb_secret_`-Key, kein OpenRouter-Key (`sk-or-…`), keine Passwörter.
+  In `config.js` gehört nur der öffentliche Publishable key (`sb_publishable_…`).
+  Der OpenRouter-Key liegt nur als Secret `OPENROUTER_API_KEY` in Supabase.
+- Keine echten E-Mail-Adressen oder Namen von Schülern in Dateien schreiben.
+- Hochgeladenes HTML (HTML-Quiz) nur im Rahmen mit `sandbox` **ohne** `allow-same-origin` anzeigen, sonst käme es an die Anmeldung.
+- Nutzertexte immer mit `esc()` ausgeben, nie roh als HTML.
+
+## Rollen auf der Website
+
+- `admin`: alles, inklusive Konten freischalten.
+- Uploader (`profiles.can_upload`): legt Tests an, lädt Material hoch, ändert und löscht nur Eigenes (`created_by`).
+- Mitglied: ansehen, üben, abhaken, KI fragen, Forum.
+
 ## Arbeiten
 - Nach Änderungen: `node --check app.js`.
-- Neue Tabellen oder Spalten nur als Ergänzung am Ende von `setup.sql` (muss mehrfach laufen können).
+- Neue Tabellen oder Spalten nur als Ergänzung am Ende von `setup.sql` (muss mehrfach laufen können), immer mit Row Level Security. Einspielen im Supabase SQL Editor oder, mit Token, über die Management API.
 - Ansicht prüfen: Seite mit `window.LERNPLAN_API` (Beispieldaten) laden und mit Playwright bei 1440 px und 390 px Breite ansehen.
 - Supabase-Funktion prüfen: `deno check supabase/functions/ki/index.ts`.

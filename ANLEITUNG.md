@@ -152,6 +152,13 @@ Gut zu wissen:
 
 ---
 
+## Lernbereich und Lerninhalte
+
+Jeder Test hat einen Lernbereich mit Start, Themen, Üben und Testsimulation.
+Themen, Lektionen, Fragen und Karteikarten kommen als JSON dazu: im Dashboard den Test öffnen, dann „Lerninhalte importieren“.
+Das Format und die Regeln (vor allem: Quellen nie erfinden) stehen in `tests/CLAUDE.md`. Claude kann die Datei aus deinem Material erstellen.
+Bei jedem Inhalt gibt es „Im Forum fragen“. Der Beitrag zeigt dann den Inhalt mit Quelle.
+
 ## Gut zu wissen
 
 - **Benutzernamen**: 3 bis 20 Zeichen aus a bis z, 0 bis 9, Punkt, Minus oder Unterstrich, ohne Umlaute und Leerzeichen.
