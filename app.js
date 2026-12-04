@@ -350,29 +350,28 @@ function viewStart(v){
 /* ---------- Einstellungen ---------- */
 function viewSettings(v){
   const me=S.me;
-  const seg=(k,list)=>`<div class="seg">${list.map(([val,l])=>`<button type="button" data-act="pref" data-k="${k}" data-v="${val}" aria-pressed="${String(P[k])===String(val)}">${l}</button>`).join('')}</div>`;
-  const tgl=(k,l,h)=>`<label class="tgl"><span>${l}${h?`<small>${h}</small>`:''}</span><input type="checkbox" data-pref="${k}"${P[k]?' checked':''}></label>`;
-  v.innerHTML=`<section class="band"><div class="wrap"><div class="sh"><div><h2>Einstellungen</h2></div></div>
-  <div class="set-grid">
-    <div class="card"><h3>Dein Konto</h3>
-      <dl class="kv"><div><dt>Name</dt><dd>${esc(nameOf(me))}</dd></div><div><dt>Anmeldename</dt><dd>${esc(me.username)}</dd></div><div><dt>Rolle</dt><dd>${roleOf(me)}</dd></div><div><dt>Dabei seit</dt><dd>${dayOf(me.created_at)}</dd></div></dl>
-      <p class="hint">Den Namen ändert der Admin.</p>
-      <div class="row" style="margin-top:0"><button class="btn del" type="button" data-act="logout">Abmelden</button></div></div>
-    <form id="fPw" class="card g1" autocomplete="off"><h3>Passwort ändern</h3>
-      <input type="text" name="username" autocomplete="username" value="${esc(me.username)}" hidden>
-      <label class="fld" for="pw1">Neues Passwort<input id="pw1" type="password" required minlength="6" autocomplete="new-password"><span class="hint">Mindestens 6 Zeichen.</span></label>
-      <label class="fld" for="pw2">Neues Passwort wiederholen<input id="pw2" type="password" required minlength="6" autocomplete="new-password"></label>
-      <p class="err" id="pwErr" role="alert"></p>
-      <div class="row" style="margin-top:0"><button class="btn pri">Passwort speichern</button></div></form>
-    <div class="card g1"><h3>Darstellung</h3><p class="hint">Gilt nur auf diesem Gerät.</p>
-      <fieldset class="fs"><legend>Akzentfarbe</legend><div class="swatches">${Object.entries(ACCENTS).map(([k,[l,c]])=>`<button type="button" class="sw" data-act="pref" data-k="acc" data-v="${k}" aria-pressed="${P.acc===k}" style="--sw:${c}"><i></i>${l}</button>`).join('')}</div></fieldset>
-      <fieldset class="fs"><legend>Schriftgröße</legend>${seg('size',[['normal','Normal'],['gross','Groß']])}</fieldset>
-      <fieldset class="fs"><legend>Klausurplan</legend>${seg('weeks',[[5,'5 Wochen'],[7,'7 Wochen'],[10,'10 Wochen']])}</fieldset></div>
-    <div class="card g1"><h3>Startseite</h3>
-      <div>${tgl('past','Vergangene Tests zeigen')}${tgl('forum','„Neu im Forum“ zeigen')}${tgl('motion','Animationen')}</div>
-      <div class="row" style="margin-top:0"><button class="btn sm" type="button" data-act="prefreset">Alles zurücksetzen</button></div></div>
-    ${isAdmin()?`<div class="card g1"><h3>Klasse verwalten</h3><p class="hint">Klasse, Startseite und Konten im Dashboard.</p><div class="row" style="margin-top:0"><a class="btn" href="#/dashboard/klasse">Zu den Klassen-Einstellungen</a></div></div>`:''}
-  </div></div></section>`;
+  const seg=(k,list,lab)=>`<div class="seg" role="group" aria-label="${lab}">${list.map(([val,l])=>`<button type="button" data-act="pref" data-k="${k}" data-v="${val}" aria-pressed="${String(P[k])===String(val)}">${l}</button>`).join('')}</div>`;
+  const tgl=(k,l)=>`<label class="srow tgl"><span>${l}</span><input type="checkbox" data-pref="${k}"${P[k]?' checked':''}></label>`;
+  v.innerHTML=`<section class="band"><div class="wrap setw"><h2>Einstellungen</h2>
+  <div class="sgrp"><h3>Konto</h3><div class="scard">
+    <div class="srow sme"><span class="avi big">${esc(nameOf(me).slice(0,1).toUpperCase())}</span><span class="smi"><b>${esc(nameOf(me))}</b><small>${roleOf(me)} · dabei seit ${dayOf(me.created_at)}</small></span></div>
+    <div class="srow"><span>Anmeldename</span><b>${esc(me.username)}</b></div>
+    <details class="srow sdet"><summary><span>Passwort ändern</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary>
+      <form id="fPw" class="g1" autocomplete="off"><input type="text" name="username" autocomplete="username" value="${esc(me.username)}" hidden>
+      <label class="fld" for="pw1">Neues Passwort <span class="hint">mindestens 6 Zeichen</span><input id="pw1" type="password" required minlength="6" autocomplete="new-password"></label>
+      <label class="fld" for="pw2">Wiederholen<input id="pw2" type="password" required minlength="6" autocomplete="new-password"></label>
+      <p class="err" id="pwErr" role="alert"></p><div class="row" style="margin-top:0"><button class="btn pri">Speichern</button></div></form></details>
+  </div><p class="hint">Den Namen ändert der Admin.</p></div>
+  <div class="sgrp"><h3>Darstellung</h3><div class="scard">
+    <div class="srow"><span>Akzentfarbe</span><div class="swatches">${Object.entries(ACCENTS).map(([k,[l,c]])=>`<button type="button" class="sw" data-act="pref" data-k="acc" data-v="${k}" aria-pressed="${P.acc===k}" aria-label="${l}" title="${l}" style="--sw:${c}"></button>`).join('')}</div></div>
+    <div class="srow"><span>Schriftgröße</span>${seg('size',[['normal','Normal'],['gross','Groß']],'Schriftgröße')}</div>
+    <div class="srow"><span>Klausurplan</span>${seg('weeks',[[5,'5'],[7,'7'],[10,'10']],'Wochen im Klausurplan')}</div>
+    ${tgl('motion','Animationen')}
+  </div><p class="hint">Gilt nur auf diesem Gerät.</p></div>
+  <div class="sgrp"><h3>Startseite</h3><div class="scard">${tgl('past','Vergangene Tests zeigen')}${tgl('forum','„Neu im Forum“ zeigen')}</div></div>
+  ${isAdmin()?`<div class="sgrp"><h3>Verwaltung</h3><div class="scard"><a class="srow slink" href="#/dashboard/klasse"><span>Klasse und Startseite</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><a class="srow slink" href="#/dashboard/konten"><span>Konten</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div></div>`:''}
+  <div class="row"><button class="lnk" type="button" data-act="prefreset">Darstellung zurücksetzen</button></div>
+  </div></section>`;
 }
 
 /* ---------- Test-Seite: Lernmaterial und Quiz ---------- */
@@ -973,13 +972,20 @@ function klasseHtml(id){
 }
 function dashKonten(){
   const pend=S.profiles.filter(p=>!p.approved).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
-  const mem=S.profiles.filter(p=>p.approved).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
-  const login=p=>nameOf(p)!==p.username?`Anmeldename: ${esc(p.username)} · `:'';
-  const renBtn=p=>`<button class="btn sm" type="button" data-act="rename" data-id="${esc(p.id)}">Name ändern</button>`;
-  // Formular zum Umbenennen ersetzt die Knöpfe der Zeile, solange es offen ist.
+  const mem=S.profiles.filter(p=>p.approved).sort((a,b)=>(b.role==='admin')-(a.role==='admin')||nameOf(a).localeCompare(nameOf(b)));
+  const login=p=>nameOf(p)!==p.username?`@${esc(p.username)} · `:'';
   const renForm=p=>{const id=esc(p.id);return `<form class="rform" data-id="${id}" autocomplete="off"><label class="sr" for="rn-${id}">Neuer Name für ${esc(p.username)}</label><input id="rn-${id}" type="text" maxlength="40" value="${esc(p.display_name||'')}" placeholder="${esc(p.username)}"><button class="btn sm pri">Speichern</button><button class="btn sm" type="button" data-act="rename" data-id="">Abbrechen</button><span class="hint" style="flex-basis:100%">Leer = Anmeldename.</span></form>`};
-  return `<p class="hint" style="margin-bottom:16px">Uploader dürfen Tests und Material hochladen.</p><div class="adm-grid"><div><h3>Warten auf Freischaltung (${pend.length})</h3><ul class="alist" style="margin-top:12px">${pend.length?pend.map(p=>`<li><div class="info"><b>${esc(nameOf(p))}</b><span>${login(p)}registriert ${ago(p.created_at)}</span></div>${S.renaming===p.id?renForm(p):`<div class="acts"><button class="btn sm pri" type="button" data-act="approve" data-id="${esc(p.id)}">Freischalten</button>${renBtn(p)}<button class="btn sm del" type="button" data-act="del" data-t="profiles" data-id="${esc(p.id)}">Ablehnen</button></div>`}</li>`).join(''):'<li class="empty">Gerade wartet niemand. Neue Konten erscheinen hier.</li>'}</ul></div>
-  <div><h3>Freigeschaltet (${mem.length})</h3><ul class="alist" style="margin-top:12px">${mem.map(p=>{const self=p.id===S.me.id;return `<li><div class="info"><b>${esc(nameOf(p))}${p.role==='admin'?'<span class="tag adm">Admin</span>':p.can_upload?'<span class="tag upl">Uploader</span>':''}${self?'<span class="tag">du</span>':''}</b><span>${login(p)}dabei seit ${dayOf(p.created_at)}</span></div>${S.renaming===p.id?renForm(p):`<div class="acts">${renBtn(p)}${self?'':`${p.role==='admin'?'':`<button class="btn sm${p.can_upload?'':' pri'}" type="button" data-act="upl" data-id="${esc(p.id)}" data-v="${p.can_upload?'0':'1'}">${p.can_upload?'Hochladen verbieten':'Hochladen erlauben'}</button>`}<button class="btn sm" type="button" data-act="role" data-id="${esc(p.id)}" data-v="${p.role==='admin'?'student':'admin'}">${p.role==='admin'?'Admin entfernen':'Zum Admin machen'}</button><button class="btn sm del" type="button" data-act="block" data-id="${esc(p.id)}">Sperren</button>`}</div>`}</li>`}).join('')}</ul></div></div>`;
+  const rk=p=>p.role==='admin'?'admin':p.can_upload?'upl':'mit';
+  const head=p=>`<div class="kinfo"><span class="avi">${esc(nameOf(p).slice(0,1).toUpperCase())}</span><span><b>${esc(nameOf(p))}${p.id===S.me.id?' <small class="you">du</small>':''}</b><small>${login(p)}${p.approved?'dabei seit '+dayOf(p.created_at):'registriert '+ago(p.created_at)}</small></span></div>`;
+  const row=p=>{const self=p.id===S.me.id,id=esc(p.id);
+    if(S.renaming===p.id)return `<li class="krow">${head(p)}${renForm(p)}</li>`;
+    return `<li class="krow">${head(p)}<div class="kact">
+      <div class="seg rseg" role="group" aria-label="Rolle von ${esc(nameOf(p))}">${[['mit','Mitglied'],['upl','Uploader'],['admin','Admin']].map(([k,l])=>`<button type="button" data-act="setrole" data-id="${id}" data-v="${k}" aria-pressed="${rk(p)===k}"${self?' disabled':''}>${l}</button>`).join('')}</div>
+      <button class="lnk" type="button" data-act="rename" data-id="${id}">Umbenennen</button>${self?'':`<button class="lnk del" type="button" data-act="block" data-id="${id}">Sperren</button>`}</div></li>`};
+  return `<div class="kgrid">
+  ${pend.length?`<div><h3>Warten auf Freischaltung (${pend.length})</h3><ul class="klist">${pend.map(p=>S.renaming===p.id?`<li class="krow">${head(p)}${renForm(p)}</li>`:`<li class="krow">${head(p)}<div class="kact"><button class="btn sm pri" type="button" data-act="approve" data-id="${esc(p.id)}">Freischalten</button><button class="lnk" type="button" data-act="rename" data-id="${esc(p.id)}">Umbenennen</button><button class="lnk del" type="button" data-act="del" data-t="profiles" data-id="${esc(p.id)}">Ablehnen</button></div></li>`).join('')}</ul></div>`:''}
+  <div><h3>Mitglieder (${mem.length})</h3><p class="hint">Uploader dürfen Tests und Material hochladen.</p><ul class="klist">${mem.map(row).join('')}</ul></div>
+  ${pend.length?'':'<p class="hint">Gerade wartet niemand auf Freischaltung.</p>'}</div>`;
 }
 function dashKlasse(){
   const n={k:S.profiles.filter(p=>p.approved).length,t:S.tests.length,m:S.materials.length,q:S.quizzes.length,p:S.posts.length};
@@ -1112,6 +1118,7 @@ document.addEventListener('click',e=>{
   else if(a==='simnew'){S.sim=null;route()}
   else if(a==='kihelp')kiHelp(b);
   else if(a==='lernvorlage'){const ta=$('lJson');if(ta&&!ta.value.trim())ta.value=LERN_VORLAGE(b.dataset.test)}
+  else if(a==='setrole'){const v=b.dataset.v;setProfile(id,v==='admin'?{role:'admin'}:{role:'student',can_upload:v==='upl'},v==='admin'?'Ist jetzt Admin.':v==='upl'?'Ist jetzt Uploader.':'Ist jetzt Mitglied.')}
   else if(a==='pmenu'){const d=b.nextElementSibling,o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o))}
   else if(a==='day')zoomDay(b);
   else if(a==='dayback')unzoomDay();
