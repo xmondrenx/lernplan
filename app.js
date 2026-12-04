@@ -48,7 +48,7 @@ const MAIL_HOST=(()=>{try{return new URL(CFG.url).hostname}catch(e){return ''}})
 const validName=n=>/^[a-z0-9][a-z0-9._-]{1,18}[a-z0-9]$/i.test(n)&&!/[._-]{2}/.test(n);
 const mailOf=n=>String(n).trim().toLowerCase()+'@'+MAIL_HOST;
 
-const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" fill="#d4ff3f"/><g fill="#0a0b12"><rect x="7" y="9" width="5" height="5" rx="1.5"/><rect x="13.5" y="9" width="5" height="5" rx="1.5"/><rect x="20" y="9" width="5" height="5" rx="1.5"/><rect x="7" y="18" width="5" height="5" rx="1.5"/><rect x="13.5" y="18" width="5" height="5" rx="1.5"/></g><rect x="20" y="18" width="5" height="5" rx="1.5" fill="#ff4d6a"/></svg>';
+const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="9" style="fill:var(--acc)"/><g fill="#0a0b12"><rect x="7" y="9" width="5" height="5" rx="1.5"/><rect x="13.5" y="9" width="5" height="5" rx="1.5"/><rect x="20" y="9" width="5" height="5" rx="1.5"/><rect x="7" y="18" width="5" height="5" rx="1.5"/><rect x="13.5" y="18" width="5" height="5" rx="1.5"/></g><rect x="20" y="18" width="5" height="5" rx="1.5" fill="#ff4d6a"/></svg>';
 const UP='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 3 11h4.5v6h5v-6H17z" fill="currentColor"/></svg>';
 const DOWN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 9h4.5V3h5v6H17z" fill="currentColor"/></svg>';
 
@@ -75,10 +75,27 @@ function supaApi(){
     removeFiles:async paths=>{if(paths.length)ok(await sb.storage.from(B).remove(paths))},
     urls:async paths=>{const d=ok(await sb.storage.from(B).createSignedUrls(paths,6*3600));return Object.fromEntries((d||[]).filter(x=>x.signedUrl&&!x.error).map(x=>[x.path,x.signedUrl]))},
     // KI läuft über die Supabase-Funktion "ki". Der OpenRouter-Schlüssel liegt nur dort, nie im Browser.
+    updatePassword:async password=>{ok(await sb.auth.updateUser({password}))},
     ki:async body=>{const r=await sb.functions.invoke('ki',{body});if(r.error){let m='';try{const j=await r.error.context.json();m=j&&j.fehler}catch(e){}throw new Error(m||r.error.message)}return r.data}
   };
 }
 const api=window.LERNPLAN_API||supaApi();
+
+/* ---------- Eigene Einstellungen: nur auf diesem Gerät gespeichert ---------- */
+const ACCENTS={lime:['Limette','#d4ff3f'],cyan:['Türkis','#3fd8ff'],violett:['Violett','#a99bff'],orange:['Orange','#ffa94d'],pink:['Pink','#ff7ab6']};
+const PREF0={acc:'lime',size:'normal',weeks:7,forum:true,past:true,motion:true};
+const PK='lernplan-einstellungen';
+let P=(()=>{try{return Object.assign({},PREF0,JSON.parse(localStorage.getItem(PK)||'{}'))}catch(e){return Object.assign({},PREF0)}})();
+function applyPrefs(){
+  if(!has(ACCENTS,P.acc))P.acc='lime';
+  if(![5,7,10].includes(+P.weeks))P.weeks=7;
+  const r=document.documentElement;
+  r.style.setProperty('--acc',ACCENTS[P.acc][1]);
+  r.classList.toggle('big',P.size==='gross');
+  r.classList.toggle('calm',!P.motion);
+}
+function savePrefs(patch){P=Object.assign({},P,patch);try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}applyPrefs()}
+applyPrefs();
 
 /* ---------- Zustand ---------- */
 const S={session:null,me:null,profiles:[],tests:[],materials:[],quizzes:[],results:[],posts:[],comments:[],votes:[],progress:[],settings:{},urls:{},loaded:false,loadedAt:0,
@@ -143,6 +160,8 @@ function errText(e){
   if(/email_address_invalid|Email address .* is invalid|Unable to validate email/i.test(m))return 'Dieser Benutzername geht nicht. Erlaubt sind a–z, 0–9, Punkt, Minus und Unterstrich.';
   if(/Signups not allowed/i.test(m))return 'Neue Konten sind in Supabase gerade ausgeschaltet. Admin: siehe ANLEITUNG.md, Schritt 3.';
   if(/Email not confirmed/i.test(m))return 'Dieses Konto ist noch nicht bestätigt. Admin: In Supabase „Confirm email“ ausschalten (ANLEITUNG.md, Schritt 3).';
+  if(/same_password|should be different/i.test(m))return 'Das neue Passwort ist dasselbe wie das alte.';
+  if(/reauthentication/i.test(m))return 'Melde dich bitte einmal ab und wieder an, dann klappt das Ändern.';
   if(/weak|at least 6|Password should/i.test(m))return 'Das Passwort ist zu kurz oder zu einfach (mindestens 6 Zeichen).';
   if(/rate limit|too many/i.test(m))return 'Zu viele Versuche. Warte kurz und versuch es dann nochmal.';
   if(/check constraint/i.test(m))return 'Das passt so nicht: Es ist zu lang oder hat ein falsches Format.';
@@ -219,9 +238,10 @@ function shell(view){
   if(isAdmin())nav.push(['dashboard','#/dashboard','Dashboard']);
   else if(canUp())nav.push(['dashboard','#/dashboard','Hochladen']);
   const cur=view==='post'?'forum':view==='test'?'start':view;
+  const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   app.innerHTML=`<header class="top"><div class="tin"><a class="brand" href="#/">${LOGO}<span>Lernplan</span></a>
   <nav class="nav" aria-label="Bereiche">${nav.map(([k,h,l])=>`<a href="${h}"${cur===k?' aria-current="page"':''}>${l}${k==='dashboard'&&pend?`<span class="badge" title="Konten warten auf Freischaltung">${pend}</span>`:''}</a>`).join('')}</nav>
-  <div class="who"><b>${esc(nameOf(S.me))}</b><span class="role${isAdmin()?' adm':canUp()?' upl':''}">${roleOf(S.me)}</span><button class="btn sm ghost" type="button" data-act="logout">Abmelden</button></div></div></header><main id="view"></main>`;
+  <div class="who"><b>${esc(nameOf(S.me))}</b><span class="role${isAdmin()?' adm':canUp()?' upl':''}">${roleOf(S.me)}</span><a class="btn sm ghost ico" href="#/einstellungen" aria-label="Einstellungen"${cur==='einstellungen'?' aria-current="page"':''}>${GEAR}<span class="lbl">Einstellungen</span></a><button class="btn sm ghost out" type="button" data-act="logout">Abmelden</button></div></div></header><main id="view"></main>`;
 }
 function route(){
   if(!S.loaded||!S.me||!S.me.approved)return;
@@ -233,6 +253,7 @@ function route(){
   if(view==='test')viewTest(v,arg);
   else if(view==='forum')viewForum(v);
   else if(view==='post')viewPost(v,arg);
+  else if(view==='einstellungen')viewSettings(v);
   else if(view==='dashboard'&&canUp())viewDash(v,arg||'tests',arg2);
   else viewStart(v);
   for(const k in drafts){const el=$(k);if(el&&!el.value)el.value=drafts[k]}
@@ -247,7 +268,7 @@ function calHtml(){
   if(t0.getDay()===0||t0.getDay()===6)start.setDate(start.getDate()+7);
   const by={};S.tests.forEach(t=>{(by[String(t.date)]=by[String(t.date)]||[]).push(t)});
   let h='<div class="ch">KW</div>'+['Mo','Di','Mi','Do','Fr'].map(d=>`<div class="ch">${d}</div>`).join('');
-  for(let w=0;w<7;w++){
+  for(let w=0;w<P.weeks;w++){
     const mon=new Date(start);mon.setDate(start.getDate()+w*7);
     h+=`<div class="kw">${isoWeek(mon)}</div>`;
     for(let i=0;i<5;i++){
@@ -257,7 +278,7 @@ function calHtml(){
       h+=`<div class="day${d<t0?' past':''}${+d===+t0?' today':''}"><span class="dn">${lab}</span>${ts}</div>`;
     }
   }
-  const end=new Date(start);end.setDate(start.getDate()+46);
+  const end=new Date(start);end.setDate(start.getDate()+(P.weeks-1)*7+4);
   return {html:h,range:`${start.getDate()}. ${MON[start.getMonth()]} bis ${end.getDate()}. ${MON[end.getMonth()]}`};
 }
 function nextHtml(){
@@ -284,14 +305,42 @@ function viewStart(v){
   const up=all.filter(t=>String(t.date)>=t0&&on(t.subject)),past=all.filter(t=>String(t.date)<t0&&on(t.subject)).reverse();
   const latest=S.posts.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,3);
   v.innerHTML=`<section class="hero band"><div class="hin">
-    <div class="ttl"><p class="eyebrow">Hallo ${esc(nameOf(S.me))}!</p><h1>Lernplan ${nm?'der <em>'+esc(nm)+'</em>':'<em>unserer Klasse</em>'}</h1><p>Klick auf einen Test: Dort warten Videos, Bilder, Notizen und Quiz zum Üben.</p></div>
-    <div class="plan" aria-label="Klausurplan der nächsten sieben Wochen"><div class="ph"><h2>Klausurplan</h2><span>${cal.range}</span></div><div class="cal">${cal.html}</div></div>
+    <div class="ttl"><p class="eyebrow">Hallo ${esc(nameOf(S.me))}!</p><h1>Lernplan ${nm?'der <em>'+esc(nm)+'</em>':'<em>unserer Klasse</em>'}</h1><p>${esc(String(S.settings.untertitel||'').trim()||'Klick auf einen Test: Dort warten Videos, Bilder, Notizen und Quiz zum Üben.')}</p>${String(S.settings.hinweis||'').trim()?`<p class="notice"><b>Info</b><span>${linkify(String(S.settings.hinweis).trim())}</span></p>`:''}</div>
+    <div class="plan" aria-label="Klausurplan der nächsten ${P.weeks} Wochen"><div class="ph"><h2>Klausurplan</h2><span>${cal.range}</span></div><div class="cal">${cal.html}</div></div>
     <div class="next">${nextHtml()}</div></div></section>
   <section class="band"><div class="wrap"><div class="sh"><div><h2>Anstehende Tests</h2><p>${up.length?`${up.length} ${up.length===1?'Test steht':'Tests stehen'} an`:''}</p></div>${isAdmin()?'<a class="btn" href="#/dashboard">Im Dashboard verwalten</a>':canUp()?'<a class="btn" href="#/dashboard">Inhalte hochladen</a>':''}</div>${ch}
     <ol class="tests">${up.length?up.map(testRow).join(''):`<li class="empty">${S.filter==='Alle'?(canUp()?'Noch kein Test eingetragen. Im Dashboard legst du den ersten an.':'Noch kein Test eingetragen.'):`In ${esc(S.filter)} steht gerade kein Test an.`}</li>`}</ol>
-    ${past.length?`<details><summary>Vergangene Tests (${past.length})</summary><ol class="tests">${past.map(testRow).join('')}</ol></details>`:''}</div></section>
-  <section class="band"><div class="wrap"><div class="sh"><div><h2>Neu im Forum</h2><p>Die letzten Fragen aus der Klasse.</p></div><a class="btn" href="#/forum">Zum Forum</a></div>
-    <div class="plist">${latest.length?latest.map(postCard).join(''):'<p class="empty">Noch keine Beiträge. Stell im Forum die erste Frage!</p>'}</div></div></section>`;
+    ${P.past&&past.length?`<details><summary>Vergangene Tests (${past.length})</summary><ol class="tests">${past.map(testRow).join('')}</ol></details>`:''}</div></section>
+  ${P.forum?`<section class="band"><div class="wrap"><div class="sh"><div><h2>Neu im Forum</h2><p>Die letzten Fragen aus der Klasse.</p></div><a class="btn" href="#/forum">Zum Forum</a></div>
+    <div class="plist">${latest.length?latest.map(postCard).join(''):'<p class="empty">Noch keine Beiträge. Stell im Forum die erste Frage!</p>'}</div></div></section>`:''}`;
+}
+
+/* ---------- Einstellungen ---------- */
+function viewSettings(v){
+  const me=S.me;
+  const seg=(k,list)=>`<div class="seg">${list.map(([val,l])=>`<button type="button" data-act="pref" data-k="${k}" data-v="${val}" aria-pressed="${String(P[k])===String(val)}">${l}</button>`).join('')}</div>`;
+  const tgl=(k,l,h)=>`<label class="tgl"><span>${l}${h?`<small>${h}</small>`:''}</span><input type="checkbox" data-pref="${k}"${P[k]?' checked':''}></label>`;
+  v.innerHTML=`<section class="band"><div class="wrap"><div class="sh"><div><h2>Einstellungen</h2><p>Dein Konto und wie der Lernplan für dich aussieht.</p></div></div>
+  <div class="set-grid">
+    <div class="card"><h3>Dein Konto</h3>
+      <dl class="kv"><div><dt>Name</dt><dd>${esc(nameOf(me))}</dd></div><div><dt>Anmeldename</dt><dd>${esc(me.username)}</dd></div><div><dt>Rolle</dt><dd>${roleOf(me)}</dd></div><div><dt>Dabei seit</dt><dd>${dayOf(me.created_at)}</dd></div></dl>
+      <p class="hint">Den Namen, den alle sehen, ändert der Admin.</p>
+      <div class="row" style="margin-top:0"><button class="btn del" type="button" data-act="logout">Abmelden</button></div></div>
+    <form id="fPw" class="card g1" autocomplete="off"><h3>Passwort ändern</h3>
+      <input type="text" name="username" autocomplete="username" value="${esc(me.username)}" hidden>
+      <label class="fld" for="pw1">Neues Passwort<input id="pw1" type="password" required minlength="6" autocomplete="new-password"><span class="hint">Mindestens 6 Zeichen.</span></label>
+      <label class="fld" for="pw2">Neues Passwort wiederholen<input id="pw2" type="password" required minlength="6" autocomplete="new-password"></label>
+      <p class="err" id="pwErr" role="alert"></p>
+      <div class="row" style="margin-top:0"><button class="btn pri">Passwort speichern</button></div></form>
+    <div class="card g1"><h3>Darstellung</h3><p class="hint">Gilt nur auf diesem Gerät.</p>
+      <fieldset class="fs"><legend>Akzentfarbe</legend><div class="swatches">${Object.entries(ACCENTS).map(([k,[l,c]])=>`<button type="button" class="sw" data-act="pref" data-k="acc" data-v="${k}" aria-pressed="${P.acc===k}" style="--sw:${c}"><i></i>${l}</button>`).join('')}</div></fieldset>
+      <fieldset class="fs"><legend>Schriftgröße</legend>${seg('size',[['normal','Normal'],['gross','Groß']])}</fieldset>
+      <fieldset class="fs"><legend>Klausurplan</legend>${seg('weeks',[[5,'5 Wochen'],[7,'7 Wochen'],[10,'10 Wochen']])}</fieldset></div>
+    <div class="card g1"><h3>Startseite</h3>
+      <div>${tgl('past','Vergangene Tests zeigen')}${tgl('forum','„Neu im Forum“ zeigen')}${tgl('motion','Animationen','Übergänge beim Darüberfahren und Einblenden')}</div>
+      <div class="row" style="margin-top:0"><button class="btn sm" type="button" data-act="prefreset">Alles zurücksetzen</button></div></div>
+    ${isAdmin()?`<div class="card g1"><h3>Klasse verwalten</h3><p class="hint">Klassenname, Text auf der Startseite, Mitteilung an alle und Konten stellst du im Dashboard ein.</p><div class="row" style="margin-top:0"><a class="btn" href="#/dashboard/klasse">Zu den Klassen-Einstellungen</a></div></div>`:''}
+  </div></div></section>`;
 }
 
 /* ---------- Test-Seite: Lernmaterial und Quiz ---------- */
@@ -574,8 +623,10 @@ function dashKonten(){
 }
 function dashKlasse(){
   const n={k:S.profiles.filter(p=>p.approved).length,t:S.tests.length,m:S.materials.length,q:S.quizzes.length,p:S.posts.length};
-  return `<div class="adm-grid"><form id="fKlasse" class="card g1" autocomplete="off"><h3>Name der Klasse</h3>
-    <label class="fld" for="kName">Steht oben auf der Startseite<input id="kName" type="text" maxlength="40" value="${esc(S.settings.klasse||'')}" placeholder="z. B. Klasse 9b"></label>
+  return `<div class="adm-grid"><form id="fKlasse" class="card g1" autocomplete="off"><h3>Klasse und Startseite</h3>
+    <label class="fld" for="kName">Name der Klasse <span class="hint">steht oben auf der Startseite</span><input id="kName" type="text" maxlength="40" value="${esc(S.settings.klasse||'')}" placeholder="z. B. Klasse 9b"></label>
+    <label class="fld" for="kSub">Text unter der Überschrift<input id="kSub" type="text" maxlength="160" value="${esc(S.settings.untertitel||'')}" placeholder="Klick auf einen Test: Dort warten Videos, Bilder, Notizen und Quiz zum Üben."><span class="hint">Leer lassen = Standardtext.</span></label>
+    <label class="fld" for="kNote">Mitteilung an die Klasse<textarea id="kNote" rows="3" maxlength="400" placeholder="z. B. Am Freitag fällt Mathe aus.">${esc(S.settings.hinweis||'')}</textarea><span class="hint">Erscheint für alle auf der Startseite. Leer lassen = keine Mitteilung.</span></label>
     <div class="row" style="margin-top:0"><button class="btn pri">Speichern</button></div></form>
   <div class="card"><h3>Überblick</h3><p>${n.k} freigeschaltete Konten, ${n.t} Tests, ${n.m} Lernmaterialien, ${n.q} Quiz, ${n.p} Forenbeiträge.</p>
     <p class="hint">Kostenloser Supabase-Plan: 1 GB Speicher für Videos, Bilder und PDFs (höchstens 50 MB pro Datei). Wenn eine Woche lang niemand die Seite benutzt, pausiert Supabase das Projekt. Im Supabase-Dashboard startest du es mit „Restore“ wieder.</p></div></div>`;
@@ -638,6 +689,8 @@ document.addEventListener('click',e=>{
   else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];document.body.classList.remove('lock');location.hash='';start()}
   else if(a==='recheck')start(true);
   else if(a==='filter'){S.filter=id;route()}
+  else if(a==='pref'){const k=b.dataset.k;savePrefs({[k]:k==='weeks'?+b.dataset.v:b.dataset.v});route()}
+  else if(a==='prefreset'){savePrefs(PREF0);route();toast('Einstellungen zurückgesetzt.')}
   else if(a==='fsort'){S.fsort=id;route()}
   else if(a==='newpost'){S.newPost=!S.newPost;route()}
   else if(a==='toquiz'){const q=$('quiz');if(q)q.scrollIntoView({behavior:smooth(),block:'start'})}
@@ -668,6 +721,7 @@ addEventListener('message',e=>{
   document.querySelectorAll('iframe.hqf').forEach(f=>{if(f.contentWindow!==e.source)return;const h=Math.round(Math.max(380,Math.min(2400,d.lpH))),cur=parseInt(f.style.height)||0;if(Math.abs(h-cur)>24)f.style.height=h+'px'});
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const w=document.querySelector('.hq.max');if(w){const b=w.querySelector('[data-act="hqmax"]');if(b)b.click()}});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.pref;if(k)savePrefs({[k]:e.target.checked})});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('qdet'))S.qOpen=e.target.open},true);
 document.addEventListener('reset',e=>{const f=e.target;if(f.id==='fQuiz')setTimeout(()=>{f.dataset.id='';const h=$('fQuizH');if(h)h.textContent='Quiz anlegen'},0)});
 document.addEventListener('submit',async e=>{
@@ -753,7 +807,12 @@ document.addEventListener('submit',async e=>{
       }catch(err){log.pop();if(!ta.value)ta.value=frage;throw err}
       finally{S.kiBusy=false;paintKi(tid)}
     }else if(f.id==='fKlasse'){
-      busy(true);await api.setSetting('klasse',$('kName').value.trim());toast('Gespeichert.');await reload();
+      busy(true);await api.setSetting('klasse',$('kName').value.trim());await api.setSetting('untertitel',$('kSub').value.trim());await api.setSetting('hinweis',$('kNote').value.trim());toast('Gespeichert.');await reload();
+    }else if(f.id==='fPw'){
+      const a=$('pw1').value,b2=$('pw2').value,err=$('pwErr');err.textContent='';
+      if(a.length<6){err.textContent='Das Passwort braucht mindestens 6 Zeichen.';return}
+      if(a!==b2){err.textContent='Die Passwörter sind nicht gleich.';return}
+      busy(true);try{await api.updatePassword(a);f.reset();toast('Passwort geändert.')}catch(e2){err.textContent=errText(e2)}finally{busy(false)}
     }else if(f.id==='fPost'){
       const title=$('pTitle').value.trim(),body=$('pBody').value.trim();if(!title||!body)return;
       busy(true);const r=await api.insert('posts',{subject:$('pSubj').value,title,body});
