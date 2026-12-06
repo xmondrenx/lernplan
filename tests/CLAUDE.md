@@ -50,6 +50,15 @@ Pro Test gibt es eine Datei `tests/<test-kurzname>.json`. Sie ist die Quelle fü
   ]
 }
 ```
+### Spiele (`typ: "spiel"`)
+Kleine Spiele zum Üben, `daten.art` bestimmt das Spiel. Erscheinen unter Üben, beim Thema und auf der Start-Seite.
+- `paare` (Memory): `{"art":"paare","paare":[["H","Wasserstoff"], …]}`, pro Runde 6 zufällige Paare.
+- `sortieren`: `{"art":"sortieren","gruppen":["Chemisch","Physikalisch"],"items":[["Eis schmilzt",1,"Erklärung"], …]}` (Gruppe als Index ab 0, bis 6 Gruppen).
+- `gleichung` (Reaktionsgleichungen ausgleichen): `{"art":"gleichung","aufgaben":[{"name":"…","links":["H2","O2"],"rechts":["H2O"],"loesung":[2,1,2],"tipp":"…"}]}`. `check.mjs` prüft, dass die Lösung aufgeht.
+- `atom` (Atom-Baukasten): `{"art":"atom","aufgaben":[{"z":8,"a":17,"l":-2}]}` (Ordnungszahl, Massenzahl, Ladung).
+- `blitz` (60 Sekunden Richtig/Falsch): `{"art":"blitz","aussagen":[["Aussage",1,"Erklärung"], …]}` (1 = stimmt, 0 = stimmt nicht).
+`text` ist die kurze Anleitung, `titel` der Name. Ohne `thema` steht das Spiel ganz oben bei Üben.
+
 `farbe` ist optional (sonst automatisch). Weitere Typen: `aussage` (einzelner Merksatz), `video` (eigenständiges Video mit `text` als Beschreibung).
 
 ## Ablauf für Claude

@@ -3,8 +3,11 @@ import { readFileSync } from 'node:fs';
 const [file, flag, testId] = process.argv.slice(2);
 if (!file) { console.error('Aufruf: node tests/check.mjs tests/<name>.json [--sql <test-uuid>]'); process.exit(1); }
 const j = JSON.parse(readFileSync(file, 'utf8'));
-const ID = /^[a-z0-9][a-z0-9_.-]{0,119}$/, TYPEN = ['lektion', 'aussage', 'frage', 'karte', 'video'];
+const ID = /^[a-z0-9][a-z0-9_.-]{0,119}$/, TYPEN = ['lektion', 'aussage', 'frage', 'karte', 'video', 'spiel'], SPIELE = ['paare', 'sortieren', 'gleichung', 'atom', 'blitz'];
 const fehler = [], ohneQuelle = [], ids = new Set();
+// Spiel "gleichung": prüft, ob die angegebene Lösung die Atome links und rechts ausgleicht.
+function atome(f) { const st = [{}], re = /([A-Z][a-z]?)(\d*)|(\()|(\))(\d*)/g; let m; while ((m = re.exec(f))) { if (m[1]) { const x = st[st.length - 1]; x[m[1]] = (x[m[1]] || 0) + (+m[2] || 1); } else if (m[3]) st.push({}); else if (m[4]) { const x = st.pop(), k = +m[5] || 1, p = st[st.length - 1]; for (const e in x) p[e] = (p[e] || 0) + x[e] * k; } } return st[0]; }
+function glOk(a) { const all = a.links.concat(a.rechts); if (!Array.isArray(a.loesung) || a.loesung.length !== all.length) return false; const L = {}, R = {}; all.forEach((f, i) => { const z = atome(f), Z = i < a.links.length ? L : R; for (const e in z) Z[e] = (Z[e] || 0) + z[e] * a.loesung[i]; }); return Object.keys({ ...L, ...R }).every(e => L[e] === R[e]); }
 const themen = Array.isArray(j.themen) ? j.themen : [], inhalte = Array.isArray(j.inhalte) ? j.inhalte : [];
 const tIds = new Set(themen.map(t => t.id));
 for (const t of themen) {
@@ -24,6 +27,9 @@ for (const x of inhalte) {
     if (x.lektion && !inhalte.some(y => y.id === x.lektion && y.typ === 'lektion')) fehler.push(`${id}: Lektion ${x.lektion} fehlt`);
   }
   if (x.typ === 'karte' && !String(x.rueckseite || '').trim()) fehler.push(`${id}: rueckseite fehlt`);
+  if (x.typ === 'spiel' && !(x.daten && SPIELE.includes(x.daten.art))) fehler.push(`${id}: daten.art muss ${SPIELE.join(', ')} sein`);
+  if (x.typ === 'spiel' && x.daten && x.daten.art === 'gleichung') for (const a of x.daten.aufgaben || []) if (!glOk(a)) fehler.push(`${id}: Gleichung ${a.links.join('+')} -> ${a.rechts.join('+')} mit Lösung ${a.loesung} geht nicht auf`);
+  if (x.typ === 'spiel' && x.daten && x.daten.art === 'sortieren') for (const it of x.daten.items || []) if (!(it[1] >= 0 && it[1] < x.daten.gruppen.length)) fehler.push(`${id}: Gruppe bei ${it[0]}`);
   if (/[–—]/.test(JSON.stringify(x))) fehler.push(`${id}: langer Gedankenstrich im Text`);
   if (!(x.quelle && String(x.quelle.bezeichnung || '').trim())) ohneQuelle.push(id);
 }
@@ -45,6 +51,7 @@ inhalte.forEach((x, i) => {
   if (x.typ === 'frage') { daten.antworten = x.antworten; daten.richtig = x.richtig; if (x.erklaerung) daten.erklaerung = x.erklaerung; if (x.lektion) daten.lektion = x.lektion; }
   if (x.typ === 'karte') daten.rueckseite = x.rueckseite;
   if ((x.typ === 'lektion' || x.typ === 'video') && x.video) daten.video = x.video;
+  if (x.typ === 'spiel') Object.assign(daten, x.daten);
   const quelle = x.quelle && x.quelle.bezeichnung ? { bezeichnung: x.quelle.bezeichnung, stelle: x.quelle.stelle || x.quelle.seite || '', link: /^https:\/\//.test(x.quelle.link || '') ? x.quelle.link : '' } : null;
   sql += `insert into public.inhalte (id,test_id,thema_id,typ,titel,text,daten,quelle,auszug,herkunft,version,reihenfolge,created_by) values (${q(x.id)},${q(testId)},${q(x.thema || null)},${q(x.typ)},${q(x.titel || '')},${q(x.text)},${js(daten)},${js(quelle)},${q(x.auszug || null)},${q(x.herkunft === 'ki' ? 'ki' : 'material')},${Number.isInteger(x.version) ? x.version : 1},${Number.isFinite(x.reihenfolge) ? x.reihenfolge : i},null)
   on conflict (id) do update set thema_id=excluded.thema_id,typ=excluded.typ,titel=excluded.titel,text=excluded.text,daten=excluded.daten,quelle=excluded.quelle,auszug=excluded.auszug,herkunft=excluded.herkunft,reihenfolge=excluded.reihenfolge,

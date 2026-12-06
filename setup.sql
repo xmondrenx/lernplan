@@ -463,3 +463,7 @@ drop policy if exists fortschritt_aendern on public.fortschritt;
 create policy fortschritt_aendern on public.fortschritt for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 drop policy if exists fortschritt_loeschen on public.fortschritt;
 create policy fortschritt_loeschen on public.fortschritt for delete to authenticated using (user_id = auth.uid());
+
+-- ---------- Spiele als Lerninhalt (typ "spiel", Spieldaten in daten) ------
+alter table public.inhalte drop constraint if exists inhalte_typ_check;
+alter table public.inhalte add constraint inhalte_typ_check check (typ in ('lektion', 'aussage', 'frage', 'karte', 'video', 'spiel'));

@@ -459,7 +459,7 @@ const allFragen=()=>S.tests.reduce((a,t)=>a.concat(fragenOf(t.id)),[]);
 function lessonsOf(tid,th){const ths=themenOf(tid).map(x=>x.id),ti=id=>{const i=ths.indexOf(id);return i<0?999:i};return inhOf(tid,'lektion',th).sort((a,b)=>ti(a.thema_id)-ti(b.thema_id)||ord(a,b))}
 
 /* Lernstand */
-const LS0=()=>({v:1,lektionen:{},erkl:{},karten:{},fragen:{},sim:[],tage:[]});
+const LS0=()=>({v:1,lektionen:{},erkl:{},karten:{},fragen:{},sim:[],tage:[],spiele:{}});
 function mergeLs(d){const o=LS0();d=d&&typeof d==='object'?d:{};for(const k in d)if(!has(o,k))o[k]=d[k];for(const k in o){const v=d[k];if(v!=null&&Array.isArray(v)===Array.isArray(o[k])&&typeof v===typeof o[k])o[k]=v}return o}
 function lsOf(tid,uid){const r=S.lern.find(x=>x.test_id===tid&&x.user_id===uid);return mergeLs(r&&r.daten)}
 function myLs(tid){let r=S.lern.find(x=>x.test_id===tid&&x.user_id===S.me.id);if(!r){r={test_id:tid,user_id:S.me.id,daten:{}};S.lern.push(r)}if(!r._m){r.daten=mergeLs(r.daten);r._m=1}return r.daten}
@@ -604,6 +604,7 @@ function bezugFor(rid){
   else if(it.typ==='lektion'){
     if(frag&&/^p\d+$/.test(frag)){const i=+frag.slice(1);b.typ='aussage';b.text=parasOf(it.text)[i]||'';b.pfad.push((it.titel||'Lektion')+', Absatz '+(i+1));b.link=T+'/lektion/'+encodeURIComponent(it.id)+'/'+frag}
     else{b.typ='lektion';b.text=(it.titel||'Lektion')+(frag==='video'?' (Video)':'');b.pfad.push(it.titel||'Lektion');b.link=T+'/lektion/'+encodeURIComponent(it.id)}
+  }else if(it.typ==='spiel'){b.typ='spiel';b.text=(it.titel||'Spiel')+': '+it.text;b.pfad.push('Spiel');b.link=T+'/ueben/spiel/'+encodeURIComponent(it.id)
   }else{b.typ=it.typ;b.text=it.text;if(it.typ==='karte')b.rueckseite=String(D(it).rueckseite||'');b.pfad.push(it.typ==='karte'?'Karteikarte':it.titel||'Aussage');b.link=T+'/stelle/'+encodeURIComponent(it.id)}
   return b;
 }
@@ -631,7 +632,7 @@ function startAsk(rid){
 
 /* Ansicht */
 function lnav(tid,cur){
-  const T='#/test/'+encodeURIComponent(tid),hasTh=themenOf(tid).length||matsOf(tid).length,hasU=inhOf(tid,'karte').length||fragenOf(tid).length,hasS=fragenOf(tid).length>=3;
+  const T='#/test/'+encodeURIComponent(tid),hasTh=themenOf(tid).length||matsOf(tid).length,hasU=inhOf(tid,'karte').length||fragenOf(tid).length||spOf(tid).length,hasS=fragenOf(tid).length>=3;
   const I={start:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',themen:'<path d="M4 5h16M4 12h16M4 19h10"/>',ueben:'<rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a1 1 0 0 1 1 1v12"/>',sim:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',klasse:'<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M9 10V4l4 2-4 2"/>'};
   const L=[['start','Start',T],hasTh&&['themen','Themen',T+'/themen'],hasU&&['ueben','Üben',T+'/ueben'],hasS&&['sim','Testsimulation',T+'/sim'],(progOf(tid).total||klasseOf(tid).length>1)&&['klasse','Klasse',T+'/klasse']].filter(Boolean);
   return `<nav class="lnav" aria-label="Lernbereich">${L.map(([k,l,h])=>`<a href="${h}"${cur===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${k==='sim'?'<span class="lg">Testsimulation</span><span class="mo">Simulation</span>':l}</span></a>`).join('')}</nav>`;
@@ -640,6 +641,7 @@ function viewTest(v,id,tab,a1,a2){
   const t=S.tests.find(x=>x.id===id);
   if(!t){v.innerHTML=`<section class="band"><div class="wrap narrow"><a class="back" href="#/">← Alle Tests</a><p class="empty">Diesen Test gibt es nicht mehr.</p></div></section>`;return}
   if(tab!=='sim')stopSim();
+  if(!(tab==='ueben'&&a1==='spiel'))stopSp();
   const cur=tab==='lektion'?'themen':tab==='stelle'?'':tab||'start',n=daysTo(t.date),p=progOf(id);
   const head=`<section class="lhead" style="--c:${col(t.subject)}"><div class="wrap narrow"><a class="back" href="#/">← Alle Tests</a>
     <div class="lht"><div><p class="pill">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)}</p><h1>${esc(t.title)}</h1>
@@ -653,10 +655,11 @@ function viewTest(v,id,tab,a1,a2){
   else if(tab==='stelle')body=viewStelle(t,a1);
   else if(tab==='klasse')body=viewKlasse(t);
   else body=viewLStart(t);
-  v.innerHTML=(tab==='lektion'?`<section class="lhead slim"><div class="wrap narrow">${lnav(id,cur)}</div></section>`:head)+`<section class="band lbody"><div class="wrap narrow">${body}</div></section>`;
+  v.innerHTML=(tab==='lektion'||(tab==='ueben'&&a1==='spiel')?`<section class="lhead slim"><div class="wrap narrow">${lnav(id,cur)}</div></section>`:head)+`<section class="band lbody"><div class="wrap narrow">${body}</div></section>`;
   if(tab==='ueben'&&a1==='quiz'&&String(a2||'').startsWith('alt:')){renderQuizSel();renderPlayer()}
   if(tab==='lektion'&&a2&&/^p\d+$/.test(a2)){const el=$('para-'+a2);if(el){el.classList.add('hit');setTimeout(()=>el.scrollIntoView({behavior:smooth(),block:'center'}),60)}}
   if(tab==='sim')tickSim();
+  if(tab==='ueben'&&a1==='spiel'&&!spT)tickSp();
   if(tab==='klasse')requestAnimationFrame(()=>{const m=$('bergMe');if(m)m.scrollIntoView({block:'center'})});
   syncFort(id);
 }
@@ -666,7 +669,7 @@ function thCard(t,th){
 }
 function viewLStart(t){
   const nx=naechstes(t.id),ths=themenOf(t.id),T='#/test/'+encodeURIComponent(t.id),due=dueOf(t.id).length,fe=wrongOf(t.id).length,fr=fragenOf(t.id).length,ls=myLs(t.id),last=ls.sim[ls.sim.length-1];
-  const quick=[due&&[`${due} ${due===1?'Karte':'Karten'} fällig`,T+'/ueben/karten'],fe&&[`${fe} ${fe===1?'Fehler':'Fehler'} ausbessern`,T+'/ueben/quiz/fehler'],fr>=3&&[last?`Letzte Simulation: Note ${last.note}`:'Testsimulation',T+'/sim']].filter(Boolean).slice(0,3);
+  const quick=[due&&[`${due} ${due===1?'Karte':'Karten'} fällig`,T+'/ueben/karten'],fe&&[`${fe} ${fe===1?'Fehler':'Fehler'} ausbessern`,T+'/ueben/quiz/fehler'],fr>=3&&[last?`Letzte Simulation: Note ${last.note}`:'Testsimulation',T+'/sim'],(()=>{const G=spOf(t.id);if(!G.length)return null;const g=G.find(x=>!spRec(t.id,x.id))||G[Math.floor(Date.now()/864e5)%G.length];return ['Spiel: '+(g.titel||SPIELE[D(g).art]),T+'/ueben/spiel/'+encodeURIComponent(g.id)]})()].filter(Boolean).slice(0,4);
   const empty=!ths.length&&!matsOf(t.id).length&&!fr;
   return `<div class="lstart">
     ${nx?`<div class="nextc"${nx.c?` style="--c:${nx.c}"`:''}><p class="eyebrow">Als Nächstes · ${esc(nx.k)}</p><h2>${esc(nx.t)}</h2><a class="btn hl big" href="${esc(nx.h)}">${esc(nx.b)} →</a></div>`
@@ -699,7 +702,197 @@ function viewThema(t,thid){
   ${nl?`<div class="row"><a class="btn hl" href="${T}/lektion/${encodeURIComponent(nl.id)}">${L.indexOf(nl)?'Weiter: ':'Starten: '}${esc(nl.titel||'Lektion')} →</a></div>`:''}
   ${K.length||F.length?`<h3 class="lh3">Üben zu ${esc(th.titel)}</h3><div class="tiles">
     ${F.length?`<a class="tile" href="${T}/ueben/quiz/thema:${encodeURIComponent(thid)}"><b>Quiz</b><span>${F.length} ${F.length===1?'Frage':'Fragen'}${fe?` · ${fe} falsch`:''}</span></a>`:''}
-    ${K.length?`<a class="tile" href="${T}/ueben/karten/${encodeURIComponent(thid)}"><b>Karteikarten</b><span>${K.length} Karten${due?` · ${due} fällig`:''}</span></a>`:''}</div>`:''}`;
+    ${K.length?`<a class="tile" href="${T}/ueben/karten/${encodeURIComponent(thid)}"><b>Karteikarten</b><span>${K.length} Karten${due?` · ${due} fällig`:''}</span></a>`:''}</div>`:''}
+  ${spOf(t.id,thid).length?`<h3 class="lh3">Spiele zu ${esc(th.titel)}</h3>${spTiles(t,thid)}`:''}`;
+}
+
+
+/* ---------- Spiele ----------
+   Inhalte vom Typ "spiel" (Tabelle inhalte), daten.art bestimmt das Spiel:
+   paare (Memory), sortieren, gleichung (Reaktionsgleichungen ausgleichen), atom (Atom-Baukasten), blitz (Richtig/Falsch auf Zeit).
+   Bestwerte liegen im Lernstand unter spiele[id]. */
+const SPIELE={paare:'Memory',sortieren:'Sortieren',gleichung:'Ausgleichen',atom:'Atom-Baukasten',blitz:'Blitzrunde'};
+const SPIC={
+  paare:'<rect x="3" y="4" width="8" height="11" rx="2"/><rect x="13" y="9" width="8" height="11" rx="2"/>',
+  sortieren:'<path d="M4 6h7M4 12h7M4 18h7M15 4v16M15 20l-3-3M15 20l3-3"/>',
+  gleichung:'<path d="M3 12h4M5 10v4M10 12h5M13 9l3 3-3 3M18 10h3M18 14h3"/>',
+  atom:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
+  blitz:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'};
+const spIcon=a=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SPIC[a]||SPIC.blitz}</svg>`;
+const spOf=(tid,th)=>inhOf(tid,'spiel',th).filter(x=>SPIELE[D(x).art]);
+// Zahlen in Formeln tief stellen: H2O, C6H12O6, LD50. Text wird vorher escaped.
+const fx=s=>esc(s).replace(/([A-Za-z\)])(\d+)/g,'$1<sub>$2</sub>');
+function spRec(tid,id){const ls=myLs(tid);return (ls.spiele&&ls.spiele[id])||null}
+function spSave(tid,id,score,max){
+  const ls=myLs(tid);if(!ls.spiele||typeof ls.spiele!=='object')ls.spiele={};
+  const o=ls.spiele[id]||{best:0,n:0},neu=score>(o.best||0);o.n=(o.n||0)+1;o.at=ymd(today());o.max=max;if(neu)o.best=score;ls.spiele[id]=o;saveLs(tid);return neu;
+}
+let spT=0;function stopSp(){if(spT){clearInterval(spT);spT=0}}
+function spTile(t,g){const d=D(g),r=spRec(t.id,g.id);return `<a class="sptile" href="#/test/${encodeURIComponent(t.id)}/ueben/spiel/${encodeURIComponent(g.id)}" style="--c:${thCol(g.thema_id)}"><span class="spi">${spIcon(d.art)}</span><span class="spt"><small>${SPIELE[d.art]}</small><b>${esc(g.titel||SPIELE[d.art])}</b><span>${r?`Bestwert ${r.best}${r.max?' von '+r.max:''}`:'Noch nicht gespielt'}</span></span></a>`}
+// Üben-Seite: Spiele ohne Thema zuerst (z. B. Blitzrunde), dann nach Thema gruppiert.
+function spGruppen(t){const G=spOf(t.id),frei=G.filter(g=>!g.thema_id);return (frei.length?`<div class="sptiles">${frei.map(g=>spTile(t,g)).join('')}</div>`:'')+themenOf(t.id).filter(th=>G.some(g=>g.thema_id===th.id)).map(th=>`<h3 class="spgh"><i class="dot" style="background:${thCol(th.id)}"></i>${esc(th.titel)}</h3>${spTiles(t,th.id)}`).join('')}
+function spTiles(t,th){const G=spOf(t.id,th);return G.length?`<div class="sptiles">${G.map(g=>spTile(t,g)).join('')}</div>`:''}
+
+// Neue Runde vorbereiten
+function spNew(g){
+  const d=D(g),art=d.art,o={id:g.id,art,i:0,ok:0,fehler:[],done:false,t0:Date.now()};
+  if(art==='paare'){const P=shuffle((d.paare||[]).filter(p=>Array.isArray(p)&&p.length>1).slice()).slice(0,6);o.cards=shuffle(P.flatMap((p,k)=>[{k,t:String(p[0])},{k,t:String(p[1])}]));o.open=[];o.found=[];o.zuege=0;o.n=P.length}
+  if(art==='sortieren')o.q=shuffle((d.items||[]).slice()).slice(0,12);
+  if(art==='gleichung'){o.q=shuffle((d.aufgaben||[]).slice()).slice(0,6);o.k=null;o.tipp=0}
+  if(art==='atom'){o.q=shuffle((d.aufgaben||[]).slice()).slice(0,8);o.p=0;o.n=0;o.e=0}
+  if(art==='blitz'){o.q=shuffle((d.aussagen||[]).slice());o.end=Date.now()+60000;o.last=null}
+  S.sp=o;return o;
+}
+function viewSpiel(t,id){
+  const T='#/test/'+encodeURIComponent(t.id),g=S.inhalte.find(x=>x.id===id&&x.typ==='spiel'&&x.test_id===t.id);
+  if(!g)return `<a class="back" href="${T}/ueben">← Üben</a><p class="empty">Dieses Spiel gibt es nicht mehr.</p>`;
+  const d=D(g),o=S.sp&&S.sp.id===id?S.sp:spNew(g),r=spRec(t.id,id);
+  const head=`<a class="back" href="${T}/ueben">← Üben</a><div class="sphead" style="--c:${thCol(g.thema_id)}"><span class="spi">${spIcon(o.art)}</span><div><p class="eyebrow">${SPIELE[o.art]}${r?` · Bestwert ${r.best}${r.max?' von '+r.max:''}`:''}</p><h2>${esc(g.titel||SPIELE[o.art])}</h2>${o.i===0&&!o.done&&!(o.zuege)?`<p class="hint">${esc(g.text)}</p>`:''}</div></div>`;
+  let body='';
+  if(o.done)body=spEnde(t,g,o);
+  else if(o.art==='paare')body=spPaare(o);
+  else if(o.art==='sortieren')body=spSort(o,d);
+  else if(o.art==='gleichung')body=spGl(o);
+  else if(o.art==='atom')body=spAtom(o);
+  else if(o.art==='blitz')body=spBlitz(o);
+  return head+`<div class="spbody">${body}</div><div class="lfoot">${askBtn(g.id)}</div>`;
+}
+function spEnde(t,g,o){
+  const T='#/test/'+encodeURIComponent(t.id),max=o.max,r=spRec(t.id,g.id);
+  const lob=max&&o.score/max>=.9?'Stark!':max&&o.score/max>=.6?'Gut gemacht!':'Weiter üben, das wird!';
+  return `<div class="card spend"><p class="eyebrow">${o.neu?'Neuer Bestwert!':'Fertig'}</p><h2>${lob}</h2><p class="spscore"><b>${o.score}</b>${max?` von ${max}`:''} ${esc(o.einheit||'Punkte')}</p>${r&&!o.neu?`<p class="hint">Dein Bestwert: ${r.best}</p>`:''}
+  ${o.fehler.length?`<h3 class="lh3">Das nochmal anschauen</h3><ul class="spfehler">${o.fehler.map(f=>`<li><b>${fx(f.t)}</b><span>${fx(f.x)}</span></li>`).join('')}</ul>`:''}
+  <div class="row"><button class="btn hl" type="button" data-act="sp" data-k="neu">Nochmal spielen</button><a class="btn ghost" href="${T}/ueben">Andere Spiele</a></div></div>`;
+}
+function spFertig(o,score,max,einheit){const tid=(S.inhalte.find(x=>x.id===o.id)||{}).test_id;o.done=true;o.score=score;o.max=max;o.einheit=einheit;o.neu=tid?spSave(tid,o.id,score,max):false;stopSp()}
+
+/* Memory */
+function spPaare(o){
+  return `<div class="spbar"><span>${o.found.length} von ${o.n} Paaren</span><span>${o.zuege} Züge</span></div>
+  <div class="memo">${o.cards.map((c,i)=>{const f=o.found.includes(c.k),op=o.open.includes(i);return `<button type="button" class="mc${f?' ok':op?' open':''}${o.miss&&o.miss.includes(i)?' no':''}" data-act="sp" data-k="flip" data-v="${i}"${f?' disabled':''} aria-label="${f||op?esc(c.t):'Karte '+(i+1)}"><span>${f||op?fx(c.t):'?'}</span></button>`}).join('')}</div>`;
+}
+function spFlip(o,i){
+  if(o.miss){o.open=[];o.miss=null}
+  const c=o.cards[i];if(!c||o.found.includes(c.k)||o.open.includes(i))return;
+  o.open.push(i);
+  if(o.open.length===2){o.zuege++;const [a,b]=o.open;if(o.cards[a].k===o.cards[b].k){o.found.push(c.k);o.open=[]}else o.miss=[a,b]}
+  if(o.found.length===o.n){const s=Math.max(10,100-Math.max(0,o.zuege-o.n)*4);spFertig(o,s,100,'Punkte ('+o.zuege+' Züge)')}
+}
+
+/* Sortieren */
+function spSort(o,d){
+  const G=Array.isArray(d.gruppen)?d.gruppen:[];
+  if(o.last&&!o.last.ok){const it=o.last.it;return `<div class="spbar"><span>${o.i} von ${o.q.length}</span><span>${o.ok} richtig</span></div>
+    <div class="spcard no"><p class="spq">${fx(it[0])}</p><p><b>Gehört zu: ${esc(G[it[1]]||'')}</b></p>${it[2]?`<p class="hint">${fx(it[2])}</p>`:''}</div>
+    <div class="row"><button class="btn hl" type="button" data-act="sp" data-k="weiter" id="spNext">Weiter</button></div>`}
+  const it=o.q[o.i];
+  return `<div class="spbar"><span>${o.i+1} von ${o.q.length}</span><span>${o.serie>1?`${FLAME} ${o.serie}er-Serie`:`${o.ok} richtig`}</span></div><div class="track"><i style="width:${Math.round(o.i/o.q.length*100)}%"></i></div>
+  <div class="spcard${o.last&&o.last.ok?' yes':''}"><p class="spq">${fx(it[0])}</p></div>
+  <div class="spgr g${Math.min(G.length,4)}">${G.map((x,k)=>`<button class="btn" type="button" data-act="sp" data-k="sort" data-v="${k}">${esc(x)}</button>`).join('')}</div>`;
+}
+function spSortPick(o,k){
+  const it=o.q[o.i],ok=+k===it[1];o.last={ok,it};o.i++;
+  if(ok){o.ok++;o.serie=(o.serie||0)+1}else{o.serie=0;o.fehler.push({t:it[0],x:'Richtig: '+(D(S.inhalte.find(x=>x.id===o.id)).gruppen||[])[it[1]]+(it[2]?'. '+it[2]:'')})}
+  if(ok&&o.i>=o.q.length)spFertig(o,o.ok,o.q.length,'richtig');
+}
+
+/* Reaktionsgleichungen ausgleichen */
+function atome(f){
+  const st=[{}],re=/([A-Z][a-z]?)(\d*)|(\()|(\))(\d*)/g;let m;
+  while((m=re.exec(f))){if(m[1]){const x=st[st.length-1];x[m[1]]=(x[m[1]]||0)+(+m[2]||1)}else if(m[3])st.push({});else if(m[4]&&st.length>1){const x=st.pop(),k=+m[5]||1,p=st[st.length-1];for(const e in x)p[e]=(p[e]||0)+x[e]*k}}
+  return st[0];
+}
+function glZaehl(q,k){const L={},R={},n=q.links.length;q.links.concat(q.rechts).forEach((f,i)=>{const a=atome(f),Z=i<n?L:R;for(const e in a)Z[e]=(Z[e]||0)+a[e]*k[i]});return {L,R}}
+const ggT=(a,b)=>b?ggT(b,a%b):a;
+function spGl(o){
+  const q=o.q[o.i];if(!q)return '';const all=q.links.concat(q.rechts);if(!o.k)o.k=all.map(()=>1);
+  const {L,R}=glZaehl(q,o.k),els=[...new Set(Object.keys(L).concat(Object.keys(R)))],bal=els.every(e=>L[e]===R[e]);
+  const sp=(f,i)=>`<div class="glsp"><div class="step"><button type="button" data-act="sp" data-k="kminus" data-v="${i}" aria-label="weniger"${o.k[i]<=1||o.geloest?' disabled':''}>−</button><b>${o.k[i]}</b><button type="button" data-act="sp" data-k="kplus" data-v="${i}" aria-label="mehr"${o.k[i]>=12||o.geloest?' disabled':''}>+</button></div><span class="glf">${fx(f)}</span></div>`;
+  const side=(arr,off)=>arr.map((f,i)=>sp(f,i+off)).join('<span class="glop">+</span>');
+  const tipp=o.tipp?`<p class="hint sptipp">${esc(q.tipp||'Zähl jedes Element links und rechts. Fang mit dem Element an, das nur in wenigen Formeln vorkommt. Sauerstoff zuletzt.')}</p>`:'';
+  return `<div class="spbar"><span>Gleichung ${o.i+1} von ${o.q.length}</span><span>${o.ok} gelöst</span></div>
+  ${q.name?`<p class="spname">${esc(q.name)}</p>`:''}
+  <div class="gl${o.geloest?' ok':''}">${side(q.links,0)}<span class="glop arr">→</span>${side(q.rechts,q.links.length)}</div>
+  <table class="glt"><thead><tr><th>Atom</th><th>links</th><th>rechts</th></tr></thead><tbody>${els.map(e=>`<tr class="${L[e]===R[e]?'eq':'ne'}"><td>${esc(e)}</td><td>${L[e]||0}</td><td>${R[e]||0}</td></tr>`).join('')}</tbody></table>
+  ${o.geloest?`<div class="spcard yes"><p><b>${o.geloest==='ok'?'Ausgeglichen!':'So geht sie:'}</b> ${q.links.map((f,i)=>(o.k[i]>1?o.k[i]+' ':'')+fx(f)).join(' + ')} → ${q.rechts.map((f,i)=>(o.k[i+q.links.length]>1?o.k[i+q.links.length]+' ':'')+fx(f)).join(' + ')}</p>${q.info?`<p class="hint">${esc(q.info)}</p>`:''}</div><div class="row"><button class="btn hl" type="button" data-act="sp" data-k="glweiter" id="spNext">${o.i+1<o.q.length?'Nächste Gleichung':'Fertig'}</button></div>`
+   :`${tipp}${o.msg?`<p class="spmsg">${esc(o.msg)}</p>`:''}<div class="row"><button class="btn hl" type="button" data-act="sp" data-k="glcheck"${bal?'':''}>Prüfen</button>${o.tipp?'':'<button class="btn ghost" type="button" data-act="sp" data-k="tipp">Tipp</button>'}<button class="lnk" type="button" data-act="sp" data-k="glzeig">Lösung zeigen</button></div>`}`;
+}
+function spGlAct(o,k,v){
+  const q=o.q[o.i];o.msg='';
+  if(k==='kplus'&&o.k[v]<12)o.k[v]++;
+  if(k==='kminus'&&o.k[v]>1)o.k[v]--;
+  if(k==='tipp')o.tipp=1;
+  if(k==='glcheck'){const {L,R}=glZaehl(q,o.k),els=[...new Set(Object.keys(L).concat(Object.keys(R)))],bal=els.every(e=>L[e]===R[e]);
+    if(!bal){const e=els.find(e=>L[e]!==R[e]);o.msg=`Noch nicht: ${e} links ${L[e]||0}, rechts ${R[e]||0}.`;o.miss=(o.miss||0)+1}
+    else if(o.k.reduce(ggT)>1)o.msg='Stimmt, aber es geht mit kleineren Zahlen. Teile alle durch '+o.k.reduce(ggT)+'.';
+    else{o.geloest='ok';if(!o.tipp&&!o.miss)o.ok++;else o.ok+=0.5}}
+  if(k==='glzeig'){o.k=q.loesung.slice();o.geloest='zeig';o.fehler.push({t:q.links.join(' + ')+' → '+q.rechts.join(' + '),x:'Lösung: '+q.loesung.join(', ')})}
+  if(k==='glweiter'){o.i++;o.k=null;o.tipp=0;o.miss=0;o.geloest=null;if(o.i>=o.q.length)spFertig(o,Math.round(o.ok*10)/10,o.q.length,'Gleichungen')}
+}
+
+/* Atom-Baukasten */
+const ELEM=['','H Wasserstoff','He Helium','Li Lithium','Be Beryllium','B Bor','C Kohlenstoff','N Stickstoff','O Sauerstoff','F Fluor','Ne Neon','Na Natrium','Mg Magnesium','Al Aluminium','Si Silicium','P Phosphor','S Schwefel','Cl Chlor','Ar Argon','K Kalium','Ca Calcium','Sc Scandium','Ti Titan','V Vanadium','Cr Chrom','Mn Mangan','Fe Eisen','Co Cobalt','Ni Nickel','Cu Kupfer','Zn Zink'];
+ELEM[47]='Ag Silber';ELEM[78]='Pt Platin';ELEM[79]='Au Gold';ELEM[82]='Pb Blei';
+const elOf=z=>{const s=ELEM[z]||'';const i=s.indexOf(' ');return i>0?{s:s.slice(0,i),n:s.slice(i+1)}:{s:'?',n:'Element '+z}};
+const ldg=l=>l?(Math.abs(l)>1?Math.abs(l):'')+(l>0?'+':'−'):'';
+function nuk(z,a,l){const e=elOf(z);return `<span class="nuk"><span class="nz"><sup>${a}</sup><sub>${z}</sub></span><b>${e.s}</b>${l?`<sup class="nld">${ldg(l)}</sup>`:''}</span>`}
+// Bohr-Bild: Elektronen auf Schalen (vereinfacht 2, 8, 8, 2 bis 20 Elektronen)
+function bohr(p,n,e){
+  const cap=[2,8,8,2],sh=[];let r=e;for(const c of cap){if(r<=0)break;sh.push(Math.min(c,r));r-=c}
+  const R=[30,48,66,84];
+  return `<svg class="bohr" viewBox="0 0 200 200" aria-hidden="true">${R.slice(0,Math.max(sh.length,1)).map(x=>`<circle cx="100" cy="100" r="${x}" class="bs"/>`).join('')}
+  <circle cx="100" cy="100" r="18" class="bk"/><text x="100" y="97" class="bt">${p}p</text><text x="100" y="111" class="bt">${n}n</text>
+  ${e>20?`<text x="100" y="196" class="bt">${e} e⁻ (zu viele zum Zeichnen)</text>`:sh.map((cnt,s)=>Array.from({length:cnt},(_,j)=>{const a=j/cnt*2*Math.PI-Math.PI/2;return `<circle cx="${(100+R[s]*Math.cos(a)).toFixed(1)}" cy="${(100+R[s]*Math.sin(a)).toFixed(1)}" r="5" class="be"/>`}).join('')).join('')}</svg>`;
+}
+function spAtom(o){
+  const q=o.q[o.i];if(!q)return '';const l=q.l||0,el=elOf(q.z);
+  const st=(k,lab)=>`<div class="abox"><span>${lab}</span><div class="step"><button type="button" data-act="sp" data-k="${k}-" aria-label="${lab} weniger"${o[k]<=0||o.ok_?' disabled':''}>−</button><b>${o[k]}</b><button type="button" data-act="sp" data-k="${k}+" aria-label="${lab} mehr"${o.ok_?' disabled':''}>+</button></div><div class="qstep">${[10,-10].map(d=>`<button type="button" class="lnk" data-act="sp" data-k="${k}${d>0?'+':'-'}" data-v="10"${o.ok_?' disabled':''}>${d>0?'+10':'−10'}</button>`).join('')}</div></div>`;
+  const lad=o.p-o.e;
+  return `<div class="spbar"><span>Teilchen ${o.i+1} von ${o.q.length}</span><span>${o.ok} richtig</span></div>
+  <div class="atomz"><div class="ziel"><p class="hint">Bau dieses Teilchen:</p>${nuk(q.z,q.a,l)}<p class="hint">${esc(el.n)}${l?(l>0?' · Kation':' · Anion'):''}</p></div>${bohr(o.p,o.n,o.e)}</div>
+  <div class="aboxes">${st('p','Protonen')}${st('n','Neutronen')}${st('e','Elektronen')}</div>
+  <p class="hint acur">Dein Teilchen: ${o.p?`${esc(elOf(o.p).n)}, Massenzahl ${o.p+o.n}, Ladung ${lad?ldg(lad):'0'}`:'noch leer'}</p>
+  ${o.ok_?`<div class="spcard ${o.ok_==='ok'?'yes':'no'}"><p><b>${o.ok_==='ok'?'Richtig!':'So wäre es richtig:'}</b> ${q.z} Protonen (OZ), ${q.a-q.z} Neutronen (${q.a} − ${q.z}), ${q.z-l} Elektronen${l?` (${q.z} ${l>0?'−':'+'} ${Math.abs(l)})`:''}.</p></div><div class="row"><button class="btn hl" type="button" data-act="sp" data-k="aweiter" id="spNext">${o.i+1<o.q.length?'Nächstes Teilchen':'Fertig'}</button></div>`
+  :`${o.msg?`<p class="spmsg">${esc(o.msg)}</p>`:''}<div class="row"><button class="btn hl" type="button" data-act="sp" data-k="acheck">Prüfen</button><button class="lnk" type="button" data-act="sp" data-k="azeig">Auflösen</button></div>`}`;
+}
+function spAtomAct(o,k,v){
+  const q=o.q[o.i];o.msg='';const m=/^([pne])([+-])$/.exec(k);
+  if(m){const d=(+v||1)*(m[2]==='+'?1:-1);o[m[1]]=Math.max(0,Math.min(200,o[m[1]]+d));return}
+  if(k==='acheck'){const l=q.l||0,okp=o.p===q.z,okn=o.n===q.a-q.z,oke=o.e===q.z-l;
+    if(okp&&okn&&oke){o.ok_='ok';if(!o.miss)o.ok++}else{o.miss=(o.miss||0)+1;o.msg=!okp?'Protonen stimmen nicht. Tipp: Protonen = Ordnungszahl (unten).':!okn?'Neutronen stimmen nicht. Tipp: Neutronen = Massenzahl − Ordnungszahl.':'Elektronen stimmen nicht. Tipp: + heißt Elektronen abgegeben, − heißt aufgenommen.'}}
+  if(k==='azeig'){o.ok_='zeig';o.fehler.push({t:elOf(q.z).s+' (MZ '+q.a+', OZ '+q.z+(q.l?', Ladung '+ldg(q.l):'')+')',x:`${q.z} p, ${q.a-q.z} n, ${q.z-(q.l||0)} e`})}
+  if(k==='aweiter'){o.i++;o.p=0;o.n=0;o.e=0;o.ok_=null;o.miss=0;if(o.i>=o.q.length)spFertig(o,o.ok,o.q.length,'richtig')}
+}
+
+/* Blitzrunde: 60 Sekunden, Richtig oder Falsch */
+function spBlitz(o){
+  const it=o.q[o.i%o.q.length],left=Math.max(0,Math.ceil((o.end-Date.now())/1000));
+  return `<div class="spbar"><span class="bltime" id="blTime">${left} s</span><span>${o.ok} richtig · ${o.fehler.length} falsch</span></div><div class="track"><i id="blBar" style="width:${left/60*100}%"></i></div>
+  <div class="spcard big${o.last?' '+o.last:''}"><p class="spq">${fx(it[0])}</p></div>
+  <div class="spgr g2"><button class="btn yesb" type="button" data-act="sp" data-k="bl" data-v="1">Stimmt</button><button class="btn nob" type="button" data-act="sp" data-k="bl" data-v="0">Stimmt nicht</button></div>`;
+}
+function spBlitzPick(o,v){
+  const it=o.q[o.i%o.q.length],ok=(v==='1')===!!it[1];
+  if(ok){o.ok++;o.last='yes'}else{o.last='no';o.fehler.push({t:it[0],x:(it[1]?'Stimmt. ':'Stimmt nicht. ')+(it[2]||'')})}
+  o.i++;if(o.i%o.q.length===0)o.q=shuffle(o.q.slice());
+}
+function tickSp(){
+  stopSp();const o=S.sp;if(!o||o.art!=='blitz'||o.done)return;
+  spT=setInterval(()=>{const left=Math.max(0,Math.ceil((o.end-Date.now())/1000)),el=$('blTime'),bar=$('blBar');
+    if(el)el.textContent=left+' s';if(bar)bar.style.width=(left/60*100)+'%';
+    if(!el||!document.contains(el)){stopSp();return}
+    if(left<=0){spFertig(o,o.ok,0,'richtig in 60 Sekunden');route()}},250);
+}
+function spAct(k,v){
+  const o=S.sp;if(!o)return;
+  if(k==='neu'){const g=S.inhalte.find(x=>x.id===o.id);if(g)spNew(g);route();tickSp();return}
+  if(o.done)return;
+  if(o.art==='paare'&&k==='flip')spFlip(o,+v);
+  else if(o.art==='sortieren'){if(k==='sort')spSortPick(o,v);else if(k==='weiter'){o.last=null;if(o.i>=o.q.length)spFertig(o,o.ok,o.q.length,'richtig')}}
+  else if(o.art==='gleichung')spGlAct(o,k,v);
+  else if(o.art==='atom')spAtomAct(o,k,v);
+  else if(o.art==='blitz'&&k==='bl'){if(Date.now()>=o.end){spFertig(o,o.ok,0,'richtig in 60 Sekunden')}else spBlitzPick(o,v)}
+  route();const n=$('spNext');if(n)n.focus({preventScroll:true});
 }
 
 /* Lektion: (Video) → Lesen → Selbst erklären → Mini-Check */
@@ -749,13 +942,15 @@ function viewUeben(t,a1,a2){
   const T='#/test/'+encodeURIComponent(t.id);
   if(a1==='karten')return viewKarten(t,a2||'');
   if(a1==='quiz')return viewPQuiz(t,a2||'mix');
+  if(a1==='spiel')return viewSpiel(t,a2);
   const K=inhOf(t.id,'karte'),due=dueOf(t.id).length,neu=newOf(t.id).length,F=fragenOf(t.id),fe=wrongOf(t.id).length,ths=themenOf(t.id).filter(th=>fragenOf(t.id,th.id).length),qz=quizzesOf(t.id).filter(q=>validQs(q).length);
   const main=due||(!F.length)?'karten':'mix';
   return `${K.length?`<div class="card ucard"><div><h3>Karteikarten</h3><p class="hint">${K.length} Karten · ${[due&&due+' fällig',neu&&neu+' neu'].filter(Boolean).join(' · ')||'nichts fällig'}</p></div><a class="btn${main==='karten'?' hl':''}" href="${T}/ueben/karten">${due?'Wiederholen':neu?'Neue Karten lernen':'Alle Karten üben'}</a></div>`:''}
   ${F.length?`<div class="card ucard"><div><h3>Quiz</h3><p class="hint">${F.length} Fragen</p></div><div class="row" style="margin-top:0"><a class="btn${main==='mix'?' hl':''}" href="${T}/ueben/quiz/mix">Gemischt</a>${fe?`<a class="btn ghost" href="${T}/ueben/quiz/fehler">Nur Fehler (${fe})</a>`:''}</div>
     ${ths.length>1?`<div class="chips" aria-label="Nach Thema">${ths.map(th=>`<a class="chip" href="${T}/ueben/quiz/thema:${encodeURIComponent(th.id)}"><i class="dot" style="background:${thCol(th.id)}"></i>${esc(th.titel)}</a>`).join('')}</div>`:''}
     ${qz.length?`<p class="hint">Ganze Quiz (zählen ab 80 %): ${qz.map(q=>`<a href="${T}/ueben/quiz/alt:${encodeURIComponent(q.id)}">${esc(q.title)}</a>`).join(' · ')}</p>`:''}</div>`:''}
-  ${!K.length&&!F.length?'<p class="empty">Noch nichts zum Üben.</p>':''}`;
+  ${spOf(t.id).length?`<h2 class="lh2">Spiele</h2>${spGruppen(t)}`:''}
+  ${!K.length&&!F.length&&!spOf(t.id).length?'<p class="empty">Noch nichts zum Üben.</p>':''}`;
 }
 function viewKarten(t,th){
   const T='#/test/'+encodeURIComponent(t.id),key=t.id+'|'+th,ls=myLs(t.id);
@@ -1093,7 +1288,7 @@ const serQ=qs=>validQs({questions:qs}).map(q=>[q.q,...q.a.map((t,i)=>(i===q.c?'+
 
 /* Lerninhalte: Import aus JSON und Liste im Dashboard */
 const ID_RE=/^[a-z0-9][a-z0-9_.-]{0,119}$/;
-const TYPEN=['lektion','aussage','frage','karte','video'];
+const TYPEN=['lektion','aussage','frage','karte','video','spiel'];
 function lernRows(j,tid){
   if(!j||typeof j!=='object'||Array.isArray(j))return {err:'Erwartet wird {"themen":[…],"inhalte":[…]}.'};
   const th=Array.isArray(j.themen)?j.themen:[],ih=Array.isArray(j.inhalte)?j.inhalte:[],themen=[],inhalte=[],known=new Set(S.themen.filter(x=>x.test_id===tid).map(x=>x.id)),seen=new Set();
@@ -1107,7 +1302,7 @@ function lernRows(j,tid){
     const id=String(x&&x.id||''),typ=String(x&&x.typ||'');
     if(!ID_RE.test(id))return {err:`Inhalt ${i+1}: ungültige id (a bis z, 0 bis 9, Punkt, Minus, Unterstrich).`};
     if(seen.has(id))return {err:`Die id ${id} kommt doppelt vor.`};seen.add(id);
-    if(!TYPEN.includes(typ))return {err:`${id}: typ muss lektion, aussage, frage, karte oder video sein.`};
+    if(!TYPEN.includes(typ))return {err:`${id}: typ muss lektion, aussage, frage, karte, video oder spiel sein.`};
     const thema=x.thema?String(x.thema):'';if(thema&&!known.has(thema))return {err:`${id}: Das Thema ${thema} gibt es nicht.`};
     const o=S.inhalte.find(y=>y.id===id);if(o&&o.test_id!==tid)return {err:`Die id ${id} gehört schon zu einem anderen Test.`};
     const text=String(x.text||'').trim();if(!text)return {err:`${id}: text fehlt.`};
@@ -1115,6 +1310,7 @@ function lernRows(j,tid){
     if(typ==='frage'){const a=Array.isArray(x.antworten)?x.antworten.map(String):[],c=Number(x.richtig);if(a.length<2||!Number.isInteger(c)||c<0||c>=a.length)return {err:`${id}: antworten (mindestens 2) und richtig (Zahl ab 0) prüfen.`};daten.antworten=a;daten.richtig=c;if(x.erklaerung)daten.erklaerung=String(x.erklaerung);if(x.lektion)daten.lektion=String(x.lektion)}
     if(typ==='karte'){if(!String(x.rueckseite||'').trim())return {err:`${id}: rueckseite fehlt.`};daten.rueckseite=String(x.rueckseite)}
     if((typ==='lektion'||typ==='video')&&x.video)daten.video=String(x.video);
+    if(typ==='spiel'){const dd=x.daten&&typeof x.daten==='object'?x.daten:{};if(!SPIELE[dd.art])return {err:`${id}: daten.art muss ${Object.keys(SPIELE).join(', ')} sein.`};if(JSON.stringify(dd).length>19000)return {err:`${id}: Spiel ist zu groß.`};Object.assign(daten,dd)}
     const qx=x.quelle&&typeof x.quelle==='object'?x.quelle:{},q=String(qx.bezeichnung||'').trim()?{bezeichnung:String(qx.bezeichnung).trim().slice(0,200),stelle:String(qx.stelle||qx.seite||'').trim().slice(0,200),link:safeUrl(qx.link)||''}:null;
     const row={id,test_id:tid,thema_id:thema||null,typ,titel:String(x.titel||'').trim().slice(0,200),text:text.slice(0,20000),daten,quelle:q,auszug:x.auszug?String(x.auszug).slice(0,5000):null,herkunft:x.herkunft==='ki'?'ki':'material',reihenfolge:Number.isFinite(+x.reihenfolge)?+x.reihenfolge:i};
     const same=o&&JSON.stringify([o.titel,o.text,o.daten,o.quelle,o.auszug||null])===JSON.stringify([row.titel,row.text,row.daten,row.quelle,row.auszug]);
@@ -1129,7 +1325,7 @@ const LERN_VORLAGE=tid=>JSON.stringify({themen:[{id:'thema-1',titel:'Erstes Them
   {id:'thema-1.f1',typ:'frage',thema:'thema-1',lektion:'thema-1.l1',text:'Frage?',antworten:['richtig','falsch','falsch'],richtig:0,erklaerung:'Warum.',quelle:{bezeichnung:'Heft',stelle:'S. 12'},herkunft:'material',version:1},
   {id:'thema-1.k1',typ:'karte',thema:'thema-1',text:'Vorderseite',rueckseite:'Rückseite',quelle:{bezeichnung:'Heft',stelle:'S. 13'},herkunft:'material',version:1}]},null,2);
 function lernListe(id){
-  const ths=themenOf(id),ih=inhOf(id),TL={lektion:'Lektion',aussage:'Aussage',frage:'Frage',karte:'Karte',video:'Video'};
+  const ths=themenOf(id),ih=inhOf(id),TL={lektion:'Lektion',aussage:'Aussage',frage:'Frage',karte:'Karte',video:'Video',spiel:'Spiel'};
   const ohne=ih.filter(x=>!x.quelle||!x.quelle.bezeichnung).length;
   return `<h3>Themen (${ths.length})</h3><ul class="alist" style="margin-top:12px">${ths.length?ths.map(th=>`<li><div class="info"><b><i class="dot" style="background:${thCol(th.id)}"></i> ${esc(th.titel)}</b><span>${inhOf(id,'',th.id).length} Inhalte · id ${esc(th.id)}</span></div>${mine(th)?`<div class="acts"><button class="btn sm del" type="button" data-act="del" data-t="themen" data-id="${esc(th.id)}">Löschen</button></div>`:''}</li>`).join(''):'<li class="empty">Noch keine Themen. Links per JSON importieren.</li>'}</ul>
   ${ih.length?`<details style="margin-top:20px"><summary>Lerninhalte (${ih.length})${ohne?` · ${ohne} ohne Quelle`:''}</summary><ul class="alist" style="margin-top:12px">${ih.map(x=>`<li><div class="info"><b><span class="tag">${TL[x.typ]||esc(x.typ)}</span>${esc(x.titel||String(x.text).slice(0,60))}</b><span>${esc(x.id)} · v${esc(x.version||1)} · ${x.herkunft==='ki'?'KI':'Material'} · ${x.quelle&&x.quelle.bezeichnung?esc(x.quelle.bezeichnung+(x.quelle.stelle?', '+x.quelle.stelle:'')):'<b class="warn">quelle unbekannt</b>'}</span></div>${mine(x)?`<div class="acts"><button class="btn sm del" type="button" data-act="del" data-t="inhalte" data-id="${esc(x.id)}">Löschen</button></div>`:''}</li>`).join('')}</ul></details>`:''}`;
@@ -1271,7 +1467,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='atab'){S.authTab=id;renderAuth()}
-  else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.abos=[];S.fort=[];S.fortZ=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];S.lern=[];S.sim=null;S.kz=null;S.pq=null;S.askRef=null;stopSim();document.body.classList.remove('lock');location.hash='';start()}
+  else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.abos=[];S.fort=[];S.fortZ=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];S.lern=[];S.sim=null;S.sp=null;S.kz=null;S.pq=null;S.askRef=null;stopSim();document.body.classList.remove('lock');location.hash='';start()}
   else if(a==='recheck')start(true);
   else if(a==='ask')startAsk(b.dataset.ref);
   else if(a==='askn'){const w=b.closest('.ask'),nx=w&&w.nextElementSibling;if(nx&&nx.classList.contains('askl')){nx.remove();b.setAttribute('aria-expanded','false')}else if(w){w.insertAdjacentHTML('afterend',askList(b.dataset.ref));b.setAttribute('aria-expanded','true')}}
@@ -1294,6 +1490,7 @@ document.addEventListener('click',e=>{
   else if(a==='setrole'){const v=b.dataset.v;setProfile(id,v==='admin'?{role:'admin'}:{role:'student',can_upload:v==='upl'},v==='admin'?'Ist jetzt Admin.':v==='upl'?'Ist jetzt Uploader.':'Ist jetzt Mitglied.')}
   else if(a==='pmenu'){const d=b.nextElementSibling,o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o))}
   else if(a==='bell')openBell(b);
+  else if(a==='sp')spAct(b.dataset.k,b.dataset.v);
   else if(a==='pushgo'){const bp2=b.closest('.bpan');if(bp2)bp2.hidden=true;if(pushState()==='aus')pushOn().catch(e2=>toast(errText(e2)));else{const go=()=>{const g=$('mitteilungen');if(g)g.scrollIntoView({behavior:smooth(),block:'start'})};if(location.hash==='#/einstellungen')go();else{location.hash='#/einstellungen';setTimeout(go,80)}}}
   else if(a==='install')install();
   else if(a==='sheetx'){const d=$('sheet');if(d)d.hidden=true}

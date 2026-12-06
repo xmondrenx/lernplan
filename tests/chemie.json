@@ -1,0 +1,4588 @@
+{
+ "themen": [
+  {
+   "id": "chem-stoffe",
+   "titel": "Stoffe und Gemische"
+  },
+  {
+   "id": "chem-formeln",
+   "titel": "Formeln und Verbindungen"
+  },
+  {
+   "id": "chem-trennen",
+   "titel": "Trennverfahren"
+  },
+  {
+   "id": "chem-sicherheit",
+   "titel": "Teilchenmodell und Sicherheit"
+  },
+  {
+   "id": "chem-reaktionen",
+   "titel": "Chemische Reaktionen"
+  },
+  {
+   "id": "chem-gleichungen",
+   "titel": "Reaktionsgleichungen"
+  },
+  {
+   "id": "chem-atombau",
+   "titel": "Atommodelle und Atombau"
+  },
+  {
+   "id": "chem-quanten",
+   "titel": "Bohr und Quantenzahlen"
+  }
+ ],
+ "inhalte": [
+  {
+   "id": "chem-stoffe.l1",
+   "typ": "lektion",
+   "thema": "chem-stoffe",
+   "titel": "Was ist Chemie?",
+   "text": "Chemie ist die Lehre von den Stoffen, ihren Eigenschaften und ihren Veränderungen. Eine Stoffänderung heißt chemische Reaktion.\n\nChemischer Vorgang: Ein Stoff verschwindet und ein neuer Stoff entsteht. Merksatz aus dem Heft: „Stoff weg, Stoff da“.\n\nPhysikalischer Vorgang: Der Stoff bleibt derselbe. Es ändern sich nur Form, Ort oder Aggregatzustand.\n\nAchtung, im Heft steht es falsch: Wenn Wasser schmilzt oder verdampft, ist das physikalisch. Es bleibt H2O, nur der Aggregatzustand ändert sich.\n\nEselsbrücke: Kannst du den Stoff einfach zurückholen (abkühlen, trocknen), war es physikalisch. Ist danach etwas Neues da (Asche, Rost, Gas), war es chemisch.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "auszug": "Chemischer Vorgang beinhaltet eine Stoffänderung (Stoff weg Stoff da). Physikalischer Vorgang keine Stoffänderung. Aggregatzustands Änderungen sind physikalisch.",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.l2",
+   "typ": "lektion",
+   "thema": "chem-stoffe",
+   "titel": "Reinstoffe: Elemente und Verbindungen",
+   "text": "Alles um uns ist Materie. Materie teilt man in Reinstoffe und Gemische ein.\n\nEin Reinstoff besteht aus nur einem Stoff. Für jeden Reinstoff gibt es eine chemische Formel.\n\nElemente sind Reinstoffe aus nur einer Atomart, zum Beispiel Gold (Au) oder Aluminium (Al). Es gibt 118 Elemente.\n\nVerbindungen bestehen aus mehreren Atomarten, die fest verbunden sind: Wasser H2O, Kohlenstoffdioxid CO2, Kochsalz NaCl.\n\nEin Gemisch besteht aus mehreren Reinstoffen, die nur vermischt sind. Man kann sie physikalisch wieder trennen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "auszug": "Materie: Reinstoffe (Element (118) Bsp. Au (Gold), Al (Aluminium); Verbindungen (aus mehreren Atomen) Bsp. H2O, CO2, NaCl), Gemische (aus mehreren Reinstoffen)",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.l3",
+   "typ": "lektion",
+   "thema": "chem-stoffe",
+   "titel": "Homogene Gemische",
+   "text": "Homogen heißt einheitlich: Die Bestandteile kann man nicht einmal mit dem Mikroskop unterscheiden.\n\nGasgemisch: mehrere Gase. Beispiel Luft: 78 % Stickstoff, 21 % Sauerstoff, rund 1 % Edelgase, 0,04 % CO2.\n\nLösung: Gas, Flüssigkeit oder Feststoff in einer Flüssigkeit gelöst. Beispiele: Sodawasser, Wein (Alkohol in Wasser), Salzwasser, Zuckerwasser.\n\nLegierung: Metall in Metall. Beispiele: Bronze, Messing, Schmuckgold.\n\nEselsbrücke: homo heißt gleich, hetero heißt verschieden.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1 und 2"
+   },
+   "auszug": "Homogene: sind die einzelnen Elemente optisch nicht unterscheidbar. Bsp.: Salzwasser, Zuckerwasser, Cola, Apfelsaft. Gasgemisch Luft, Lösung Sodawasser, Wein, Salzwasser, Legierung Bronze, Messing, Schmuckgold",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.l4",
+   "typ": "lektion",
+   "thema": "chem-stoffe",
+   "titel": "Heterogene Gemische und Dispersion",
+   "text": "Heterogen heißt uneinheitlich: Die Bestandteile sieht man mit dem Auge oder dem Mikroskop.\n\nGemenge: fest in fest, zum Beispiel Sand mit Zucker und Salz. Suspension: fest in flüssig, zum Beispiel Sandwasser oder naturtrüber Apfelsaft.\n\nEmulsion: flüssig in flüssig, zum Beispiel Öl in Wasser. So heißt ein Gemisch aus zwei Flüssigkeiten, die sich nicht ineinander lösen. Merke: E wie Essig und Öl im Salatdressing.\n\nAerosol: fest oder flüssig in einem Gas, zum Beispiel Staub oder Nebel. Schaum: Gas in Flüssigkeit (Seifenschaum, Bierschaum). Fester Schaum: Gas in Feststoff (Bauschaum, Styropor).\n\nDispersion ist der Oberbegriff: Ein Stoff ist fein in einem anderen verteilt. Suspension, Emulsion, Aerosol und Schaum sind alles Dispersionen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2 und 9"
+   },
+   "auszug": "Gemenge Sand, Zucker und Salz; Suspension Naturtrüber Apfelsaft, Sandwasser; Aerosol Staub; Emulsion Öl im Wasser; Aerosol Nebel; Fester Schaum Bauschaum, Styropor; Schaum Seifenschaum, Bierschaum. Was ist eine Emulsion. Wie nennt man ein Gemisch aus 2 Flüssigkeiten.",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.f1",
+   "typ": "frage",
+   "thema": "chem-stoffe",
+   "lektion": "chem-stoffe.l1",
+   "text": "Wasser verdampft. Welcher Vorgang ist das?",
+   "antworten": [
+    "Physikalisch",
+    "Chemisch",
+    "Gar kein Vorgang"
+   ],
+   "richtig": 0,
+   "erklaerung": "Es bleibt H2O, nur der Aggregatzustand ändert sich.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.f2",
+   "typ": "frage",
+   "thema": "chem-stoffe",
+   "lektion": "chem-stoffe.l1",
+   "text": "Woran erkennst du einen chemischen Vorgang?",
+   "antworten": [
+    "Ein neuer Stoff entsteht",
+    "Der Stoff wird kälter",
+    "Der Stoff wird kleiner gemahlen"
+   ],
+   "richtig": 0,
+   "erklaerung": "Stoff weg, Stoff da: Es entsteht ein neuer Stoff.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.f3",
+   "typ": "frage",
+   "thema": "chem-stoffe",
+   "lektion": "chem-stoffe.l2",
+   "text": "Was ist Wasser (H2O)?",
+   "antworten": [
+    "Eine Verbindung",
+    "Ein Element",
+    "Ein Gemisch"
+   ],
+   "richtig": 0,
+   "erklaerung": "Wasser besteht aus zwei Atomarten, H und O, fest verbunden.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.f4",
+   "typ": "frage",
+   "thema": "chem-stoffe",
+   "lektion": "chem-stoffe.l2",
+   "text": "Wie viele Elemente gibt es?",
+   "antworten": [
+    "118",
+    "92",
+    "1000"
+   ],
+   "richtig": 0,
+   "erklaerung": "Im Heft: Element (118).",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.f5",
+   "typ": "frage",
+   "thema": "chem-stoffe",
+   "lektion": "chem-stoffe.l3",
+   "text": "Wie heißt ein homogenes Gemisch aus zwei Metallen?",
+   "antworten": [
+    "Legierung",
+    "Emulsion",
+    "Suspension",
+    "Gemenge"
+   ],
+   "richtig": 0,
+   "erklaerung": "Bronze, Messing und Schmuckgold sind Legierungen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.f6",
+   "typ": "frage",
+   "thema": "chem-stoffe",
+   "lektion": "chem-stoffe.l3",
+   "text": "Wie viel Sauerstoff enthält Luft ungefähr?",
+   "antworten": [
+    "21 %",
+    "78 %",
+    "1 %",
+    "50 %"
+   ],
+   "richtig": 0,
+   "erklaerung": "78 % Stickstoff, 21 % Sauerstoff.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.f7",
+   "typ": "frage",
+   "thema": "chem-stoffe",
+   "lektion": "chem-stoffe.l4",
+   "text": "Wie nennt man ein Gemisch aus zwei Flüssigkeiten, die sich nicht lösen?",
+   "antworten": [
+    "Emulsion",
+    "Suspension",
+    "Aerosol",
+    "Legierung"
+   ],
+   "richtig": 0,
+   "erklaerung": "Zum Beispiel Öl in Wasser.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2 und 9"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.f8",
+   "typ": "frage",
+   "thema": "chem-stoffe",
+   "lektion": "chem-stoffe.l4",
+   "text": "Sandwasser ist eine …",
+   "antworten": [
+    "Suspension",
+    "Lösung",
+    "Emulsion",
+    "Legierung"
+   ],
+   "richtig": 0,
+   "erklaerung": "Fest in flüssig heißt Suspension.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.f9",
+   "typ": "frage",
+   "thema": "chem-stoffe",
+   "lektion": "chem-stoffe.l4",
+   "text": "Was ist Nebel?",
+   "antworten": [
+    "Ein Aerosol",
+    "Ein Schaum",
+    "Eine Lösung"
+   ],
+   "richtig": 0,
+   "erklaerung": "Flüssige Tröpfchen in einem Gas.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.f10",
+   "typ": "frage",
+   "thema": "chem-stoffe",
+   "lektion": "chem-stoffe.l4",
+   "text": "Was ist der Oberbegriff für Suspension, Emulsion, Aerosol und Schaum?",
+   "antworten": [
+    "Dispersion",
+    "Legierung",
+    "Reinstoff"
+   ],
+   "richtig": 0,
+   "erklaerung": "In allen ist ein Stoff fein in einem anderen verteilt.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 9"
+   },
+   "herkunft": "ki",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k1",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Chemischer Vorgang",
+   "rueckseite": "Ein Stoff verschwindet, ein neuer entsteht (Stoff weg, Stoff da).",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k2",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Physikalischer Vorgang",
+   "rueckseite": "Keine Stoffänderung, z. B. Schmelzen, Verdampfen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k3",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Reinstoff",
+   "rueckseite": "Besteht aus nur einem Stoff, hat eine chemische Formel.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k4",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Element",
+   "rueckseite": "Reinstoff aus nur einer Atomart, z. B. Au, Al. Es gibt 118.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k5",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Verbindung",
+   "rueckseite": "Reinstoff aus mehreren Atomarten, z. B. H2O, CO2, NaCl.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k6",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Homogenes Gemisch",
+   "rueckseite": "Einheitlich, Bestandteile nicht unterscheidbar (Salzwasser).",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k7",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Heterogenes Gemisch",
+   "rueckseite": "Uneinheitlich, Bestandteile sichtbar (naturtrüber Apfelsaft).",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k8",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Legierung",
+   "rueckseite": "Metall in Metall: Bronze, Messing, Schmuckgold.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k9",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Suspension",
+   "rueckseite": "Fest in flüssig: Sandwasser, naturtrüber Apfelsaft.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k10",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Emulsion",
+   "rueckseite": "Flüssig in flüssig: Öl in Wasser.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k11",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Aerosol",
+   "rueckseite": "Fest oder flüssig in Gas: Staub, Nebel.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k12",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Gemenge",
+   "rueckseite": "Fest in fest: Sand, Zucker und Salz.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.k13",
+   "typ": "karte",
+   "thema": "chem-stoffe",
+   "text": "Zusammensetzung der Luft",
+   "rueckseite": "78 % Stickstoff, 21 % Sauerstoff, 1 % Edelgase, 0,04 % CO2.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.s1",
+   "typ": "spiel",
+   "titel": "Chemisch oder physikalisch?",
+   "text": "Ordne jeden Vorgang zu. Entsteht ein neuer Stoff?",
+   "daten": {
+    "art": "sortieren",
+    "gruppen": [
+     "Chemisch",
+     "Physikalisch"
+    ],
+    "items": [
+     [
+      "Eis schmilzt",
+      1,
+      "Nur der Aggregatzustand ändert sich."
+     ],
+     [
+      "Wasser verdampft",
+      1,
+      "Es bleibt H2O."
+     ],
+     [
+      "Holz verbrennt",
+      0,
+      "Es entstehen CO2, Wasser und Asche."
+     ],
+     [
+      "Eisen rostet",
+      0,
+      "Rost ist ein neuer Stoff."
+     ],
+     [
+      "Zucker löst sich in Tee",
+      1,
+      "Der Zucker ist noch da, nur verteilt."
+     ],
+     [
+      "Wasser wird durch Strom zerlegt",
+      0,
+      "Elektrolyse: aus H2O werden H2 und O2."
+     ],
+     [
+      "Salz wird gemahlen",
+      1,
+      "Nur die Form ändert sich."
+     ],
+     [
+      "Brot wird im Toaster braun",
+      0,
+      "Es entstehen neue Röststoffe."
+     ],
+     [
+      "Pflanzen machen Fotosynthese",
+      0,
+      "Aus CO2 und Wasser wird Traubenzucker."
+     ],
+     [
+      "Schnaps wird destilliert",
+      1,
+      "Destillieren ist ein physikalisches Trennverfahren."
+     ],
+     [
+      "Kerzenwachs wird flüssig",
+      1,
+      "Schmelzen ist physikalisch."
+     ],
+     [
+      "Methan (Erdgas) brennt",
+      0,
+      "Es entstehen CO2 und Wasser."
+     ],
+     [
+      "Wasserdampf wird wieder flüssig",
+      1,
+      "Kondensieren ist physikalisch."
+     ],
+     [
+      "Milch wird sauer",
+      0,
+      "Bakterien bilden neue Stoffe."
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1"
+   },
+   "herkunft": "ki",
+   "thema": "chem-stoffe",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.s2",
+   "typ": "spiel",
+   "titel": "Homogen oder heterogen?",
+   "text": "Kann man die Bestandteile unterscheiden?",
+   "daten": {
+    "art": "sortieren",
+    "gruppen": [
+     "Homogen",
+     "Heterogen"
+    ],
+    "items": [
+     [
+      "Salzwasser",
+      0,
+      "Lösung."
+     ],
+     [
+      "Zuckerwasser",
+      0,
+      "Lösung."
+     ],
+     [
+      "Luft",
+      0,
+      "Gasgemisch."
+     ],
+     [
+      "Messing",
+      0,
+      "Legierung."
+     ],
+     [
+      "Wein",
+      0,
+      "Lösung (Alkohol in Wasser)."
+     ],
+     [
+      "Sodawasser",
+      0,
+      "Lösung (CO2 in Wasser)."
+     ],
+     [
+      "Bronze",
+      0,
+      "Legierung."
+     ],
+     [
+      "Naturtrüber Apfelsaft",
+      1,
+      "Suspension."
+     ],
+     [
+      "Sandwasser",
+      1,
+      "Suspension."
+     ],
+     [
+      "Nebel",
+      1,
+      "Aerosol."
+     ],
+     [
+      "Öl in Wasser",
+      1,
+      "Emulsion."
+     ],
+     [
+      "Seifenschaum",
+      1,
+      "Schaum."
+     ],
+     [
+      "Styropor",
+      1,
+      "Fester Schaum."
+     ],
+     [
+      "Sand, Zucker und Salz",
+      1,
+      "Gemenge."
+     ],
+     [
+      "Staub in der Luft",
+      1,
+      "Aerosol."
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1 und 2"
+   },
+   "herkunft": "material",
+   "thema": "chem-stoffe",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.s3",
+   "typ": "spiel",
+   "titel": "Gemische-Memory",
+   "text": "Finde zu jedem Fachbegriff das passende Beispiel.",
+   "daten": {
+    "art": "paare",
+    "paare": [
+     [
+      "Lösung",
+      "Salzwasser"
+     ],
+     [
+      "Legierung",
+      "Messing"
+     ],
+     [
+      "Gasgemisch",
+      "Luft"
+     ],
+     [
+      "Suspension",
+      "Sandwasser"
+     ],
+     [
+      "Emulsion",
+      "Öl in Wasser"
+     ],
+     [
+      "Aerosol",
+      "Nebel"
+     ],
+     [
+      "Schaum",
+      "Seifenschaum"
+     ],
+     [
+      "Fester Schaum",
+      "Styropor"
+     ],
+     [
+      "Gemenge",
+      "Sand mit Salz"
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "thema": "chem-stoffe",
+   "version": 1
+  },
+  {
+   "id": "chem-stoffe.s4",
+   "typ": "spiel",
+   "titel": "Element, Verbindung oder Gemisch?",
+   "text": "Ordne jeden Stoff zu.",
+   "daten": {
+    "art": "sortieren",
+    "gruppen": [
+     "Element",
+     "Verbindung",
+     "Gemisch"
+    ],
+    "items": [
+     [
+      "Gold (Au)",
+      0,
+      ""
+     ],
+     [
+      "Aluminium (Al)",
+      0,
+      ""
+     ],
+     [
+      "Sauerstoff O2",
+      0,
+      "Ein Elementmolekül: nur eine Atomart."
+     ],
+     [
+      "Helium (He)",
+      0,
+      ""
+     ],
+     [
+      "Ozon O3",
+      0,
+      "Nur Sauerstoffatome."
+     ],
+     [
+      "Wasser H2O",
+      1,
+      ""
+     ],
+     [
+      "Kochsalz NaCl",
+      1,
+      ""
+     ],
+     [
+      "Kohlenstoffdioxid CO2",
+      1,
+      ""
+     ],
+     [
+      "Ammoniak NH3",
+      1,
+      ""
+     ],
+     [
+      "Luft",
+      2,
+      "Gasgemisch."
+     ],
+     [
+      "Messing",
+      2,
+      "Legierung."
+     ],
+     [
+      "Salzwasser",
+      2,
+      "Lösung."
+     ],
+     [
+      "Naturtrüber Apfelsaft",
+      2,
+      "Suspension."
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1 bis 3"
+   },
+   "herkunft": "material",
+   "thema": "chem-stoffe",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.l1",
+   "typ": "lektion",
+   "thema": "chem-formeln",
+   "titel": "Elementsymbole",
+   "text": "Eine Formel zeigt, aus welchen Atomen ein Stoff aufgebaut ist.\n\nJedes Element hat ein Symbol aus einem oder zwei Buchstaben. Der erste ist groß, der zweite klein: Na, Cl, Fe.\n\nDie wichtigsten: H Wasserstoff, O Sauerstoff, N Stickstoff, C Kohlenstoff, He Helium, Na Natrium, Cl Chlor, F Fluor, Fe Eisen, K Kalium, Ca Calcium, S Schwefel.\n\nViele Symbole kommen aus dem Lateinischen: Fe von ferrum (Eisen), Na von Natrium, K von Kalium.\n\nAchtung: NaCl (Kochsalz) ist kein Element, sondern eine Verbindung aus Natrium und Chlor.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "auszug": "Elementsymbole: Wasserstoff = H, Sauerstoff = O, Helium = He, Stickstoff = N, Natrium = Na, Kohlenstoff = C, Klohr = Cl, Kochsalz = NaCl, Fluor = F, Eisen = Fe, Kalium = K, Kalzium = Ca, Schwefel = S",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.l2",
+   "typ": "lektion",
+   "thema": "chem-formeln",
+   "titel": "Moleküle und Oxide",
+   "text": "Moleküle sind Verbindungen aus Nichtmetall-Atomen. Sie bilden abgeschlossene Einheiten.\n\nDie kleine Zahl unten rechts (Index) sagt, wie viele Atome es gibt. H2O: 2 H und 1 O. Schwefelsäure H2SO4: 2 H, 1 S, 4 O.\n\nElementmoleküle bestehen aus gleichen Atomen: O2, H2, N2 und Ozon O3.\n\nVerbindungen mit Sauerstoff heißen Oxide. Die Vorsilbe zählt die Atome: mono 1, di 2, tri 3, tetr(a) 4.\n\nCO Kohlenstoffmonoxid, CO2 Kohlenstoffdioxid, NO Stickstoffmonoxid, NO2 Stickstoffdioxid, N2O Distickstoffmonoxid, N2O4 Distickstofftetroxid, SO2 Schwefeldioxid, SO3 Schwefeltrioxid.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2 und 3"
+   },
+   "auszug": "Moleküle: Eine Verbindung aus nicht Metall Atomen. Wasser H2O. Schwefelsäure H2SO4. Elementmoleküle: O2, H2, N2, O3 = Ozon. Verbindungen mit O = Oxide z.B. CO Kohlenstoffmonoxid, N2O4, NO2, NO, SO2, SO3, N2O",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.l3",
+   "typ": "lektion",
+   "thema": "chem-formeln",
+   "titel": "Gitterverbindungen",
+   "text": "Ist mindestens ein Metall beteiligt, entsteht eine Gitterverbindung.\n\nGitter heißt: sehr viele Teilchen sind regelmäßig angeordnet. Im Kochsalz wechseln sich Na und Cl in einem dreidimensionalen Gitter ab.\n\nEs gibt keine einzelnen NaCl-Teilchen. Die Formel gibt nur das Verhältnis an: Na : Cl = 1 : 1, also NaCl. Al : O = 2 : 3, also Al2O3 (Aluminiumoxid).\n\nSo erkennst du es: Ist ein Metall dabei, ist es ein Gitter. Nur Nichtmetalle, dann ist es ein Molekül.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "auszug": "Gitterverbindungen (Mindestens ein Metall beteiligt). Gitter heißt regelmäßige Anreihung der Teilchen. Na : Cl = 1:1 => Formel NaCl. Al : O = 2:3 => Formel Al2O3. Man merkt ob Formel ein Gitter ist oder Molekül indem es ein Metall ist oder nicht.",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.l4",
+   "typ": "lektion",
+   "thema": "chem-formeln",
+   "titel": "Analyse und Synthese",
+   "text": "Analyse heißt Untersuchung einer Probe.\n\nQualitative Analyse: Welche Stoffe sind drin? Quantitative Analyse: Wie viel von einem Stoff ist drin? Merke: Qualität ist die Art, Quantität ist die Menge.\n\nSynthese heißt Zusammensetzen: Aus Stoffen werden neue Stoffe aufgebaut.\n\nVollsynthetisch heißt ganz künstlich hergestellt. Halbsynthetisch heißt aus einem Naturstoff weiterverarbeitet.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "auszug": "Analyse: Untersuchung einer Probe. Qualitative Analyse = Welche Stoffe sind drinnen. Quantitative Analyse = Wie viel von dem Stoff. Synthese: Zusammensetzen von neuen Stoffen. Vollsynthetisch, Halbsynthetisch",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.f1",
+   "typ": "frage",
+   "thema": "chem-formeln",
+   "lektion": "chem-formeln.l1",
+   "text": "Welches Symbol hat Eisen?",
+   "antworten": [
+    "Fe",
+    "Ei",
+    "E",
+    "Ir"
+   ],
+   "richtig": 0,
+   "erklaerung": "Von lateinisch ferrum.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.f2",
+   "typ": "frage",
+   "thema": "chem-formeln",
+   "lektion": "chem-formeln.l1",
+   "text": "Wofür steht K?",
+   "antworten": [
+    "Kalium",
+    "Kohlenstoff",
+    "Calcium",
+    "Krypton"
+   ],
+   "richtig": 0,
+   "erklaerung": "Kohlenstoff ist C, Calcium ist Ca.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.f3",
+   "typ": "frage",
+   "thema": "chem-formeln",
+   "lektion": "chem-formeln.l2",
+   "text": "Wie viele Sauerstoffatome hat H2SO4?",
+   "antworten": [
+    "4",
+    "2",
+    "1",
+    "6"
+   ],
+   "richtig": 0,
+   "erklaerung": "Die 4 hinter dem O ist der Index.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.f4",
+   "typ": "frage",
+   "thema": "chem-formeln",
+   "lektion": "chem-formeln.l2",
+   "text": "Wie heißt SO3?",
+   "antworten": [
+    "Schwefeltrioxid",
+    "Schwefeldioxid",
+    "Schwefelmonoxid"
+   ],
+   "richtig": 0,
+   "erklaerung": "tri heißt 3.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "ki",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.f5",
+   "typ": "frage",
+   "thema": "chem-formeln",
+   "lektion": "chem-formeln.l2",
+   "text": "Wie heißt N2O4?",
+   "antworten": [
+    "Distickstofftetroxid",
+    "Stickstoffdioxid",
+    "Tetrastickstoffdioxid"
+   ],
+   "richtig": 0,
+   "erklaerung": "di = 2 Stickstoff, tetr = 4 Sauerstoff.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "ki",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.f6",
+   "typ": "frage",
+   "thema": "chem-formeln",
+   "lektion": "chem-formeln.l3",
+   "text": "Warum ist NaCl eine Gitterverbindung?",
+   "antworten": [
+    "Weil ein Metall (Na) dabei ist",
+    "Weil es salzig ist",
+    "Weil es zwei Buchstaben hat"
+   ],
+   "richtig": 0,
+   "erklaerung": "Metall beteiligt, dann Gitter.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.f7",
+   "typ": "frage",
+   "thema": "chem-formeln",
+   "lektion": "chem-formeln.l3",
+   "text": "Was gibt die Formel Al2O3 an?",
+   "antworten": [
+    "Das Verhältnis Al : O = 2 : 3",
+    "Ein Molekül aus genau 5 Atomen",
+    "2 Gramm Al und 3 Gramm O"
+   ],
+   "richtig": 0,
+   "erklaerung": "Bei Gittern zeigt die Formel nur das Verhältnis.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.f8",
+   "typ": "frage",
+   "thema": "chem-formeln",
+   "lektion": "chem-formeln.l4",
+   "text": "Du willst wissen, WIE VIEL Zucker in Cola ist. Das ist eine …",
+   "antworten": [
+    "Quantitative Analyse",
+    "Qualitative Analyse",
+    "Synthese"
+   ],
+   "richtig": 0,
+   "erklaerung": "Quantität = Menge.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k1",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "H",
+   "rueckseite": "Wasserstoff",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k2",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "O",
+   "rueckseite": "Sauerstoff",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k3",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "N",
+   "rueckseite": "Stickstoff",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k4",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "C",
+   "rueckseite": "Kohlenstoff",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k5",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "Na",
+   "rueckseite": "Natrium",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k6",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "Cl",
+   "rueckseite": "Chlor",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k7",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "Fe",
+   "rueckseite": "Eisen",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k8",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "K",
+   "rueckseite": "Kalium",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k9",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "Ca",
+   "rueckseite": "Calcium",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k10",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "S",
+   "rueckseite": "Schwefel",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k11",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "F",
+   "rueckseite": "Fluor",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k12",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "He",
+   "rueckseite": "Helium",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k13",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "Molekül",
+   "rueckseite": "Abgeschlossene Einheit aus Nichtmetall-Atomen, z. B. H2O.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k14",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "Gitterverbindung",
+   "rueckseite": "Mindestens ein Metall, regelmäßiges Gitter, Formel = Verhältnis (NaCl, Al2O3).",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k15",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "Oxid",
+   "rueckseite": "Verbindung mit Sauerstoff, z. B. CO2, SO2.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k16",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "mono, di, tri, tetr(a)",
+   "rueckseite": "1, 2, 3, 4",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "ki",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k17",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "Qualitative Analyse",
+   "rueckseite": "Welche Stoffe sind in der Probe?",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.k18",
+   "typ": "karte",
+   "thema": "chem-formeln",
+   "text": "Quantitative Analyse",
+   "rueckseite": "Wie viel von einem Stoff ist in der Probe?",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.s1",
+   "typ": "spiel",
+   "titel": "Elementsymbol-Memory",
+   "text": "Finde Symbol und Name.",
+   "daten": {
+    "art": "paare",
+    "paare": [
+     [
+      "H",
+      "Wasserstoff"
+     ],
+     [
+      "O",
+      "Sauerstoff"
+     ],
+     [
+      "N",
+      "Stickstoff"
+     ],
+     [
+      "C",
+      "Kohlenstoff"
+     ],
+     [
+      "Na",
+      "Natrium"
+     ],
+     [
+      "Cl",
+      "Chlor"
+     ],
+     [
+      "Fe",
+      "Eisen"
+     ],
+     [
+      "K",
+      "Kalium"
+     ],
+     [
+      "Ca",
+      "Calcium"
+     ],
+     [
+      "S",
+      "Schwefel"
+     ],
+     [
+      "F",
+      "Fluor"
+     ],
+     [
+      "He",
+      "Helium"
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2"
+   },
+   "herkunft": "material",
+   "thema": "chem-formeln",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.s2",
+   "typ": "spiel",
+   "titel": "Molekül oder Gitter?",
+   "text": "Ist ein Metall dabei? Dann Gitter.",
+   "daten": {
+    "art": "sortieren",
+    "gruppen": [
+     "Molekül",
+     "Gitter"
+    ],
+    "items": [
+     [
+      "H2O",
+      0,
+      "Nur Nichtmetalle."
+     ],
+     [
+      "CO2",
+      0,
+      "Nur Nichtmetalle."
+     ],
+     [
+      "O2",
+      0,
+      "Elementmolekül."
+     ],
+     [
+      "H2SO4",
+      0,
+      "Nur Nichtmetalle."
+     ],
+     [
+      "NH3",
+      0,
+      "Nur Nichtmetalle."
+     ],
+     [
+      "CH4",
+      0,
+      "Nur Nichtmetalle."
+     ],
+     [
+      "SO2",
+      0,
+      "Nur Nichtmetalle."
+     ],
+     [
+      "N2O4",
+      0,
+      "Nur Nichtmetalle."
+     ],
+     [
+      "NaCl",
+      1,
+      "Na ist ein Metall."
+     ],
+     [
+      "Al2O3",
+      1,
+      "Al ist ein Metall."
+     ],
+     [
+      "Fe2O3",
+      1,
+      "Fe ist ein Metall."
+     ],
+     [
+      "MgO",
+      1,
+      "Mg ist ein Metall."
+     ],
+     [
+      "KCl",
+      1,
+      "K ist ein Metall."
+     ],
+     [
+      "CaO",
+      1,
+      "Ca ist ein Metall."
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "material",
+   "thema": "chem-formeln",
+   "version": 1
+  },
+  {
+   "id": "chem-formeln.s3",
+   "typ": "spiel",
+   "titel": "Oxide benennen",
+   "text": "Finde Formel und Name.",
+   "daten": {
+    "art": "paare",
+    "paare": [
+     [
+      "CO",
+      "Kohlenstoffmonoxid"
+     ],
+     [
+      "CO2",
+      "Kohlenstoffdioxid"
+     ],
+     [
+      "NO",
+      "Stickstoffmonoxid"
+     ],
+     [
+      "NO2",
+      "Stickstoffdioxid"
+     ],
+     [
+      "N2O",
+      "Distickstoffmonoxid"
+     ],
+     [
+      "N2O4",
+      "Distickstofftetroxid"
+     ],
+     [
+      "SO2",
+      "Schwefeldioxid"
+     ],
+     [
+      "SO3",
+      "Schwefeltrioxid"
+     ],
+     [
+      "Al2O3",
+      "Aluminiumoxid"
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 2 und 3"
+   },
+   "herkunft": "material",
+   "thema": "chem-formeln",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.l1",
+   "typ": "lektion",
+   "thema": "chem-trennen",
+   "titel": "Physikalisch oder chemisch trennen?",
+   "text": "Physikalische Trennverfahren teilen ein Gemisch in seine Stoffe auf. Die Stoffe selbst ändern sich nicht.\n\nChemische Trennverfahren zerlegen einen Reinstoff, zum Beispiel eine Verbindung in ihre Elemente.\n\nWasser zerfällt bei sehr großer Hitze in Wasserstoff und Sauerstoff. Zerlegen durch Hitze heißt Pyrolyse.\n\nMit elektrischem Strom geht es auch. Das ist die Elektrolyse: 2 H2O → 2 H2 + O2.\n\nDie einzelnen H- und O-Atome bleiben nicht allein. Sie verbinden sich sofort zu den Molekülen H2 und O2.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "auszug": "Physikalische Trennverfahren = Stoffgemisch in unterschiedliche Stoffe aufgeteilt und Stoffe bleiben gleich. Chemisches Trennverfahren: trennt einen Reinstoff in mehrere Teile zum Beispiel in die Elemente. ... durch große Hitze (Pyrolyse). Man zerlegt es mit elektrischen Strom dann ist es Elektrolyse.",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.l2",
+   "typ": "lektion",
+   "thema": "chem-trennen",
+   "titel": "Nach Dichte und Teilchengröße",
+   "text": "Absetzen lassen und Dekantieren: Schwere Teilchen sinken in Ruhe nach unten (Bodensatz). Die klare Flüssigkeit oben wird abgegossen. Beispiel: Schlamm.\n\nZentrifugieren: wie Absetzen, nur viel schneller. Die Zentrifuge zieht stärker als die Schwerkraft. Beispiel: Sandwasser, Salatschleuder.\n\nBeide Verfahren nutzen die unterschiedliche Dichte der Stoffe.\n\nFiltrieren: Der Filter hält die festen Teilchen zurück, die Flüssigkeit (das Filtrat) läuft durch. Beispiel: Kaffeefilter. Ausgenutzt wird die Teilchengröße.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "auszug": "Absetzen lassen und Dekantieren: Unterschiedliche Dichte, Schlamm / Sand. Zentrifugieren: Unterschiedliche Dichte, Sandwasser. Filtrieren: Teilchengröße, Kaffeefilter",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.l3",
+   "typ": "lektion",
+   "thema": "chem-trennen",
+   "titel": "Nach Siedepunkt und Löslichkeit",
+   "text": "Eindampfen: Die Flüssigkeit verdampft, der feste Stoff bleibt übrig. Beispiele: Meersalz gewinnen, Soße einkochen.\n\nDestillieren: Zwei Flüssigkeiten mit verschiedenem Siedepunkt. Die mit dem niedrigeren Siedepunkt verdampft zuerst, wird im Kühler wieder flüssig und aufgefangen. Beispiel: Schnapsbrennen.\n\nExtrahieren: Ein Lösungsmittel löst nur einen Bestandteil heraus. Beispiele: ätherische Öle gewinnen, Tee aufbrühen.\n\nAbsorbieren: Ein Gas löst sich in einer Waschflüssigkeit, die anderen Gase strömen durch. Beispiel: Reinigung von Erdgas.\n\nMerke: Eindampfen und Destillieren nutzen den Siedepunkt, Extrahieren und Absorbieren die Löslichkeit.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "auszug": "Abdampfen/Eindampfen: Unterschiedlicher Siedepunkt, Einkochenlassen Soße, Herstellen von Meersalz. Destillieren: Unterschiedlicher Siedepunkt, Schnappsbrennen. Extrahieren: Unterschiedliche Löslichkeit, Eterische Öle. Absorbieren: Unterschiedlicher Löslichkeit, Reinigung von Erdgas",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.l4",
+   "typ": "lektion",
+   "thema": "chem-trennen",
+   "titel": "Nach Haftung und Magnetismus",
+   "text": "Adsorbieren: Ein Stoff bleibt an der Oberfläche eines Feststoffs hängen („bleibt picken“), der andere nicht. Beispiel: Aktivkohlefilter.\n\nNicht verwechseln: ab-sorbieren mit b heißt in die Flüssigkeit hinein. ad-sorbieren mit d heißt an die Oberfläche dran (ad = an).\n\nChromatographie: Das Gemisch wandert mit einer Flüssigkeit oder einem Gas über ein Material. Jeder Stoff haftet verschieden stark und kommt zu einer anderen Zeit an. Beispiel: Gaschromatographie, Filzstiftfarben auf Papier trennen.\n\nMagnetische Sortierung: Ein Magnet zieht eisenhaltige Teile heraus. Beispiel: Mülltrennung und Müllsortierung.\n\nKorrektur zum Heft: Mülltrennung und Müllsortierung gehören zur magnetischen Sortierung, nicht zur Chromatographie.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "auszug": "Adsorbieren: Unterschiedlicher Haftung, einer bleibt picken einer nicht, Aktivkohle Filter. Chromatographie: Unterschiedlicher Haftung, Mülltrennung, Müllsortierung, Gaschromatographie. Magnetische Sortierung: Mit Hilfe eines Magneten können magnetische und nicht magnetische Stoffe getrennt werden",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.f1",
+   "typ": "frage",
+   "thema": "chem-trennen",
+   "lektion": "chem-trennen.l1",
+   "text": "Wasser wird mit Strom in Wasserstoff und Sauerstoff zerlegt. Wie heißt das?",
+   "antworten": [
+    "Elektrolyse",
+    "Pyrolyse",
+    "Destillation",
+    "Filtration"
+   ],
+   "richtig": 0,
+   "erklaerung": "Zerlegen mit Strom = Elektrolyse, mit Hitze = Pyrolyse.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.f2",
+   "typ": "frage",
+   "thema": "chem-trennen",
+   "lektion": "chem-trennen.l1",
+   "text": "Was passiert bei einem physikalischen Trennverfahren mit den Stoffen?",
+   "antworten": [
+    "Sie bleiben gleich",
+    "Sie werden zu Elementen",
+    "Sie verbrennen"
+   ],
+   "richtig": 0,
+   "erklaerung": "Nur das Gemisch wird aufgeteilt.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.f3",
+   "typ": "frage",
+   "thema": "chem-trennen",
+   "lektion": "chem-trennen.l2",
+   "text": "Welche Eigenschaft nutzt das Zentrifugieren?",
+   "antworten": [
+    "Dichte",
+    "Siedepunkt",
+    "Löslichkeit",
+    "Magnetismus"
+   ],
+   "richtig": 0,
+   "erklaerung": "Schwere Teilchen werden schneller nach außen gedrückt.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.f4",
+   "typ": "frage",
+   "thema": "chem-trennen",
+   "lektion": "chem-trennen.l2",
+   "text": "Wie heißt die Flüssigkeit, die durch den Filter läuft?",
+   "antworten": [
+    "Filtrat",
+    "Destillat",
+    "Bodensatz"
+   ],
+   "richtig": 0,
+   "erklaerung": "Der Rest im Filter ist der Rückstand.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.f5",
+   "typ": "frage",
+   "thema": "chem-trennen",
+   "lektion": "chem-trennen.l3",
+   "text": "Wie wird Schnaps gebrannt?",
+   "antworten": [
+    "Destillieren",
+    "Filtrieren",
+    "Zentrifugieren",
+    "Adsorbieren"
+   ],
+   "richtig": 0,
+   "erklaerung": "Alkohol siedet früher als Wasser.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.f6",
+   "typ": "frage",
+   "thema": "chem-trennen",
+   "lektion": "chem-trennen.l3",
+   "text": "Welches Verfahren nutzt man, um Meersalz zu gewinnen?",
+   "antworten": [
+    "Eindampfen",
+    "Dekantieren",
+    "Chromatographie"
+   ],
+   "richtig": 0,
+   "erklaerung": "Das Wasser verdampft, das Salz bleibt.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.f7",
+   "typ": "frage",
+   "thema": "chem-trennen",
+   "lektion": "chem-trennen.l4",
+   "text": "Ein Aktivkohlefilter reinigt Wasser durch …",
+   "antworten": [
+    "Adsorbieren",
+    "Absorbieren",
+    "Destillieren"
+   ],
+   "richtig": 0,
+   "erklaerung": "Die Schadstoffe bleiben an der Oberfläche der Kohle hängen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.f8",
+   "typ": "frage",
+   "thema": "chem-trennen",
+   "lektion": "chem-trennen.l4",
+   "text": "Wie trennt man Eisen aus dem Müll?",
+   "antworten": [
+    "Magnetische Sortierung",
+    "Chromatographie",
+    "Extrahieren"
+   ],
+   "richtig": 0,
+   "erklaerung": "Ein Magnet zieht das Eisen heraus.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "ki",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.k1",
+   "typ": "karte",
+   "thema": "chem-trennen",
+   "text": "Dekantieren",
+   "rueckseite": "Absetzen lassen, klare Flüssigkeit abgießen. Dichte. Bsp. Schlamm.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.k2",
+   "typ": "karte",
+   "thema": "chem-trennen",
+   "text": "Zentrifugieren",
+   "rueckseite": "Schnelles Absetzen in der Zentrifuge. Dichte. Bsp. Sandwasser.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.k3",
+   "typ": "karte",
+   "thema": "chem-trennen",
+   "text": "Filtrieren",
+   "rueckseite": "Filter hält feste Teilchen zurück. Teilchengröße. Bsp. Kaffeefilter.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.k4",
+   "typ": "karte",
+   "thema": "chem-trennen",
+   "text": "Eindampfen",
+   "rueckseite": "Flüssigkeit verdampft, Feststoff bleibt. Siedepunkt. Bsp. Meersalz.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.k5",
+   "typ": "karte",
+   "thema": "chem-trennen",
+   "text": "Destillieren",
+   "rueckseite": "Niedrigerer Siedepunkt verdampft zuerst, Kühler. Bsp. Schnapsbrennen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.k6",
+   "typ": "karte",
+   "thema": "chem-trennen",
+   "text": "Extrahieren",
+   "rueckseite": "Lösungsmittel löst einen Bestandteil heraus. Löslichkeit. Bsp. ätherische Öle.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.k7",
+   "typ": "karte",
+   "thema": "chem-trennen",
+   "text": "Absorbieren",
+   "rueckseite": "Gas löst sich in Waschflüssigkeit. Löslichkeit. Bsp. Erdgas reinigen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.k8",
+   "typ": "karte",
+   "thema": "chem-trennen",
+   "text": "Adsorbieren",
+   "rueckseite": "Stoff haftet an Oberfläche. Haftung. Bsp. Aktivkohlefilter.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.k9",
+   "typ": "karte",
+   "thema": "chem-trennen",
+   "text": "Chromatographie",
+   "rueckseite": "Stoffe haften verschieden stark, kommen zu verschiedenen Zeiten an. Bsp. Gaschromatographie.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.k10",
+   "typ": "karte",
+   "thema": "chem-trennen",
+   "text": "Magnetische Sortierung",
+   "rueckseite": "Magnet trennt magnetische Stoffe heraus. Bsp. Mülltrennung.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.k11",
+   "typ": "karte",
+   "thema": "chem-trennen",
+   "text": "Pyrolyse",
+   "rueckseite": "Zerlegen eines Stoffes durch große Hitze.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.k12",
+   "typ": "karte",
+   "thema": "chem-trennen",
+   "text": "Elektrolyse",
+   "rueckseite": "Zerlegen eines Stoffes mit elektrischem Strom, z. B. Wasser in H2 und O2.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 3"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.s1",
+   "typ": "spiel",
+   "titel": "Trennverfahren-Memory",
+   "text": "Finde zu jedem Verfahren das Beispiel.",
+   "daten": {
+    "art": "paare",
+    "paare": [
+     [
+      "Dekantieren",
+      "Schlamm absetzen lassen"
+     ],
+     [
+      "Zentrifugieren",
+      "Sandwasser schleudern"
+     ],
+     [
+      "Filtrieren",
+      "Kaffeefilter"
+     ],
+     [
+      "Eindampfen",
+      "Meersalz gewinnen"
+     ],
+     [
+      "Destillieren",
+      "Schnapsbrennen"
+     ],
+     [
+      "Extrahieren",
+      "Ätherische Öle"
+     ],
+     [
+      "Absorbieren",
+      "Erdgas reinigen"
+     ],
+     [
+      "Adsorbieren",
+      "Aktivkohlefilter"
+     ],
+     [
+      "Chromatographie",
+      "Gaschromatographie"
+     ],
+     [
+      "Magnetische Sortierung",
+      "Mülltrennung"
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "thema": "chem-trennen",
+   "version": 1
+  },
+  {
+   "id": "chem-trennen.s2",
+   "typ": "spiel",
+   "titel": "Was wird ausgenutzt?",
+   "text": "Welche Stoffeigenschaft nutzt das Verfahren?",
+   "daten": {
+    "art": "sortieren",
+    "gruppen": [
+     "Dichte",
+     "Teilchengröße",
+     "Siedepunkt",
+     "Löslichkeit",
+     "Haftung",
+     "Magnetismus"
+    ],
+    "items": [
+     [
+      "Dekantieren",
+      0,
+      ""
+     ],
+     [
+      "Zentrifugieren",
+      0,
+      ""
+     ],
+     [
+      "Schlamm absetzen lassen",
+      0,
+      ""
+     ],
+     [
+      "Filtrieren",
+      1,
+      ""
+     ],
+     [
+      "Kaffeefilter",
+      1,
+      ""
+     ],
+     [
+      "Eindampfen",
+      2,
+      ""
+     ],
+     [
+      "Destillieren",
+      2,
+      ""
+     ],
+     [
+      "Schnapsbrennen",
+      2,
+      ""
+     ],
+     [
+      "Meersalz gewinnen",
+      2,
+      ""
+     ],
+     [
+      "Extrahieren",
+      3,
+      ""
+     ],
+     [
+      "Absorbieren",
+      3,
+      "Das Gas löst sich in der Waschflüssigkeit."
+     ],
+     [
+      "Tee aufbrühen",
+      3,
+      "Extrahieren mit heißem Wasser."
+     ],
+     [
+      "Adsorbieren",
+      4,
+      ""
+     ],
+     [
+      "Aktivkohlefilter",
+      4,
+      ""
+     ],
+     [
+      "Chromatographie",
+      4,
+      ""
+     ],
+     [
+      "Eisen aus dem Müll holen",
+      5,
+      ""
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "thema": "chem-trennen",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.l1",
+   "typ": "lektion",
+   "thema": "chem-sicherheit",
+   "titel": "Das Teilchenmodell",
+   "text": "Alle Stoffe bestehen aus kleinsten Teilchen. Diese Teilchen sind ständig in Bewegung.\n\nJe wärmer, desto schneller bewegen sich die Teilchen. Je kälter, desto langsamer.\n\nAm absoluten Nullpunkt (−273,15 °C) bewegen sich die Teilchen praktisch nicht mehr.\n\nAm Siedepunkt erzeugen die Teilchen der Flüssigkeit so viel Druck wie der Luftdruck außen. Dann siedet sie.\n\nDarum sind Änderungen des Aggregatzustands physikalisch: Die Teilchen bleiben dieselben, sie werden nur schneller oder langsamer.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "auszug": "Teilchenmodell: Ständig in Bewegung, alles besteht aus Teilchen, wenn warm schnell wenn kalt langsam. Absoluter Nullpunkt. Siedepunkt Teilchen machen so viel Druck wie der Außendruck",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.l2",
+   "typ": "lektion",
+   "thema": "chem-sicherheit",
+   "titel": "Die 9 Gefahrensymbole",
+   "text": "Gefahrstoffe tragen rote Rauten mit schwarzen Symbolen (GHS01 bis GHS09).\n\nExplodierende Bombe: explosiv. Flamme: leicht entzündlich. Flamme über einem Kreis: brandfördernd, setzt Sauerstoff frei. Gasflasche: Gase unter Druck.\n\nTropfen, die Hand und Metall zerfressen: ätzend. Totenkopf: giftig (toxisch). Ausrufezeichen: reizend.\n\nPerson mit Stern auf der Brust: Gesundheitsgefahr. Toter Baum und Fisch: umwelt- und wassergefährdend.\n\nMerktrick: Flamme allein heißt, der Stoff brennt selbst. Flamme über dem Kreis (O wie Sauerstoff) heißt, er hilft anderem beim Brennen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "auszug": "GHS01 Explosiv, GHS02 Leicht entzündlich, GHS03 Oxidierend und brandfördernd, GHS04 Gase unter Druck, GHS05 Ätzend, GHS06 Toxisch, GHS07 Reizend, GHS08 Gesundheitsgefahr, GHS09 Umwelt- und Wassergefährdend",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.l3",
+   "typ": "lektion",
+   "thema": "chem-sicherheit",
+   "titel": "Kennzahlen zur Sicherheit",
+   "text": "LD50-Wert: die Dosis, bei der 50 % der Versuchstiere sterben (letal), meist in mg pro kg Körpergewicht. Je kleiner die Zahl, desto giftiger. Ethanol: 7,0 g/kg (Ratte).\n\nADI-Wert (acceptable daily intake): die Menge, die man täglich ohne Gesundheitsschaden aufnehmen darf. Ethanol: 100 mg pro kg Körpergewicht und Tag.\n\nMAK-Wert: maximale Arbeitsplatzkonzentration. Sie darf bei 8 Stunden am Tag nicht überschritten werden. Chlor: 1,5 mg/m³.\n\nFlammpunkt: Ab dieser Temperatur lässt sich der Dampf über einer Flüssigkeit mit einer kleinen Flamme anzünden. Diesel: 55 °C. Zündtemperatur: Ab hier brennt ein Stoff von selbst. Benzin: 220 °C.\n\nExplosionsgrenzen: Nur zwischen unterer und oberer Grenze explodiert ein Dampf-Luft-Gemisch. Darunter ist zu wenig Stoff, darüber zu wenig Sauerstoff. Benzin: 0,6 % bis 8 %.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5 und 6 (Blatt Kennzahlen)"
+   },
+   "auszug": "LD50-Wert = die Dosis eines Stoffes, die für 50% der Versuchstiere letal (tödlich) ist. ADI-Wert = Acceptable daily intake. MAK-Wert = maximale Arbeitsplatzkonzentration (bei täglichem Aufenthalt von 8h). Flammpunkt, Zündtemperatur, Explosionsgrenzen",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.f1",
+   "typ": "frage",
+   "thema": "chem-sicherheit",
+   "lektion": "chem-sicherheit.l1",
+   "text": "Was passiert mit den Teilchen, wenn ein Stoff wärmer wird?",
+   "antworten": [
+    "Sie bewegen sich schneller",
+    "Sie werden größer",
+    "Sie bleiben stehen"
+   ],
+   "richtig": 0,
+   "erklaerung": "Warm heißt schnell, kalt heißt langsam.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.f2",
+   "typ": "frage",
+   "thema": "chem-sicherheit",
+   "lektion": "chem-sicherheit.l2",
+   "text": "Was bedeutet das Symbol mit der Flamme über einem Kreis?",
+   "antworten": [
+    "Brandfördernd",
+    "Leicht entzündlich",
+    "Explosiv",
+    "Ätzend"
+   ],
+   "richtig": 0,
+   "erklaerung": "Der Stoff gibt Sauerstoff ab und fördert so das Brennen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.f3",
+   "typ": "frage",
+   "thema": "chem-sicherheit",
+   "lektion": "chem-sicherheit.l2",
+   "text": "Was bedeutet der Totenkopf?",
+   "antworten": [
+    "Giftig (toxisch)",
+    "Reizend",
+    "Gesundheitsgefahr"
+   ],
+   "richtig": 0,
+   "erklaerung": "GHS06.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.f4",
+   "typ": "frage",
+   "thema": "chem-sicherheit",
+   "lektion": "chem-sicherheit.l2",
+   "text": "Was bedeutet das Ausrufezeichen?",
+   "antworten": [
+    "Reizend",
+    "Explosiv",
+    "Gase unter Druck"
+   ],
+   "richtig": 0,
+   "erklaerung": "GHS07.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.f5",
+   "typ": "frage",
+   "thema": "chem-sicherheit",
+   "lektion": "chem-sicherheit.l3",
+   "text": "Stoff A hat LD50 = 5 mg/kg, Stoff B hat LD50 = 500 mg/kg. Welcher ist giftiger?",
+   "antworten": [
+    "A",
+    "B",
+    "Beide gleich"
+   ],
+   "richtig": 0,
+   "erklaerung": "Je kleiner die Zahl, desto giftiger.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.f6",
+   "typ": "frage",
+   "thema": "chem-sicherheit",
+   "lektion": "chem-sicherheit.l3",
+   "text": "Was gibt der ADI-Wert an?",
+   "antworten": [
+    "Was man täglich ohne Schaden aufnehmen darf",
+    "Ab wann ein Stoff brennt",
+    "Den Grenzwert am Arbeitsplatz"
+   ],
+   "richtig": 0,
+   "erklaerung": "Acceptable daily intake.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.f7",
+   "typ": "frage",
+   "thema": "chem-sicherheit",
+   "lektion": "chem-sicherheit.l3",
+   "text": "Was ist der MAK-Wert?",
+   "antworten": [
+    "Maximale Arbeitsplatzkonzentration",
+    "Mittlere Atommasse",
+    "Mindestmenge zum Anzünden"
+   ],
+   "richtig": 0,
+   "erklaerung": "Gilt für 8 Stunden am Tag.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k1",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "Teilchenmodell",
+   "rueckseite": "Alles besteht aus Teilchen in ständiger Bewegung. Warm = schnell, kalt = langsam.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 4"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k2",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "Explodierende Bombe",
+   "rueckseite": "Explosiv (GHS01)",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k3",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "Flamme",
+   "rueckseite": "Leicht entzündlich (GHS02)",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k4",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "Flamme über Kreis",
+   "rueckseite": "Brandfördernd, oxidierend (GHS03)",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k5",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "Gasflasche",
+   "rueckseite": "Gase unter Druck (GHS04)",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k6",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "Hand und Metall werden zerfressen",
+   "rueckseite": "Ätzend (GHS05)",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k7",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "Totenkopf",
+   "rueckseite": "Giftig, toxisch (GHS06)",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k8",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "Ausrufezeichen",
+   "rueckseite": "Reizend (GHS07)",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k9",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "Person mit Stern auf der Brust",
+   "rueckseite": "Gesundheitsgefahr (GHS08)",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k10",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "Toter Baum und Fisch",
+   "rueckseite": "Umwelt- und wassergefährdend (GHS09)",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k11",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "LD50-Wert",
+   "rueckseite": "Dosis, bei der 50 % der Versuchstiere sterben. Kleiner = giftiger.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k12",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "ADI-Wert",
+   "rueckseite": "Acceptable daily intake: täglich erlaubte Menge ohne Gesundheitsschaden.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k13",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "MAK-Wert",
+   "rueckseite": "Maximale Arbeitsplatzkonzentration (8 Stunden am Tag).",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k14",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "Flammpunkt",
+   "rueckseite": "Ab dieser Temperatur entzündet sich der Dampf mit einer kleinen Flamme.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.k15",
+   "typ": "karte",
+   "thema": "chem-sicherheit",
+   "text": "Zündtemperatur",
+   "rueckseite": "Ab dieser Temperatur brennt ein Stoff von selbst.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.s1",
+   "typ": "spiel",
+   "titel": "Gefahrensymbol-Memory",
+   "text": "Finde zu jedem Symbol die Bedeutung.",
+   "daten": {
+    "art": "paare",
+    "paare": [
+     [
+      "Explodierende Bombe",
+      "Explosiv"
+     ],
+     [
+      "Flamme",
+      "Leicht entzündlich"
+     ],
+     [
+      "Flamme über Kreis",
+      "Brandfördernd"
+     ],
+     [
+      "Gasflasche",
+      "Gase unter Druck"
+     ],
+     [
+      "Zerfressene Hand",
+      "Ätzend"
+     ],
+     [
+      "Totenkopf",
+      "Giftig"
+     ],
+     [
+      "Ausrufezeichen",
+      "Reizend"
+     ],
+     [
+      "Person mit Stern",
+      "Gesundheitsgefahr"
+     ],
+     [
+      "Toter Baum und Fisch",
+      "Umweltgefährdend"
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5"
+   },
+   "herkunft": "material",
+   "thema": "chem-sicherheit",
+   "version": 1
+  },
+  {
+   "id": "chem-sicherheit.s2",
+   "typ": "spiel",
+   "titel": "Kennzahlen-Memory",
+   "text": "Finde zu jeder Kennzahl die Erklärung.",
+   "daten": {
+    "art": "paare",
+    "paare": [
+     [
+      "LD50",
+      "50 % der Versuchstiere sterben"
+     ],
+     [
+      "ADI",
+      "Täglich erlaubte Menge"
+     ],
+     [
+      "MAK",
+      "Grenzwert am Arbeitsplatz"
+     ],
+     [
+      "Flammpunkt",
+      "Dampf lässt sich anzünden"
+     ],
+     [
+      "Zündtemperatur",
+      "Brennt von selbst"
+     ],
+     [
+      "Explosionsgrenzen",
+      "Bereich, in dem es explodiert"
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 5 und 6"
+   },
+   "herkunft": "material",
+   "thema": "chem-sicherheit",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.l1",
+   "typ": "lektion",
+   "thema": "chem-reaktionen",
+   "titel": "Was passiert bei einer Reaktion?",
+   "text": "Bei einer chemischen Reaktion verschwindet ein Stoff und ein neuer entsteht. Das ist der Stoffumsatz.\n\nDabei wird immer Energie aufgenommen oder abgegeben. Das ist der Energieumsatz.\n\nExotherm: Energie wird abgegeben, als Licht, Wärme oder elektrische Energie. Sie war in energiereichen Stoffen gespeichert. Beispiel: Verbrennung.\n\nEndotherm: Energie wird aufgenommen. Aus meist energiearmen Stoffen entstehen energiereiche. Beispiel: Fotosynthese.\n\nEselsbrücke: EXOtherm wie EXit, die Energie geht hinaus. ENDOtherm, die Energie geht hinein.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "auszug": "Stoffumsatz. Energieumsatz: Bei einer chemischen Reaktion wird Energie aufgenommen oder abgegeben. Exotherm: Reaktion bei der Energie abgegeben wird (Licht, Wärme, elektrische Energie). Endotherme Reaktion: Unter Aufnahme von Energie werden energiereiche Stoffe gebildet, Fotosynthese",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.l2",
+   "typ": "lektion",
+   "thema": "chem-reaktionen",
+   "titel": "Was bleibt gleich?",
+   "text": "Massenerhaltung: Die Summe der Massen aller Stoffe ist vor und nach der Reaktion gleich groß.\n\nEs gehen keine Atome verloren. Sie werden nur neu verbunden.\n\nLadungserhaltung: Die Summe aller elektrischen Ladungen ist vor und nach der Reaktion gleich groß.\n\nGeladen sind Protonen (positiv) und Elektronen (negativ). Im Heft steht Neutronen, das ist falsch: Neutronen sind ungeladen.\n\nGenau deshalb gleicht man Reaktionsgleichungen aus: Links und rechts müssen gleich viele Atome stehen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "auszug": "Massenkonstanz: Die Summe der Massen aller beteiligten Stoffe ist vor und nach der Reaktion gleich groß. Ladungskonstanz: Positive und negative Ladungen (Protonen, Neutronen). Die Summe aller elektrischen Ladungen ist vor und nach der Reaktion gleich groß",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.l3",
+   "typ": "lektion",
+   "thema": "chem-reaktionen",
+   "titel": "Verbrennung",
+   "text": "Eine Verbrennung ist die Reaktion eines brennbaren Stoffes mit Sauerstoff, meist O2 aus der Luft.\n\nJe mehr Sauerstoff, desto heftiger brennt es. Steckt der Sauerstoff schon im Stoff selbst, ist es ein Sprengstoff. Der brennt sogar unter Wasser.\n\nDie meisten Brennstoffe enthalten Kohlenstoff C und Wasserstoff H: Holz, Kohle, Benzin, Diesel, Kerosin.\n\nAus C wird CO2, bei zu wenig Sauerstoff auch giftiges CO. Aus H wird H2O (Wasserdampf).",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6 und 7"
+   },
+   "auszug": "Verbrennungsreaktionen: Ist die Reaktion von einem brennbaren Stoff mit Sauerstoff (meist O2 aus der Luft). Meisten Brennstoffe enthalten Kohlenstoff C, Wasserstoff H. Holz, Kohle, Benzin, Diesel, Kerosin. Aus dem C entsteht CO2, aus H entsteht H2O Wasserdampf",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.l4",
+   "typ": "lektion",
+   "thema": "chem-reaktionen",
+   "titel": "Reversibel oder irreversibel",
+   "text": "Reversibel: Die Reaktion lässt sich umkehren. Man schreibt einen Doppelpfeil ⇌.\n\nIrreversibel: Die Reaktion lässt sich nicht rückgängig machen, zum Beispiel verbranntes Holz.\n\nBeispiel aus dem Heft: Die Zellatmung (Traubenzucker und Sauerstoff zu CO2 und Wasser) läuft in der Fotosynthese umgekehrt ab.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "auszug": "Reversible man kann es rückgängig machen. Irreversibel man kann sie nicht rückgängig machen. Die umgekehrte Reaktion ist die Funktion der Fotosynthese",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.f1",
+   "typ": "frage",
+   "thema": "chem-reaktionen",
+   "lektion": "chem-reaktionen.l1",
+   "text": "Bei einer Reaktion wird Wärme frei. Sie ist …",
+   "antworten": [
+    "exotherm",
+    "endotherm",
+    "reversibel"
+   ],
+   "richtig": 0,
+   "erklaerung": "Exo: Energie geht hinaus.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.f2",
+   "typ": "frage",
+   "thema": "chem-reaktionen",
+   "lektion": "chem-reaktionen.l1",
+   "text": "Welche Reaktion ist endotherm?",
+   "antworten": [
+    "Fotosynthese",
+    "Verbrennung von Holz",
+    "Kerze brennt"
+   ],
+   "richtig": 0,
+   "erklaerung": "Pflanzen nehmen Lichtenergie auf.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.f3",
+   "typ": "frage",
+   "thema": "chem-reaktionen",
+   "lektion": "chem-reaktionen.l2",
+   "text": "Was sagt die Massenerhaltung?",
+   "antworten": [
+    "Die Masse ist vor und nach der Reaktion gleich",
+    "Die Masse wird immer größer",
+    "Gase haben keine Masse"
+   ],
+   "richtig": 0,
+   "erklaerung": "Atome gehen nicht verloren.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.f4",
+   "typ": "frage",
+   "thema": "chem-reaktionen",
+   "lektion": "chem-reaktionen.l2",
+   "text": "Welche Teilchen sind elektrisch geladen?",
+   "antworten": [
+    "Protonen und Elektronen",
+    "Protonen und Neutronen",
+    "Nur Neutronen"
+   ],
+   "richtig": 0,
+   "erklaerung": "Neutronen sind ungeladen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6 und 7"
+   },
+   "herkunft": "ki",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.f5",
+   "typ": "frage",
+   "thema": "chem-reaktionen",
+   "lektion": "chem-reaktionen.l3",
+   "text": "Was entsteht aus dem Wasserstoff eines Brennstoffs bei der Verbrennung?",
+   "antworten": [
+    "H2O",
+    "CO2",
+    "H2SO4"
+   ],
+   "richtig": 0,
+   "erklaerung": "Wasserstoff und Sauerstoff ergeben Wasser(dampf).",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.f6",
+   "typ": "frage",
+   "thema": "chem-reaktionen",
+   "lektion": "chem-reaktionen.l3",
+   "text": "Welche Elemente enthalten die meisten Brennstoffe?",
+   "antworten": [
+    "Kohlenstoff und Wasserstoff",
+    "Natrium und Chlor",
+    "Eisen und Schwefel"
+   ],
+   "richtig": 0,
+   "erklaerung": "Holz, Kohle, Benzin, Diesel, Kerosin.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.f7",
+   "typ": "frage",
+   "thema": "chem-reaktionen",
+   "lektion": "chem-reaktionen.l4",
+   "text": "Welches Zeichen steht für eine umkehrbare Reaktion?",
+   "antworten": [
+    "⇌",
+    "→",
+    "="
+   ],
+   "richtig": 0,
+   "erklaerung": "Doppelpfeil.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.k1",
+   "typ": "karte",
+   "thema": "chem-reaktionen",
+   "text": "Stoffumsatz",
+   "rueckseite": "Ausgangsstoffe verschwinden, neue Stoffe (Produkte) entstehen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.k2",
+   "typ": "karte",
+   "thema": "chem-reaktionen",
+   "text": "Energieumsatz",
+   "rueckseite": "Bei jeder Reaktion wird Energie aufgenommen oder abgegeben.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.k3",
+   "typ": "karte",
+   "thema": "chem-reaktionen",
+   "text": "Exotherm",
+   "rueckseite": "Energie wird abgegeben (Licht, Wärme). Bsp. Verbrennung.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.k4",
+   "typ": "karte",
+   "thema": "chem-reaktionen",
+   "text": "Endotherm",
+   "rueckseite": "Energie wird aufgenommen, energiereiche Stoffe entstehen. Bsp. Fotosynthese.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.k5",
+   "typ": "karte",
+   "thema": "chem-reaktionen",
+   "text": "Massenerhaltung",
+   "rueckseite": "Gesamtmasse vor und nach der Reaktion gleich.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.k6",
+   "typ": "karte",
+   "thema": "chem-reaktionen",
+   "text": "Ladungserhaltung",
+   "rueckseite": "Summe aller Ladungen vor und nach der Reaktion gleich.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.k7",
+   "typ": "karte",
+   "thema": "chem-reaktionen",
+   "text": "Verbrennung",
+   "rueckseite": "Reaktion eines brennbaren Stoffes mit Sauerstoff.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.k8",
+   "typ": "karte",
+   "thema": "chem-reaktionen",
+   "text": "Reversibel",
+   "rueckseite": "Umkehrbar, Doppelpfeil ⇌.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.k9",
+   "typ": "karte",
+   "thema": "chem-reaktionen",
+   "text": "Irreversibel",
+   "rueckseite": "Nicht umkehrbar.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-reaktionen.s1",
+   "typ": "spiel",
+   "titel": "Exotherm oder endotherm?",
+   "text": "Wird Energie frei oder aufgenommen?",
+   "daten": {
+    "art": "sortieren",
+    "gruppen": [
+     "Exotherm",
+     "Endotherm"
+    ],
+    "items": [
+     [
+      "Holz verbrennt",
+      0,
+      "Wärme und Licht werden frei."
+     ],
+     [
+      "Kerze brennt",
+      0,
+      ""
+     ],
+     [
+      "Erdgas (Methan) verbrennt",
+      0,
+      ""
+     ],
+     [
+      "Zellatmung im Körper",
+      0,
+      "Traubenzucker liefert Energie."
+     ],
+     [
+      "Wasserstoff explodiert mit Sauerstoff",
+      0,
+      "Knallgas."
+     ],
+     [
+      "Benzin im Motor verbrennt",
+      0,
+      ""
+     ],
+     [
+      "Fotosynthese",
+      1,
+      "Lichtenergie wird aufgenommen."
+     ],
+     [
+      "Wasser wird durch Strom zerlegt",
+      1,
+      "Elektrolyse braucht Energie."
+     ],
+     [
+      "Wasser wird durch große Hitze zerlegt",
+      1,
+      "Pyrolyse braucht Energie."
+     ],
+     [
+      "Aus CO2 und Wasser wird Traubenzucker",
+      1,
+      "Das ist die Fotosynthese."
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6 und 7"
+   },
+   "herkunft": "ki",
+   "thema": "chem-reaktionen",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.l1",
+   "typ": "lektion",
+   "thema": "chem-gleichungen",
+   "titel": "So ist eine Gleichung aufgebaut",
+   "text": "Eine Reaktionsgleichung beschreibt den Ablauf einer Reaktion: links die Ausgangsstoffe, rechts die Endstoffe (Produkte), dazwischen ein Pfeil.\n\nMehrere Stoffe auf einer Seite verbindet man mit einem Plus.\n\nBeispiel: 2 Na + Cl2 → 2 NaCl. Gelesen: Natrium reagiert mit Chlorgas zu Kochsalz.\n\nDie große Zahl vor der Formel ist der Koeffizient: so viele Teilchen. Die kleine Zahl in der Formel ist der Index: so viele Atome im Teilchen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6 und 7"
+   },
+   "auszug": "Reaktionsgleichung beschreibt den Ablauf einer chemischen Reaktion. Schema: Formeln der Ausgangsstoffe → Formeln der Endstoffe. Natrium reagiert mit Chlorgas und bildet Kochsalz: 2 Na + Cl2 → 2 NaCl",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.l2",
+   "typ": "lektion",
+   "thema": "chem-gleichungen",
+   "titel": "Ausgleichen in 5 Schritten",
+   "text": "1. Formeln der Ausgangsstoffe und Endstoffe hinschreiben. Diese Formeln danach nie mehr verändern!\n\n2. Jedes Element links und rechts zählen.\n\n3. Mit Zahlen vor den Formeln ausgleichen. Fang mit dem Element an, das in den wenigsten Formeln vorkommt. Sauerstoff zuletzt.\n\n4. Kommt eine halbe Zahl heraus (zum Beispiel 3,5 O2), nimm alles mal 2.\n\n5. Zum Schluss jedes Element nochmal zählen. Links und rechts muss es gleich viele geben.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "auszug": "Formeln für Ausgangsstoffe und Endstoffe (dazwischen kommt ein Pfeil). Einrichten der Gleichung: Multiplikatoren vor den Formeln so wählen, dass von jedem Element links und rechts gleich viele Atome stehen. Formeln nicht mehr verändern!",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.l3",
+   "typ": "lektion",
+   "thema": "chem-gleichungen",
+   "titel": "Beispiel: Ammoniak verbrennen",
+   "text": "Ausgangsstoffe: NH3 und O2. Endstoffe: NO2 und H2O.\n\nN ausgleichen: 2 NH3 und 2 NO2. Dann H: 2 NH3 haben 6 H, also 3 H2O.\n\nJetzt O zählen: rechts 2 · 2 + 3 · 1 = 7 O-Atome. Links brauchst du also 3,5 O2.\n\nHalbe Zahl, also alles mal 2: 4 NH3 + 7 O2 → 4 NO2 + 6 H2O.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "auszug": "2 NH3 + 3,5 O2 → 2 NO2 + 3 H2O |·2. 4 NH3 + 7 O2 → 4 NO2 + 6 H2O. O: 2x2 + 3x1 = 7",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.l4",
+   "typ": "lektion",
+   "thema": "chem-gleichungen",
+   "titel": "Gleichungen aus dem Heft",
+   "text": "Ammoniak bilden: 3 H2 + N2 → 2 NH3.\n\nMethan (Erdgas) verbrennen: CH4 + 2 O2 → CO2 + 2 H2O.\n\nSchwefelwasserstoff verbrennen: 2 H2S + 3 O2 → 2 H2O + 2 SO2.\n\nSchwefelsäure: 2 SO2 + 2 H2O + O2 → 2 H2SO4. Im Heft steht rechts „2 H2 2 SO4“, richtig ist 2 H2SO4.\n\nZellatmung: C6H12O6 + 6 O2 → 6 CO2 + 6 H2O. Im Heft fehlt die 6 vor dem O2.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "auszug": "Bildung von Ammoniak 3 H2 + N2 → 2 NH3. Verbrennung von Erdgas Methan CH4 + 2 O2 → 2 H2O + CO2. Verbrennung von Schwefelwasserstoff 2 H2S + 3 O2 → 2 H2O + 2 SO2. Verbrennung von Traubenzucker C6H12O6 + O2 → 6 CO2 + 6 H2O",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.f1",
+   "typ": "frage",
+   "thema": "chem-gleichungen",
+   "lektion": "chem-gleichungen.l1",
+   "text": "Was steht links vom Pfeil?",
+   "antworten": [
+    "Die Ausgangsstoffe",
+    "Die Produkte",
+    "Die Energie"
+   ],
+   "richtig": 0,
+   "erklaerung": "Rechts stehen die Endstoffe (Produkte).",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 6"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.f2",
+   "typ": "frage",
+   "thema": "chem-gleichungen",
+   "lektion": "chem-gleichungen.l1",
+   "text": "In 3 H2O: Was bedeutet die 3?",
+   "antworten": [
+    "3 Wassermoleküle",
+    "3 Wasserstoffatome",
+    "3 Sauerstoffatome"
+   ],
+   "richtig": 0,
+   "erklaerung": "Die große Zahl davor ist der Koeffizient.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "ki",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.f3",
+   "typ": "frage",
+   "thema": "chem-gleichungen",
+   "lektion": "chem-gleichungen.l2",
+   "text": "Was darfst du beim Ausgleichen NICHT tun?",
+   "antworten": [
+    "Die Formeln verändern",
+    "Zahlen vor die Formeln schreiben",
+    "Atome zählen"
+   ],
+   "richtig": 0,
+   "erklaerung": "Nur die Zahlen davor ändern.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.f4",
+   "typ": "frage",
+   "thema": "chem-gleichungen",
+   "lektion": "chem-gleichungen.l2",
+   "text": "Du kommst auf 3,5 O2. Was machst du?",
+   "antworten": [
+    "Alles mal 2 nehmen",
+    "3,5 so lassen",
+    "Auf 4 aufrunden"
+   ],
+   "richtig": 0,
+   "erklaerung": "Es gibt keine halben Moleküle.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.f5",
+   "typ": "frage",
+   "thema": "chem-gleichungen",
+   "lektion": "chem-gleichungen.l3",
+   "text": "Wie viele O-Atome stehen rechts in 2 NO2 + 3 H2O?",
+   "antworten": [
+    "7",
+    "5",
+    "6",
+    "10"
+   ],
+   "richtig": 0,
+   "erklaerung": "2 · 2 + 3 · 1 = 7.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.f6",
+   "typ": "frage",
+   "thema": "chem-gleichungen",
+   "lektion": "chem-gleichungen.l4",
+   "text": "Welche Gleichung ist richtig ausgeglichen?",
+   "antworten": [
+    "CH4 + 2 O2 → CO2 + 2 H2O",
+    "CH4 + O2 → CO2 + H2O",
+    "CH4 + 2 O2 → CO2 + H2O"
+   ],
+   "richtig": 0,
+   "erklaerung": "C: 1 = 1, H: 4 = 4, O: 4 = 4.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.f7",
+   "typ": "frage",
+   "thema": "chem-gleichungen",
+   "lektion": "chem-gleichungen.l4",
+   "text": "Welche Zahl fehlt? 2 H2S + _ O2 → 2 H2O + 2 SO2",
+   "antworten": [
+    "3",
+    "2",
+    "4",
+    "1"
+   ],
+   "richtig": 0,
+   "erklaerung": "Rechts: 2 + 4 = 6 O-Atome, also 3 O2.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.f8",
+   "typ": "frage",
+   "thema": "chem-gleichungen",
+   "lektion": "chem-gleichungen.l4",
+   "text": "C6H12O6 + _ O2 → 6 CO2 + 6 H2O",
+   "antworten": [
+    "6",
+    "1",
+    "12",
+    "3"
+   ],
+   "richtig": 0,
+   "erklaerung": "Rechts 12 + 6 = 18 O, links 6 + 2 · 6 = 18.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "ki",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.k1",
+   "typ": "karte",
+   "thema": "chem-gleichungen",
+   "text": "Koeffizient",
+   "rueckseite": "Große Zahl vor der Formel: Anzahl der Teilchen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.k2",
+   "typ": "karte",
+   "thema": "chem-gleichungen",
+   "text": "Index",
+   "rueckseite": "Kleine Zahl in der Formel: Anzahl der Atome im Teilchen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.k3",
+   "typ": "karte",
+   "thema": "chem-gleichungen",
+   "text": "Ausgleichen, Regel 1",
+   "rueckseite": "Formeln nie verändern, nur Zahlen davor.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.k4",
+   "typ": "karte",
+   "thema": "chem-gleichungen",
+   "text": "Natrium + Chlor",
+   "rueckseite": "2 Na + Cl2 → 2 NaCl",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.k5",
+   "typ": "karte",
+   "thema": "chem-gleichungen",
+   "text": "Ammoniak bilden",
+   "rueckseite": "3 H2 + N2 → 2 NH3",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.k6",
+   "typ": "karte",
+   "thema": "chem-gleichungen",
+   "text": "Ammoniak verbrennen",
+   "rueckseite": "4 NH3 + 7 O2 → 4 NO2 + 6 H2O",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.k7",
+   "typ": "karte",
+   "thema": "chem-gleichungen",
+   "text": "Methan verbrennen",
+   "rueckseite": "CH4 + 2 O2 → CO2 + 2 H2O",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.k8",
+   "typ": "karte",
+   "thema": "chem-gleichungen",
+   "text": "Schwefelwasserstoff verbrennen",
+   "rueckseite": "2 H2S + 3 O2 → 2 H2O + 2 SO2",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.k9",
+   "typ": "karte",
+   "thema": "chem-gleichungen",
+   "text": "Schwefelsäure bilden",
+   "rueckseite": "2 SO2 + 2 H2O + O2 → 2 H2SO4",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.k10",
+   "typ": "karte",
+   "thema": "chem-gleichungen",
+   "text": "Zellatmung",
+   "rueckseite": "C6H12O6 + 6 O2 → 6 CO2 + 6 H2O",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-gleichungen.s1",
+   "typ": "spiel",
+   "titel": "Gleichungen ausgleichen",
+   "text": "Stell die Zahlen vor den Formeln so ein, dass links und rechts gleich viele Atome stehen.",
+   "daten": {
+    "art": "gleichung",
+    "aufgaben": [
+     {
+      "name": "Natrium reagiert mit Chlor zu Kochsalz",
+      "links": [
+       "Na",
+       "Cl2"
+      ],
+      "rechts": [
+       "NaCl"
+      ],
+      "loesung": [
+       2,
+       1,
+       2
+      ]
+     },
+     {
+      "name": "Bildung von Ammoniak",
+      "links": [
+       "H2",
+       "N2"
+      ],
+      "rechts": [
+       "NH3"
+      ],
+      "loesung": [
+       3,
+       1,
+       2
+      ]
+     },
+     {
+      "name": "Knallgas: Wasserstoff verbrennt",
+      "links": [
+       "H2",
+       "O2"
+      ],
+      "rechts": [
+       "H2O"
+      ],
+      "loesung": [
+       2,
+       1,
+       2
+      ]
+     },
+     {
+      "name": "Elektrolyse von Wasser",
+      "links": [
+       "H2O"
+      ],
+      "rechts": [
+       "H2",
+       "O2"
+      ],
+      "loesung": [
+       2,
+       2,
+       1
+      ]
+     },
+     {
+      "name": "Verbrennung von Methan (Erdgas)",
+      "links": [
+       "CH4",
+       "O2"
+      ],
+      "rechts": [
+       "CO2",
+       "H2O"
+      ],
+      "loesung": [
+       1,
+       2,
+       1,
+       2
+      ]
+     },
+     {
+      "name": "Verbrennung von Ammoniak",
+      "links": [
+       "NH3",
+       "O2"
+      ],
+      "rechts": [
+       "NO2",
+       "H2O"
+      ],
+      "loesung": [
+       4,
+       7,
+       4,
+       6
+      ],
+      "tipp": "Erst N, dann H ausgleichen. Bei O kommt 3,5 heraus: dann alles mal 2.",
+      "info": "Aus dem Heft: erst 2 NH3 + 3,5 O2, dann mal 2."
+     },
+     {
+      "name": "Bildung von Schwefelsäure",
+      "links": [
+       "SO2",
+       "H2O",
+       "O2"
+      ],
+      "rechts": [
+       "H2SO4"
+      ],
+      "loesung": [
+       2,
+       2,
+       1,
+       2
+      ]
+     },
+     {
+      "name": "Verbrennung von Schwefelwasserstoff",
+      "links": [
+       "H2S",
+       "O2"
+      ],
+      "rechts": [
+       "H2O",
+       "SO2"
+      ],
+      "loesung": [
+       2,
+       3,
+       2,
+       2
+      ]
+     },
+     {
+      "name": "Zellatmung (Traubenzucker)",
+      "links": [
+       "C6H12O6",
+       "O2"
+      ],
+      "rechts": [
+       "CO2",
+       "H2O"
+      ],
+      "loesung": [
+       1,
+       6,
+       6,
+       6
+      ],
+      "tipp": "Erst C (6 CO2), dann H (6 H2O), dann O zählen."
+     },
+     {
+      "name": "Magnesium verbrennt",
+      "links": [
+       "Mg",
+       "O2"
+      ],
+      "rechts": [
+       "MgO"
+      ],
+      "loesung": [
+       2,
+       1,
+       2
+      ]
+     },
+     {
+      "name": "Aluminium reagiert mit Sauerstoff",
+      "links": [
+       "Al",
+       "O2"
+      ],
+      "rechts": [
+       "Al2O3"
+      ],
+      "loesung": [
+       4,
+       3,
+       2
+      ],
+      "tipp": "O: links 2er-Schritte, rechts 3er-Schritte. Gemeinsam ist 6."
+     },
+     {
+      "name": "Eisen rostet zu Eisenoxid",
+      "links": [
+       "Fe",
+       "O2"
+      ],
+      "rechts": [
+       "Fe2O3"
+      ],
+      "loesung": [
+       4,
+       3,
+       2
+      ]
+     },
+     {
+      "name": "Verbrennung von Propan (Campinggas)",
+      "links": [
+       "C3H8",
+       "O2"
+      ],
+      "rechts": [
+       "CO2",
+       "H2O"
+      ],
+      "loesung": [
+       1,
+       5,
+       3,
+       4
+      ]
+     },
+     {
+      "name": "Kohlenstoff verbrennt mit wenig Sauerstoff",
+      "links": [
+       "C",
+       "O2"
+      ],
+      "rechts": [
+       "CO"
+      ],
+      "loesung": [
+       2,
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "thema": "chem-gleichungen",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.l1",
+   "typ": "lektion",
+   "thema": "chem-atombau",
+   "titel": "Dalton: Atome als Kugeln",
+   "text": "Nach Dalton besteht Materie aus kleinsten Teilchen, den Atomen.\n\nAlle Atome eines Elements sind gleich groß und gleich schwer.\n\nAtome verschiedener Elemente unterscheiden sich in ihrer Masse und Größe.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "auszug": "Modell von Dalton: Materie besteht aus kleinsten Teilchen, den Atomen. Atome eines Elements sind gleich groß und gleich schwer. Elemente unterscheiden sich durch ihre Atommasse und ihre Größe.",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.l2",
+   "typ": "lektion",
+   "thema": "chem-atombau",
+   "titel": "Rutherford: der Streuversuch",
+   "text": "1911 beschoss Rutherford eine dünne Goldfolie mit Alphateilchen. Das sind positiv geladene Heliumkerne. Im Heft steht „Alphawellen“, gemeint sind Alphateilchen.\n\nFast alle Teilchen flogen einfach durch. Nur ganz wenige wurden abgelenkt (gestreut) oder prallten zurück.\n\nErklärung: Das Atom ist fast leer. Die große, leichte Hülle lässt alles durch. Der Kern ist winzig, aber schwer.\n\nSo entstand das Kern-Hülle-Modell: der Kern innen, die Hülle außen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "auszug": "Modell von Rutherford (Kern-Hülle-Modell) 1911. Alpha Strahlung (geladene Helium Atome) werden auf eine Goldfolie geschossen. Der größte Teil geht durch. Nur ein kleiner Teil wird abgelenkt. Kern ist innen und Hülle ist außen.",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.l3",
+   "typ": "lektion",
+   "thema": "chem-atombau",
+   "titel": "Protonen, Neutronen, Elektronen",
+   "text": "Im Kern: Protonen (p⁺, positiv) und Neutronen (n, ungeladen). Beide sind etwa gleich schwer.\n\nIn der Hülle: Elektronen (e⁻, negativ). Sie sind etwa 2000-mal leichter als ein Proton oder Neutron.\n\nDie Zahl der Protonen bestimmt das Element. 1 Proton: Wasserstoff. 11 Protonen: Natrium.\n\nOrdnungszahl (OZ, auch Kernladungszahl) = Zahl der Protonen. Massenzahl (MZ) = Protonen + Neutronen.\n\nNeutronen = MZ − OZ. Beispiel Natrium: 23 − 11 = 12 Neutronen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "auszug": "Kern besteht aus Protonen (positiv) und Neutronen (ungeladen), ca. gleich schwer. Hülle besteht aus Elektronen (negativ), ca. 2000 mal leichter. Anzahl der Protonen bestimmt die Art des Elements. N = MZ - OZ. Natrium: OZ = 11, MZ = 23, N = 23 - 11 = 12. Ordnungszahl heißt auch Kernladungszahl.",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.l4",
+   "typ": "lektion",
+   "thema": "chem-atombau",
+   "titel": "Ionen und Schreibweise",
+   "text": "Gleich viele Elektronen wie Protonen: Das Atom ist ungeladen.\n\nWeniger Elektronen als Protonen: positiv geladen, ein Kation. Mehr Elektronen als Protonen: negativ geladen, ein Anion.\n\nSchreibweise: Massenzahl oben links, Ordnungszahl unten links, Ladung oben rechts.\n\nBeispiel O mit MZ 17, OZ 8 und Ladung 2−: 8 Protonen, 17 − 8 = 9 Neutronen, 8 + 2 = 10 Elektronen.\n\nMerke: Plus heißt Elektronen abgegeben, Minus heißt Elektronen aufgenommen. Elektronen sind ja negativ.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "auszug": "Wenn Elektronenanzahl kleiner ist als Protonenanzahl = positiv geladen (Kation). Wenn Elektronen größer als Protonen = negativ geladen (Anion). Bsp. 17 O 2-: p+ = 8; n = 9; e = 10. Platin 196, 78, 3+: 78p+ 118n 75e. Eisen 56, 26, 2+: 26p+ 30n 24e",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.l5",
+   "typ": "lektion",
+   "thema": "chem-atombau",
+   "titel": "Isotope",
+   "text": "Isotope sind Atome desselben Elements (gleich viele Protonen) mit verschieden vielen Neutronen, also anderer Massenzahl.\n\nBeispiel Kohlenstoff: C-12 hat 6 Neutronen, C-13 hat 7, C-14 hat 8.\n\nC-14 ist radioaktiv. Damit bestimmt man das Alter von Funden, zum Beispiel vom Ötzi.\n\nNach etwa 5730 Jahren ist die Hälfte des C-14 zerfallen (Halbwertszeit). Im Heft steht 5000 Jahre, genauer sind es rund 5700.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "auszug": "Isotope sind Atome mit derselben Protonenanzahl aber unterschiedlicher Massenzahl. Kohlenstoff 12C n = 6; 13C n = 7; 14C n = 8. Das C 14 ist radioaktiv ... Ötzi ... wenn die Hälfte weg ist dann sind 5000 Jahre vergangen.",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.f1",
+   "typ": "frage",
+   "thema": "chem-atombau",
+   "lektion": "chem-atombau.l1",
+   "text": "Was sagte Dalton über die Atome eines Elements?",
+   "antworten": [
+    "Sie sind gleich groß und gleich schwer",
+    "Sie haben einen Kern",
+    "Sie sind fast leer"
+   ],
+   "richtig": 0,
+   "erklaerung": "Dalton kannte noch keinen Kern.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.f2",
+   "typ": "frage",
+   "thema": "chem-atombau",
+   "lektion": "chem-atombau.l2",
+   "text": "Warum flogen beim Streuversuch fast alle Teilchen durch die Goldfolie?",
+   "antworten": [
+    "Das Atom ist fast leer",
+    "Gold ist weich",
+    "Die Teilchen waren zu schnell"
+   ],
+   "richtig": 0,
+   "erklaerung": "Nur der winzige Kern lenkt ab.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.f3",
+   "typ": "frage",
+   "thema": "chem-atombau",
+   "lektion": "chem-atombau.l2",
+   "text": "Womit beschoss Rutherford die Goldfolie?",
+   "antworten": [
+    "Alphateilchen (Heliumkerne)",
+    "Elektronen",
+    "Licht"
+   ],
+   "richtig": 0,
+   "erklaerung": "Positiv geladene Heliumkerne.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.f4",
+   "typ": "frage",
+   "thema": "chem-atombau",
+   "lektion": "chem-atombau.l3",
+   "text": "Was bestimmt, um welches Element es sich handelt?",
+   "antworten": [
+    "Die Zahl der Protonen",
+    "Die Zahl der Neutronen",
+    "Die Zahl der Elektronen"
+   ],
+   "richtig": 0,
+   "erklaerung": "Protonenzahl = Ordnungszahl.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.f5",
+   "typ": "frage",
+   "thema": "chem-atombau",
+   "lektion": "chem-atombau.l3",
+   "text": "Natrium: OZ 11, MZ 23. Wie viele Neutronen?",
+   "antworten": [
+    "12",
+    "11",
+    "23",
+    "34"
+   ],
+   "richtig": 0,
+   "erklaerung": "23 − 11 = 12.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.f6",
+   "typ": "frage",
+   "thema": "chem-atombau",
+   "lektion": "chem-atombau.l3",
+   "text": "Welches Teilchen ist ungeladen?",
+   "antworten": [
+    "Neutron",
+    "Proton",
+    "Elektron"
+   ],
+   "richtig": 0,
+   "erklaerung": "n wie neutral.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.f7",
+   "typ": "frage",
+   "thema": "chem-atombau",
+   "lektion": "chem-atombau.l4",
+   "text": "Ein Teilchen hat 26 Protonen, 30 Neutronen und 24 Elektronen. Welche Ladung?",
+   "antworten": [
+    "2+",
+    "2−",
+    "0",
+    "4+"
+   ],
+   "richtig": 0,
+   "erklaerung": "2 Elektronen weniger als Protonen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.f8",
+   "typ": "frage",
+   "thema": "chem-atombau",
+   "lektion": "chem-atombau.l4",
+   "text": "Wie nennt man ein negativ geladenes Ion?",
+   "antworten": [
+    "Anion",
+    "Kation",
+    "Isotop"
+   ],
+   "richtig": 0,
+   "erklaerung": "Mehr Elektronen als Protonen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.f9",
+   "typ": "frage",
+   "thema": "chem-atombau",
+   "lektion": "chem-atombau.l4",
+   "text": "Platin: MZ 196, OZ 78, Ladung 3+. Wie viele Elektronen?",
+   "antworten": [
+    "75",
+    "78",
+    "81",
+    "118"
+   ],
+   "richtig": 0,
+   "erklaerung": "78 − 3 = 75.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.f10",
+   "typ": "frage",
+   "thema": "chem-atombau",
+   "lektion": "chem-atombau.l5",
+   "text": "Was unterscheidet C-12 und C-14?",
+   "antworten": [
+    "Die Zahl der Neutronen",
+    "Die Zahl der Protonen",
+    "Die Zahl der Elektronen"
+   ],
+   "richtig": 0,
+   "erklaerung": "Isotope: gleiche Protonen, andere Neutronen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.k1",
+   "typ": "karte",
+   "thema": "chem-atombau",
+   "text": "Proton",
+   "rueckseite": "p⁺, positiv, im Kern",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.k2",
+   "typ": "karte",
+   "thema": "chem-atombau",
+   "text": "Neutron",
+   "rueckseite": "n, ungeladen, im Kern, etwa so schwer wie ein Proton",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.k3",
+   "typ": "karte",
+   "thema": "chem-atombau",
+   "text": "Elektron",
+   "rueckseite": "e⁻, negativ, in der Hülle, etwa 2000-mal leichter",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.k4",
+   "typ": "karte",
+   "thema": "chem-atombau",
+   "text": "Ordnungszahl (OZ)",
+   "rueckseite": "Zahl der Protonen, auch Kernladungszahl",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.k5",
+   "typ": "karte",
+   "thema": "chem-atombau",
+   "text": "Massenzahl (MZ)",
+   "rueckseite": "Protonen + Neutronen",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.k6",
+   "typ": "karte",
+   "thema": "chem-atombau",
+   "text": "Neutronen berechnen",
+   "rueckseite": "N = MZ − OZ",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.k7",
+   "typ": "karte",
+   "thema": "chem-atombau",
+   "text": "Kation",
+   "rueckseite": "Positiv geladenes Ion: weniger Elektronen als Protonen",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.k8",
+   "typ": "karte",
+   "thema": "chem-atombau",
+   "text": "Anion",
+   "rueckseite": "Negativ geladenes Ion: mehr Elektronen als Protonen",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.k9",
+   "typ": "karte",
+   "thema": "chem-atombau",
+   "text": "Isotope",
+   "rueckseite": "Gleiches Element (gleiche Protonen), verschiedene Neutronenzahl",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.k10",
+   "typ": "karte",
+   "thema": "chem-atombau",
+   "text": "Dalton",
+   "rueckseite": "Atome eines Elements gleich groß und gleich schwer",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.k11",
+   "typ": "karte",
+   "thema": "chem-atombau",
+   "text": "Rutherford (1911)",
+   "rueckseite": "Streuversuch mit Goldfolie, Kern-Hülle-Modell",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.k12",
+   "typ": "karte",
+   "thema": "chem-atombau",
+   "text": "C-14-Methode",
+   "rueckseite": "Radioaktiver Kohlenstoff, Halbwertszeit rund 5700 Jahre, Altersbestimmung (Ötzi)",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "ki",
+   "version": 1
+  },
+  {
+   "id": "chem-atombau.s1",
+   "typ": "spiel",
+   "titel": "Atom-Baukasten",
+   "text": "Bau das Teilchen mit der richtigen Zahl an Protonen, Neutronen und Elektronen.",
+   "daten": {
+    "art": "atom",
+    "aufgaben": [
+     {
+      "z": 1,
+      "a": 1
+     },
+     {
+      "z": 2,
+      "a": 4
+     },
+     {
+      "z": 6,
+      "a": 12
+     },
+     {
+      "z": 6,
+      "a": 14
+     },
+     {
+      "z": 7,
+      "a": 14
+     },
+     {
+      "z": 8,
+      "a": 16
+     },
+     {
+      "z": 8,
+      "a": 17,
+      "l": -2
+     },
+     {
+      "z": 9,
+      "a": 19,
+      "l": -1
+     },
+     {
+      "z": 11,
+      "a": 23
+     },
+     {
+      "z": 11,
+      "a": 23,
+      "l": 1
+     },
+     {
+      "z": 12,
+      "a": 24,
+      "l": 2
+     },
+     {
+      "z": 13,
+      "a": 27,
+      "l": 3
+     },
+     {
+      "z": 16,
+      "a": 32,
+      "l": -2
+     },
+     {
+      "z": 17,
+      "a": 35,
+      "l": -1
+     },
+     {
+      "z": 19,
+      "a": 39,
+      "l": 1
+     },
+     {
+      "z": 20,
+      "a": 40,
+      "l": 2
+     },
+     {
+      "z": 26,
+      "a": 56,
+      "l": 2
+     },
+     {
+      "z": 78,
+      "a": 196,
+      "l": 3
+     }
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 7"
+   },
+   "herkunft": "material",
+   "thema": "chem-atombau",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.l1",
+   "typ": "lektion",
+   "thema": "chem-quanten",
+   "titel": "Das Bohrsche Atommodell",
+   "text": "Niels Bohr erklärte um 1913 mit Hilfe von Licht (Spektroskopie) den Aufbau der Hülle.\n\nDie Hülle besteht aus Schalen mit Nummer n = 1, 2, 3, 4 und Namen K, L, M, N. Die innerste ist K.\n\nInnen haben die Elektronen wenig Energie, außen viel.\n\nIn eine Schale passen höchstens 2 · n² Elektronen: K 2, L 8, M 18, N 32. Im Heft steht „Atome“, gemeint sind Elektronen.\n\nAuf ihrer Bahn bewegen sich die Elektronen, ohne Energie zu verlieren.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "auszug": "Bohrsches Atommodell ca. 1913. Die Hülle besteht aus Schalen n = 1,2,3,4 Schalenname K, L, M, N. Innen = kleine Energie außen ist große Energie. In eine Schale passen maximal 2 * n² Atome. Elektronen bewegen sich ohne Energieverlust.",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.l2",
+   "typ": "lektion",
+   "thema": "chem-quanten",
+   "titel": "Energie in Stufen",
+   "text": "Die Energie in der Hülle ist gequantelt: Es gibt nur bestimmte Stufen und nichts dazwischen.\n\nElektronen können von einer Schale in eine andere springen. Springen sie nach innen, geben sie Energie als Licht ab.\n\nDarum sendet jedes Atom nur bestimmte Wellenlängen (Farben) aus.\n\nDie Schalennummer n beschreibt das Energieniveau. So eine Zahl heißt Quantenzahl.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "auszug": "Es können immer nur bestimmte Wellenlängen aufgenommen werden. Quanten: es gibt Stufen und dazwischen nichts, die Energie ist gequantelt. Elektronen können springen (Licht). Schalennummern beschreiben die Energieniveaus, eine solche Zahl nennt man Quantenzahl.",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.l3",
+   "typ": "lektion",
+   "thema": "chem-quanten",
+   "titel": "Die 4 Quantenzahlen",
+   "text": "Atome senden mehr Wellenlängen aus, als es Schalen gibt. Darum braucht man 4 Quantenzahlen.\n\nHauptquantenzahl n: die Schale (1, 2, 3, …).\n\nNebenquantenzahl l: von 0 bis n − 1. l = 0 heißt s, l = 1 heißt p, l = 2 heißt d, l = 3 heißt f. Eselsbrücke: s, p, d, f, „sie putzen das Fenster“.\n\nMagnetquantenzahl m: ganzzahlig von −l bis +l. Darum gibt es 1 s-Niveau, 3 p-Niveaus und 5 d-Niveaus.\n\nSpinquantenzahl s: die Eigendrehung des Elektrons, +½ oder −½.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "auszug": "4 Quantenzahlen: Hauptquantenzahl n = Schalennummer. Nebenquantenzahl l geht von 0 bis (n-1). l = 0 s, l = 1 p, l = 2 d, l = 3 f. Magnetische Quantenzahl m geht ganzzahlig von -l bis +l. Spinquantenzahl s +1/2 und -1/2",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.l4",
+   "typ": "lektion",
+   "thema": "chem-quanten",
+   "titel": "Rechnen mit der Tabelle",
+   "text": "K-Schale (n = 1): nur s (l = 0, m = 0), zwei Spins. Macht 2 Elektronen.\n\nL-Schale (n = 2): s mit 2 und p mit 3 · 2 = 6. Macht 8.\n\nM-Schale (n = 3): s 2, p 6 und d 5 · 2 = 10. Macht 18.\n\nN-Schale (n = 4): dazu noch f mit 7 · 2 = 14. Macht 32. Es gilt immer 2 · n².\n\nTrick: Pro m-Wert passen genau 2 Elektronen (Spin +½ und −½).",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "auszug": "K 1: 0 (S-Niveau), m 0, +1/2; -1/2, 2. L 2: S und P, insgesamt 8. M 3: S, P, d: 2, 6, 10, insgesamt 18. Insgesamt 32.",
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.f1",
+   "typ": "frage",
+   "thema": "chem-quanten",
+   "lektion": "chem-quanten.l1",
+   "text": "Wie viele Elektronen passen höchstens in die L-Schale (n = 2)?",
+   "antworten": [
+    "8",
+    "2",
+    "18",
+    "4"
+   ],
+   "richtig": 0,
+   "erklaerung": "2 · 2² = 8.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.f2",
+   "typ": "frage",
+   "thema": "chem-quanten",
+   "lektion": "chem-quanten.l1",
+   "text": "Wie heißt die innerste Schale?",
+   "antworten": [
+    "K",
+    "L",
+    "M",
+    "A"
+   ],
+   "richtig": 0,
+   "erklaerung": "K, L, M, N von innen nach außen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.f3",
+   "typ": "frage",
+   "thema": "chem-quanten",
+   "lektion": "chem-quanten.l2",
+   "text": "Was passiert, wenn ein Elektron auf eine innere Schale springt?",
+   "antworten": [
+    "Es gibt Energie als Licht ab",
+    "Es nimmt Energie auf",
+    "Es verlässt das Atom"
+   ],
+   "richtig": 0,
+   "erklaerung": "Innen ist weniger Energie.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.f4",
+   "typ": "frage",
+   "thema": "chem-quanten",
+   "lektion": "chem-quanten.l3",
+   "text": "Welche Werte kann l haben, wenn n = 3 ist?",
+   "antworten": [
+    "0, 1, 2",
+    "1, 2, 3",
+    "0, 1, 2, 3"
+   ],
+   "richtig": 0,
+   "erklaerung": "l geht von 0 bis n − 1.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.f5",
+   "typ": "frage",
+   "thema": "chem-quanten",
+   "lektion": "chem-quanten.l3",
+   "text": "Welche Werte kann m haben, wenn l = 1 ist?",
+   "antworten": [
+    "−1, 0, +1",
+    "0, 1",
+    "−2 bis +2"
+   ],
+   "richtig": 0,
+   "erklaerung": "m geht von −l bis +l.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.f6",
+   "typ": "frage",
+   "thema": "chem-quanten",
+   "lektion": "chem-quanten.l3",
+   "text": "Welche Werte hat die Spinquantenzahl?",
+   "antworten": [
+    "+½ und −½",
+    "0 und 1",
+    "1, 2, 3"
+   ],
+   "richtig": 0,
+   "erklaerung": "Eigendrehung in zwei Richtungen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.f7",
+   "typ": "frage",
+   "thema": "chem-quanten",
+   "lektion": "chem-quanten.l3",
+   "text": "Welcher Buchstabe gehört zu l = 2?",
+   "antworten": [
+    "d",
+    "p",
+    "s",
+    "f"
+   ],
+   "richtig": 0,
+   "erklaerung": "s, p, d, f.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.f8",
+   "typ": "frage",
+   "thema": "chem-quanten",
+   "lektion": "chem-quanten.l4",
+   "text": "Wie viele Elektronen passen in die M-Schale?",
+   "antworten": [
+    "18",
+    "8",
+    "32",
+    "10"
+   ],
+   "richtig": 0,
+   "erklaerung": "2 · 3² = 18.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.k1",
+   "typ": "karte",
+   "thema": "chem-quanten",
+   "text": "Bohrsches Atommodell (1913)",
+   "rueckseite": "Hülle aus Schalen K, L, M, N; innen wenig, außen viel Energie.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.k2",
+   "typ": "karte",
+   "thema": "chem-quanten",
+   "text": "Maximale Elektronen pro Schale",
+   "rueckseite": "2 · n²: K 2, L 8, M 18, N 32",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.k3",
+   "typ": "karte",
+   "thema": "chem-quanten",
+   "text": "Gequantelt",
+   "rueckseite": "Nur bestimmte Energiestufen, nichts dazwischen.",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.k4",
+   "typ": "karte",
+   "thema": "chem-quanten",
+   "text": "Hauptquantenzahl n",
+   "rueckseite": "Schalennummer 1, 2, 3, …",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.k5",
+   "typ": "karte",
+   "thema": "chem-quanten",
+   "text": "Nebenquantenzahl l",
+   "rueckseite": "0 bis n − 1; s, p, d, f",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.k6",
+   "typ": "karte",
+   "thema": "chem-quanten",
+   "text": "Magnetquantenzahl m",
+   "rueckseite": "−l bis +l; s 1, p 3, d 5 Niveaus",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.k7",
+   "typ": "karte",
+   "thema": "chem-quanten",
+   "text": "Spinquantenzahl s",
+   "rueckseite": "+½ oder −½ (Eigendrehung)",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.k8",
+   "typ": "karte",
+   "thema": "chem-quanten",
+   "text": "s, p, d, f",
+   "rueckseite": "l = 0, 1, 2, 3",
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "version": 1
+  },
+  {
+   "id": "chem-quanten.s1",
+   "typ": "spiel",
+   "titel": "Quantenzahlen-Memory",
+   "text": "Finde die passenden Paare.",
+   "daten": {
+    "art": "paare",
+    "paare": [
+     [
+      "Hauptquantenzahl n",
+      "Schale 1, 2, 3, …"
+     ],
+     [
+      "Nebenquantenzahl l",
+      "0 bis n − 1"
+     ],
+     [
+      "Magnetquantenzahl m",
+      "−l bis +l"
+     ],
+     [
+      "Spinquantenzahl s",
+      "+½ oder −½"
+     ],
+     [
+      "K-Schale",
+      "höchstens 2 e⁻"
+     ],
+     [
+      "L-Schale",
+      "höchstens 8 e⁻"
+     ],
+     [
+      "M-Schale",
+      "höchstens 18 e⁻"
+     ],
+     [
+      "N-Schale",
+      "höchstens 32 e⁻"
+     ],
+     [
+      "l = 1",
+      "p-Niveau"
+     ],
+     [
+      "l = 2",
+      "d-Niveau"
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 8"
+   },
+   "herkunft": "material",
+   "thema": "chem-quanten",
+   "version": 1
+  },
+  {
+   "id": "chem-blitz",
+   "typ": "spiel",
+   "titel": "Blitzrunde Chemie",
+   "text": "60 Sekunden: Stimmt oder stimmt nicht? So viele wie möglich.",
+   "daten": {
+    "art": "blitz",
+    "aussagen": [
+     [
+      "Wenn Wasser verdampft, ist das ein chemischer Vorgang.",
+      0,
+      "Physikalisch: Es bleibt H2O."
+     ],
+     [
+      "Bei einem chemischen Vorgang entsteht ein neuer Stoff.",
+      1,
+      ""
+     ],
+     [
+      "Gold ist ein Element.",
+      1,
+      ""
+     ],
+     [
+      "Kochsalz NaCl ist ein Element.",
+      0,
+      "Es ist eine Verbindung aus Na und Cl."
+     ],
+     [
+      "Salzwasser ist ein homogenes Gemisch.",
+      1,
+      "Eine Lösung."
+     ],
+     [
+      "Sandwasser ist eine Emulsion.",
+      0,
+      "Es ist eine Suspension (fest in flüssig)."
+     ],
+     [
+      "Ein Gemisch aus zwei Flüssigkeiten heißt Emulsion.",
+      1,
+      "Zum Beispiel Öl in Wasser."
+     ],
+     [
+      "Messing ist eine Legierung.",
+      1,
+      ""
+     ],
+     [
+      "Luft enthält etwa 78 % Sauerstoff.",
+      0,
+      "78 % Stickstoff, 21 % Sauerstoff."
+     ],
+     [
+      "Fe ist das Symbol für Eisen.",
+      1,
+      ""
+     ],
+     [
+      "K steht für Kohlenstoff.",
+      0,
+      "K ist Kalium, Kohlenstoff ist C."
+     ],
+     [
+      "H2SO4 enthält 4 Sauerstoffatome.",
+      1,
+      ""
+     ],
+     [
+      "NaCl ist ein Molekül.",
+      0,
+      "Gitterverbindung, weil Na ein Metall ist."
+     ],
+     [
+      "CO2 heißt Kohlenstoffdioxid.",
+      1,
+      ""
+     ],
+     [
+      "Zentrifugieren nutzt die unterschiedliche Dichte.",
+      1,
+      ""
+     ],
+     [
+      "Beim Destillieren verdampft zuerst der Stoff mit dem höheren Siedepunkt.",
+      0,
+      "Der mit dem niedrigeren Siedepunkt."
+     ],
+     [
+      "Ein Aktivkohlefilter adsorbiert Stoffe.",
+      1,
+      "Sie bleiben an der Oberfläche hängen."
+     ],
+     [
+      "Elektrolyse ist das Zerlegen mit Strom.",
+      1,
+      ""
+     ],
+     [
+      "Pyrolyse ist das Zerlegen mit Strom.",
+      0,
+      "Pyrolyse ist das Zerlegen mit Hitze."
+     ],
+     [
+      "Je kleiner der LD50-Wert, desto giftiger der Stoff.",
+      1,
+      ""
+     ],
+     [
+      "Der Totenkopf bedeutet reizend.",
+      0,
+      "Totenkopf heißt giftig, das Ausrufezeichen heißt reizend."
+     ],
+     [
+      "Die Flamme über dem Kreis bedeutet brandfördernd.",
+      1,
+      ""
+     ],
+     [
+      "Wenn es wärmer wird, bewegen sich die Teilchen langsamer.",
+      0,
+      "Schneller."
+     ],
+     [
+      "Die Verbrennung ist exotherm.",
+      1,
+      ""
+     ],
+     [
+      "Die Fotosynthese ist exotherm.",
+      0,
+      "Sie ist endotherm, Energie wird aufgenommen."
+     ],
+     [
+      "Bei einer Reaktion bleibt die Gesamtmasse gleich.",
+      1,
+      "Massenerhaltung."
+     ],
+     [
+      "Neutronen sind negativ geladen.",
+      0,
+      "Neutronen sind ungeladen."
+     ],
+     [
+      "Beim Ausgleichen darf man die Formeln verändern.",
+      0,
+      "Nur die Zahlen davor."
+     ],
+     [
+      "CH4 + 2 O2 → CO2 + 2 H2O ist ausgeglichen.",
+      1,
+      ""
+     ],
+     [
+      "2 H2 + O2 → 2 H2O ist ausgeglichen.",
+      1,
+      ""
+     ],
+     [
+      "Rutherford beschoss eine Goldfolie mit Alphateilchen.",
+      1,
+      ""
+     ],
+     [
+      "Der Atomkern ist groß und leicht.",
+      0,
+      "Klein und schwer."
+     ],
+     [
+      "Die Ordnungszahl ist die Zahl der Protonen.",
+      1,
+      ""
+     ],
+     [
+      "Neutronen = Massenzahl minus Ordnungszahl.",
+      1,
+      ""
+     ],
+     [
+      "Ein Kation hat mehr Elektronen als Protonen.",
+      0,
+      "Weniger: Es ist positiv."
+     ],
+     [
+      "Isotope haben verschieden viele Protonen.",
+      0,
+      "Verschieden viele Neutronen."
+     ],
+     [
+      "In die L-Schale passen höchstens 8 Elektronen.",
+      1,
+      "2 · 2² = 8."
+     ],
+     [
+      "In die M-Schale passen höchstens 8 Elektronen.",
+      0,
+      "2 · 3² = 18."
+     ],
+     [
+      "l = 1 heißt p-Niveau.",
+      1,
+      ""
+     ],
+     [
+      "Die Spinquantenzahl kann +½ oder −½ sein.",
+      1,
+      ""
+     ],
+     [
+      "Elektronen auf der äußeren Schale haben weniger Energie.",
+      0,
+      "Außen ist mehr Energie."
+     ]
+    ]
+   },
+   "quelle": {
+    "bezeichnung": "Heft Chemie",
+    "stelle": "S. 1 bis 8"
+   },
+   "herkunft": "ki",
+   "version": 1
+  }
+ ]
+}
