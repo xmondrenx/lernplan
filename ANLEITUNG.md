@@ -159,6 +159,11 @@ Themen, Lektionen, Fragen und Karteikarten kommen als JSON dazu: im Dashboard de
 Das Format und die Regeln (vor allem: Quellen nie erfinden) stehen in `tests/CLAUDE.md`. Claude kann die Datei aus deinem Material erstellen.
 Bei jedem Inhalt gibt es „Im Forum fragen“. Der Beitrag zeigt dann den Inhalt mit Quelle.
 
+## Klasse: Wo stehen die anderen?
+
+- Im Lernbereich unter **Klasse**: ein Berg mit allen. Unten Start, oben der Test. Nach oben scrollen zeigt, wer schon weiter ist.
+- Sichtbar sind nur Prozent und Lern-Serie. Wer das nicht will: Einstellungen → Klasse → ausschalten.
+
 ## App und Mitteilungen
 
 - **Zum Homebildschirm:** Profil oben rechts → „Zum Homebildschirm“. iPhone: in Safari Teilen → „Zum Home-Bildschirm“.

@@ -695,3 +695,36 @@ body:has(.lnav){padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 html{scroll-padding-top:calc(84px + env(safe-area-inset-top))}
 #sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 }
+
+/* Die Klasse: Vorschau und Berg */
+.kteaser{display:flex;align-items:center;gap:14px;margin-top:28px;padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line2);color:var(--ink);text-decoration:none}
+.kteaser:hover{border-color:var(--acc)}
+.kfaces{display:flex;flex:none}
+.kfaces .avi{width:34px;height:34px;font-size:14px;margin-left:-10px;border:2px solid var(--card);background:#2a3049;color:var(--ink)}
+.kfaces .avi:first-child{margin-left:0}
+.kfaces .avi.du{background:var(--acc);color:var(--onacc)}
+.kt{display:grid;gap:2px;min-width:0;flex:1}
+.kt b{font:700 16px var(--d)}
+.kt span{font-size:14px;color:var(--mut)}
+.chevr{font:700 18px var(--d);color:var(--mut)}
+.bhead{margin-bottom:8px}
+.berg{position:relative;margin:0 -8px;border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.bweg{position:absolute;inset:0;width:100%;height:100%}
+.bweg path{fill:none;stroke:var(--line2);stroke-width:14;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.bmark,.bstart{position:absolute;transform:translate(-50%,-50%);padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line2);font:700 12px var(--d);color:var(--mut)}
+.bstart{font-size:13px;padding:4px 12px}
+.bziel{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;gap:2px;text-align:center;padding-bottom:4px}
+.bflag{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--acc);color:var(--onacc);margin-bottom:4px}
+.bflag svg{width:22px;height:22px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.bziel b{font:800 16px var(--d)}
+.bziel small{font-size:13px;color:var(--mut)}
+.bp{position:absolute;transform:translate(-50%,-50%);width:88px;display:grid;justify-items:center;gap:1px;text-align:center}
+.bp .avi{width:40px;height:40px;font-size:16px;background:#2a3049;color:var(--ink);border:2px solid var(--line2)}
+.bp b{max-width:88px;font:700 13px var(--d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.bp small{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--mut)}
+.bp small svg{width:12px;height:12px;color:var(--acc)}
+.bp.du{z-index:2}
+.bp.du .avi{width:50px;height:50px;font-size:19px;background:var(--acc);color:var(--onacc);border-color:var(--bg)}
+.bp.du b{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.bp.du .avi{animation:bpop .5s ease-out}}
+@keyframes bpop{from{transform:scale(.6)}to{transform:scale(1)}}

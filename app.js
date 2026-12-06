@@ -102,7 +102,7 @@ function savePrefs(patch){P=Object.assign({},P,patch);try{localStorage.setItem(P
 applyPrefs();
 
 /* ---------- Zustand ---------- */
-const S={session:null,abos:[],me:null,profiles:[],tests:[],materials:[],quizzes:[],results:[],posts:[],comments:[],votes:[],progress:[],themen:[],inhalte:[],lern:[],lstep:{},lcheck:{},spick:{},kz:null,pq:null,sim:null,simT:0,askRef:null,askSubj:'',settings:{},urls:{},loaded:false,loadedAt:0,
+const S={session:null,abos:[],fort:[],me:null,profiles:[],tests:[],materials:[],quizzes:[],results:[],posts:[],comments:[],votes:[],progress:[],themen:[],inhalte:[],lern:[],lstep:{},lcheck:{},spick:{},kz:null,pq:null,sim:null,simT:0,askRef:null,askSubj:'',settings:{},urls:{},loaded:false,loadedAt:0,
   filter:'Alle',fsort:'neu',newPost:false,replyTo:null,q:null,authTab:'login',busy:false,matKind:'video',renaming:null,ki:{},kiBusy:false};
 const app=$('app');
 const isAdmin=()=>!!(S.me&&S.me.approved&&S.me.role==='admin');
@@ -322,7 +322,7 @@ function nextHtml(){
   const n=daysTo(t.date),sum=matSummary(t.id),pr=progOf(t.id);
   return `<div class="cd"><b>${n===0?'Heute':n}</b><span>${n===0?'ist der nächste Test':n===1?'Tag bis zum nächsten Test':'Tage bis zum nächsten Test'}</span></div>
   <div class="nx"><p class="pill">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)}</p><h3>${esc(t.title)}</h3><p>${longDate(t.date)}${sum.length?' · '+esc(sum.join(', ')):''}</p>
-  ${pr.total?`<p class="ptxt">${pmini(pr)}Dein Fortschritt: ${pr.pct} %</p>`:''}
+  ${pr.total?`<p class="ptxt">${pmini(pr)}Dein Fortschritt: ${pr.pct} %${klasseAvg(t.id)!=null?` · Klasse ${klasseAvg(t.id)} %`:''}</p>`:''}
   <div class="row"><a class="btn hl" href="${testHref(t.id)}">Jetzt lernen</a></div></div>`;
 }
 function testRow(t){
@@ -383,6 +383,7 @@ function viewSettings(v){
     ${tgl('motion','Animationen')}
   </div><p class="hint">Gilt nur auf diesem Gerät.</p></div>
   ${pushGrp()}
+  <div class="sgrp"><h3>Klasse</h3><div class="scard"><label class="srow tgl"><span>Meinen Fortschritt der Klasse zeigen</span><input type="checkbox" data-fortz="1"${fortZeigen()?' checked':''}></label></div><p class="hint">Die anderen sehen dann Prozent und Lern-Serie, nichts anderes.</p></div>
   <div class="sgrp"><h3>Startseite</h3><div class="scard">${tgl('past','Vergangene Tests zeigen')}${tgl('forum','„Neu im Forum“ zeigen')}</div></div>
   ${isAdmin()?`<div class="sgrp"><h3>Verwaltung</h3><div class="scard"><a class="srow slink" href="#/dashboard/klasse"><span>Klasse und Startseite</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><a class="srow slink" href="#/dashboard/konten"><span>Konten</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div></div>`:''}
   <div class="row"><button class="lnk" type="button" data-act="prefreset">Darstellung zurücksetzen</button></div>
@@ -465,7 +466,7 @@ function myLs(tid){let r=S.lern.find(x=>x.test_id===tid&&x.user_id===S.me.id);if
 const lsT={};
 function saveLs(tid){
   const ls=myLs(tid),d=ymd(today());if(!ls.tage.includes(d)){ls.tage.push(d);if(ls.tage.length>400)ls.tage=ls.tage.slice(-400);paintFlame()}
-  clearTimeout(lsT[tid]);lsT[tid]=setTimeout(async()=>{try{await api.upsert('lernstand',{user_id:S.me.id,test_id:tid,daten:ls,updated_at:new Date().toISOString()},'user_id,test_id')}catch(e){toast('Dein Lernstand konnte gerade nicht gespeichert werden.')}},500);
+  clearTimeout(lsT[tid]);lsT[tid]=setTimeout(async()=>{try{await api.upsert('lernstand',{user_id:S.me.id,test_id:tid,daten:ls,updated_at:new Date().toISOString()},'user_id,test_id');syncFort(tid)}catch(e){toast('Dein Lernstand konnte gerade nicht gespeichert werden.')}},500);
 }
 function flammen(){
   const set=new Set();S.lern.filter(r=>r.user_id===S.me.id).forEach(r=>{const t=r.daten&&r.daten.tage;if(Array.isArray(t))t.forEach(x=>set.add(x))});
@@ -500,6 +501,74 @@ function cooked(tid){
 function cookHtml(tid){
   const c=cooked(tid);if(!c)return '';
   return `<div class="cook lv${c.lv}" title="Wie sehr bist du cooked?"><div class="cookb" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i${i<=c.lv?' class="on"':''}></i>`).join('')}</div><p><b>${c.label}</b><span>${c.txt}</span></p></div>`;
+}
+
+
+/* ---------- Klasse: wie weit sind die anderen? ----------
+   Pro Person und Test eine kleine Zusammenfassung in "fortschritt" (Prozent, Lektionen, Karten, Serie). Der Lernstand selbst bleibt privat. */
+const fortZeigen=()=>{if(S.fortZ!=null)return S.fortZ;const r=S.fort.find(x=>x.user_id===S.me.id);return r?r.zeigen!==false:true};
+function myFort(tid){
+  const ls=myLs(tid),f=flammen(),d=today();if(!f.heute)d.setDate(d.getDate()-1);
+  return {user_id:S.me.id,test_id:tid,prozent:progOf(tid).pct,lektionen:Object.keys(ls.lektionen).length,karten:Object.values(ls.karten).filter(k=>k&&k.box>=2).length,serie:f.n,serie_bis:f.n?ymd(d):null,zeigen:fortZeigen()};
+}
+const fortT={};
+function syncFort(tid){
+  if(!S.me||!S.tests.some(t=>t.id===tid))return;
+  const n=myFort(tid),o=S.fort.find(x=>x.user_id===S.me.id&&x.test_id===tid);
+  if(o&&['prozent','lektionen','karten','serie','serie_bis','zeigen'].every(k=>String(o[k])===String(n[k])))return;
+  clearTimeout(fortT[tid]);fortT[tid]=setTimeout(async()=>{try{n.updated_at=new Date().toISOString();await api.upsert('fortschritt',n,'user_id,test_id');S.fort=S.fort.filter(x=>!(x.user_id===S.me.id&&x.test_id===tid)).concat(n)}catch(e){}},800);
+}
+async function setFortZeigen(on){
+  S.fortZ=on;
+  const mine=S.fort.filter(x=>x.user_id===S.me.id);mine.forEach(x=>x.zeigen=on);
+  try{if(mine.length)await api.upsert('fortschritt',mine.map(x=>({user_id:x.user_id,test_id:x.test_id,prozent:x.prozent,lektionen:x.lektionen,karten:x.karten,serie:x.serie,serie_bis:x.serie_bis,zeigen:on,updated_at:new Date().toISOString()})),'user_id,test_id');
+    else S.tests.forEach(t=>syncFort(t.id));toast(on?'Die Klasse sieht jetzt deinen Fortschritt.':'Dein Fortschritt ist jetzt verborgen.')}catch(e){toast(errText(e))}
+}
+// Serie gilt nur, wenn zuletzt heute oder gestern gelernt wurde.
+const serieOf=r=>{if(!r||!r.serie||!r.serie_bis)return 0;const d=today();d.setDate(d.getDate()-1);return String(r.serie_bis)>=ymd(d)?r.serie:0};
+function klasseOf(tid){
+  const ok=new Set(S.profiles.filter(p=>p.approved).map(p=>p.id));
+  const rows=S.fort.filter(x=>x.test_id===tid&&x.user_id!==S.me.id&&ok.has(x.user_id)&&x.zeigen!==false).concat(myFort(tid));
+  return rows.sort((a,b)=>b.prozent-a.prozent||serieOf(b)-serieOf(a)||nameOf(S.profiles.find(p=>p.id===a.user_id)).localeCompare(nameOf(S.profiles.find(p=>p.id===b.user_id))));
+}
+function klasseAvg(tid){const L=klasseOf(tid).filter(x=>x.user_id!==S.me.id);return L.length?Math.round(L.reduce((a,x)=>a+x.prozent,0)/L.length):null}
+// Kleine Vorschau auf der Start-Seite: Gesichter der Klasse und dein Platz.
+function kTeaser(tid){
+  if(!progOf(tid).total&&klasseOf(tid).length<2)return '';
+  const L=klasseOf(tid),me=L.findIndex(x=>x.user_id===S.me.id),av=klasseAvg(tid),h='#/test/'+encodeURIComponent(tid)+'/klasse';
+  const faces=L.slice(0,4).map(x=>{const nm=nameOf(S.profiles.find(p=>p.id===x.user_id));return `<span class="avi${x.user_id===S.me.id?' du':''}">${esc(nm.slice(0,1).toUpperCase())}</span>`}).join('');
+  return `<a class="kteaser" href="${h}"><span class="kfaces" aria-hidden="true">${faces}</span><span class="kt"><b>Wo steht die Klasse?</b><span>${L.length>1?`Du bist auf Platz ${me+1} von ${L.length}${av!=null?` · Schnitt ${av} %`:''}`:'Noch bist du allein am Berg.'}</span></span><span class="chevr" aria-hidden="true">→</span></a>`;
+}
+/* Der Berg: unten Start (0 %), oben der Test (100 %). Alle stehen links und rechts vom Weg auf der Höhe ihres Fortschritts. */
+const BERG_H=1500,BERG_PAD=150;
+const bergY=p=>BERG_PAD+(100-p)/100*(BERG_H-2*BERG_PAD);           // px von oben
+const bergX=y=>50+14*Math.sin(y/230);                                  // Weg in % der Breite
+function viewKlasse(t){
+  const L=klasseOf(t.id),me=L.find(x=>x.user_id===S.me.id),rank=L.indexOf(me)+1,av=klasseAvg(t.id);
+  // Weg als SVG (Breite 100, Höhe BERG_H)
+  let d='';for(let y=BERG_H-BERG_PAD/2;y>bergY(100);y-=20)d+=(d?'L':'M')+bergX(y).toFixed(2)+' '+y;d+='L'+bergX(bergY(100)).toFixed(2)+' '+bergY(100);
+  const yMe=bergY(me.prozent);
+  const path=`<svg class="bweg" viewBox="0 0 100 ${BERG_H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
+  const marks=[25,50,75].map(p=>{const y=bergY(p);return `<span class="bmark" style="top:${y}px;left:${bergX(y)}%">${p} %</span>`}).join('');
+  // Plätze verteilen: abwechselnd links/rechts, bei Gedränge weiter nach außen.
+  const last={},pos=[];
+  L.slice().sort((a,b)=>(a.user_id===S.me.id?-1:b.user_id===S.me.id?1:0)).forEach((x,i)=>{
+    const y=bergY(x.prozent);let slot=null;
+    for(let k=0;k<8&&slot==null;k++){const side=(k+i)%2?-1:1,lane=Math.floor(k/2),key=side+':'+lane;const ys=last[key]||(last[key]=[]);if(ys.every(v=>Math.abs(v-y)>=(x.user_id===S.me.id?90:78))&&(!lane||true)){slot={side,lane};ys.push(y)}}
+    if(!slot)slot={side:i%2?-1:1,lane:4};
+    pos.push({x,y,...slot});
+  });
+  const people=pos.map(({x,y,side,lane})=>{const p=S.profiles.find(q=>q.id===x.user_id),nm=nameOf(p),du=x.user_id===S.me.id,f=serieOf(x),off=52+lane*78;
+    return `<div class="bp${du?' du':''}${side<0?' l':' r'}" ${du?'id="bergMe" ':''}style="top:${y}px;left:clamp(46px,calc(${bergX(y).toFixed(2)}% ${side<0?'-':'+'} ${off}px),calc(100% - 46px))" title="${esc(nm)}: ${x.prozent} %"><span class="avi">${esc(nm.slice(0,1).toUpperCase())}</span><b>${du?'Du':esc(nm)}</b><small>${x.prozent} %${f?` · ${FLAME}${f}`:''}</small></div>`}).join('');
+  const yTop=bergY(100);
+  return `<div class="bhead"><h2 class="lh2">Wo steht die Klasse?</h2><p class="hint">${L.length>1?`Platz ${rank} von ${L.length}${av!=null?` · Klasse im Schnitt ${av} %`:''}. Scroll nach oben, da sind die, die schon weiter sind.`:'Noch hat sonst niemand angefangen. Du bist die oder der Erste!'}</p></div>
+  <div class="berg" style="height:${BERG_H}px">${path}
+    <div class="bziel" style="top:${yTop}px;left:${bergX(yTop)}%"><span class="bflag" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><b>${esc(t.subject)} ${esc(t.kind)}</b><small>${shortDate(t.date)} · 100 %</small></div>
+    ${marks}
+    <div class="bstart" style="top:${bergY(0)}px;left:${bergX(bergY(0))}%">Start</div>
+    ${people}
+  </div>
+  ${fortZeigen()?'':'<p class="hint">Dein Fortschritt ist für die anderen verborgen (Einstellungen).</p>'}`;
 }
 
 /* Als Nächstes: fällige Karten, nächste Lektion, Fehler, Simulation */
@@ -563,8 +632,8 @@ function startAsk(rid){
 /* Ansicht */
 function lnav(tid,cur){
   const T='#/test/'+encodeURIComponent(tid),hasTh=themenOf(tid).length||matsOf(tid).length,hasU=inhOf(tid,'karte').length||fragenOf(tid).length,hasS=fragenOf(tid).length>=3;
-  const I={start:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',themen:'<path d="M4 5h16M4 12h16M4 19h10"/>',ueben:'<rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a1 1 0 0 1 1 1v12"/>',sim:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'};
-  const L=[['start','Start',T],hasTh&&['themen','Themen',T+'/themen'],hasU&&['ueben','Üben',T+'/ueben'],hasS&&['sim','Testsimulation',T+'/sim']].filter(Boolean);
+  const I={start:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',themen:'<path d="M4 5h16M4 12h16M4 19h10"/>',ueben:'<rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a1 1 0 0 1 1 1v12"/>',sim:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',klasse:'<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M9 10V4l4 2-4 2"/>'};
+  const L=[['start','Start',T],hasTh&&['themen','Themen',T+'/themen'],hasU&&['ueben','Üben',T+'/ueben'],hasS&&['sim','Testsimulation',T+'/sim'],(progOf(tid).total||klasseOf(tid).length>1)&&['klasse','Klasse',T+'/klasse']].filter(Boolean);
   return `<nav class="lnav" aria-label="Lernbereich">${L.map(([k,l,h])=>`<a href="${h}"${cur===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${k==='sim'?'<span class="lg">Testsimulation</span><span class="mo">Simulation</span>':l}</span></a>`).join('')}</nav>`;
 }
 function viewTest(v,id,tab,a1,a2){
@@ -582,11 +651,14 @@ function viewTest(v,id,tab,a1,a2){
   else if(tab==='ueben')body=viewUeben(t,a1,a2);
   else if(tab==='sim')body=viewSim(t);
   else if(tab==='stelle')body=viewStelle(t,a1);
+  else if(tab==='klasse')body=viewKlasse(t);
   else body=viewLStart(t);
   v.innerHTML=(tab==='lektion'?`<section class="lhead slim"><div class="wrap narrow">${lnav(id,cur)}</div></section>`:head)+`<section class="band lbody"><div class="wrap narrow">${body}</div></section>`;
   if(tab==='ueben'&&a1==='quiz'&&String(a2||'').startsWith('alt:')){renderQuizSel();renderPlayer()}
   if(tab==='lektion'&&a2&&/^p\d+$/.test(a2)){const el=$('para-'+a2);if(el){el.classList.add('hit');setTimeout(()=>el.scrollIntoView({behavior:smooth(),block:'center'}),60)}}
   if(tab==='sim')tickSim();
+  if(tab==='klasse')requestAnimationFrame(()=>{const m=$('bergMe');if(m)m.scrollIntoView({block:'center'})});
+  syncFort(id);
 }
 function thCard(t,th){
   const pr=thProg(t.id,th.id),c=thCol(th.id),due=dueOf(t.id,th.id).length;
@@ -603,6 +675,7 @@ function viewLStart(t){
   </div>
   ${quick.length?`<div class="quick">${quick.map(([l,h])=>`<a href="${esc(h)}">${esc(l)}</a>`).join('')}</div>`:''}
   ${ths.length?`<h2 class="lh2">Themen</h2><div class="thgrid">${ths.map(th=>thCard(t,th)).join('')}</div>`:''}
+  ${kTeaser(t.id)}
   ${kiBox(t.id)}`;
 }
 function kiBox(id){
@@ -1064,11 +1137,11 @@ function lernListe(id){
 
 /* ---------- Laden ---------- */
 async function loadAll(){
-  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos']];
+  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos'],['fortschritt','updated_at']];
   const r=await Promise.all(T.map(([t,o])=>api.all(t,o).catch(e=>{console.warn('Laden fehlgeschlagen:',t,e);return []})));
   [S.profiles,S.tests,S.materials,S.quizzes,S.results,S.posts,S.comments,S.votes]=r;
   S.settings=Object.fromEntries((r[8]||[]).map(x=>[x.key,x.value]));
-  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];await pushInit();
+  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];S.fort=r[14]||[];await pushInit();
   const me=S.profiles.find(p=>p.id===(S.me&&S.me.id));if(me)S.me=me;
   const paths=S.materials.map(x=>x.storage_path).filter(Boolean);
   S.urls=paths.length?await api.urls(paths).catch(()=>({})):{};
@@ -1198,7 +1271,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='atab'){S.authTab=id;renderAuth()}
-  else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.abos=[];S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];S.lern=[];S.sim=null;S.kz=null;S.pq=null;S.askRef=null;stopSim();document.body.classList.remove('lock');location.hash='';start()}
+  else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.abos=[];S.fort=[];S.fortZ=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];S.lern=[];S.sim=null;S.kz=null;S.pq=null;S.askRef=null;stopSim();document.body.classList.remove('lock');location.hash='';start()}
   else if(a==='recheck')start(true);
   else if(a==='ask')startAsk(b.dataset.ref);
   else if(a==='askn'){const w=b.closest('.ask'),nx=w&&w.nextElementSibling;if(nx&&nx.classList.contains('askl')){nx.remove();b.setAttribute('aria-expanded','false')}else if(w){w.insertAdjacentHTML('afterend',askList(b.dataset.ref));b.setAttribute('aria-expanded','true')}}
@@ -1265,7 +1338,7 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;if(document.querySelector('.dz.open')){unzoomDay();return}const w=document.querySelector('.hq.max');if(w){const b=w.querySelector('[data-act="hqmax"]');if(b)b.click()}});
 let erT=0;
 document.addEventListener('input',e=>{const lid=e.target.dataset&&e.target.dataset.erkl;if(!lid)return;const tid=e.target.dataset.test,v=e.target.value;clearTimeout(erT);erT=setTimeout(()=>{myLs(tid).erkl[lid]=v;saveLs(tid)},700)});
-document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.pref)savePrefs({[d.pref]:e.target.checked});if(d.part)pushArt(d.part,e.target.checked)});
+document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.pref)savePrefs({[d.pref]:e.target.checked});if(d.part)pushArt(d.part,e.target.checked);if(d.fortz)setFortZeigen(e.target.checked)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('sheet');if(d&&!d.hidden)d.hidden=true;document.querySelectorAll('.bpan:not([hidden]),.pdrop:not([hidden])').forEach(x=>x.hidden=true)}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('qdet'))S.qOpen=e.target.open},true);
 document.addEventListener('reset',e=>{const f=e.target;if(f.id==='fQuiz')setTimeout(()=>{f.dataset.id='';const h=$('fQuizH');if(h)h.textContent='Quiz anlegen'},0)});

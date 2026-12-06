@@ -437,3 +437,29 @@ grant execute on function public.push_geheimnis(text) to service_role;
 --     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret',
 --       (select decrypted_secret from vault.decrypted_secrets where name = 'lernplan_cron')),
 --     body := '{"art":"erinnerung"}'::jsonb) $$);
+
+-- ---------- Fortschritt der Klasse ("Wie weit sind die anderen?") ---------
+-- Nur eine kleine Zusammenfassung pro Person und Test. Der Lernstand selbst bleibt privat.
+-- zeigen = false: nur man selbst (und der Admin) sieht die Zeile.
+create table if not exists public.fortschritt (
+  user_id    uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  test_id    uuid not null references public.tests(id) on delete cascade,
+  prozent    int  not null default 0 check (prozent between 0 and 100),
+  lektionen  int  not null default 0 check (lektionen between 0 and 10000),
+  karten     int  not null default 0 check (karten between 0 and 10000),
+  serie      int  not null default 0 check (serie between 0 and 10000),
+  serie_bis  date,
+  zeigen     boolean not null default true,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, test_id)
+);
+alter table public.fortschritt enable row level security;
+drop policy if exists fortschritt_lesen on public.fortschritt;
+create policy fortschritt_lesen on public.fortschritt for select to authenticated
+  using (user_id = auth.uid() or public.is_admin() or (zeigen and public.is_approved()));
+drop policy if exists fortschritt_schreiben on public.fortschritt;
+create policy fortschritt_schreiben on public.fortschritt for insert to authenticated with check (public.is_approved() and user_id = auth.uid());
+drop policy if exists fortschritt_aendern on public.fortschritt;
+create policy fortschritt_aendern on public.fortschritt for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists fortschritt_loeschen on public.fortschritt;
+create policy fortschritt_loeschen on public.fortschritt for delete to authenticated using (user_id = auth.uid());
