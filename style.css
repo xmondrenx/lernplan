@@ -997,3 +997,5 @@ body.kifull .kipage{padding-inline:max(12px,env(safe-area-inset-left))}
 /* Ladescreen deckt alles ab, auch unten am iPhone, und die Seite darunter scrollt nicht */
 .boot{z-index:9999;bottom:-200px;padding-bottom:200px;top:-100px;padding-top:100px}
 body:has(#boot:not(.out)){overflow:hidden}
+/* Solange der Ladescreen da ist, ist die Seite darunter unsichtbar (kein Durchblitzen am iPhone) */
+body:has(#boot:not(.out)) #app{visibility:hidden}
