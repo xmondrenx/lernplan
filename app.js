@@ -1432,8 +1432,8 @@ async function start(force){
 }
 /* Ladescreen: liegt über der Seite, bleibt mindestens 2,5 Sekunden und blendet dann aus. */
 const BOOT_T=Date.now();
-function showBoot(){if(!$('boot')){const d=document.createElement('div');d.innerHTML='<div class="boot" id="boot" role="status" aria-label="Lernplan lädt"><svg class="blogo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="25" rx="7" fill="#ec9238"/><rect x="8.5" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><rect x="20" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><path class="bchk" d="M10 20.5l4.2 4.2L22.5 16" fill="none" stroke="#0a0b12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Lernplan</b><span class="bbar"><i></i></span></div>';document.body.appendChild(d.firstChild)}}
-function hideBoot(){const b=$('boot');if(!b||b.dataset.out)return;b.dataset.out=1;setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),450)},Math.max(0,2500-(Date.now()-BOOT_T)))}
+function showBoot(){if(S.bootDone)return;if(!$('boot')){const d=document.createElement('div');d.innerHTML='<div class="boot" id="boot" role="status" aria-label="Lernplan lädt"><svg class="blogo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="25" rx="7" fill="#ec9238"/><rect x="8.5" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><rect x="20" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><path class="bchk" d="M10 20.5l4.2 4.2L22.5 16" fill="none" stroke="#0a0b12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Lernplan</b><span class="bbar"><i></i></span></div>';document.body.appendChild(d.firstChild)}}
+function hideBoot(){S.bootDone=true;const b=$('boot');if(!b||b.dataset.out)return;b.dataset.out=1;setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),450)},Math.max(0,2500-(Date.now()-BOOT_T)))}
 setTimeout(hideBoot,9000);
 
 /* ---------- Mitteilungen (Glocke) ----------
