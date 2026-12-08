@@ -9,7 +9,7 @@ Pro Test gibt es eine Datei `tests/<test-kurzname>.json`. Sie ist die Quelle fü
 - Dazu pro Thema **Fragen** (Quiz, Testsimulation) und **Karteikarten** (Leitner: 0, 1, 3, 7, 14, 30 Tage).
 - Je nach Testart verschiebt sich das Gewicht:
   - Schularbeit oder Test: Lektionen und Fragen, ein paar Karten für Begriffe.
-  - Vokabeltest: vor allem Karteikarten (Vorderseite Wort, Rückseite Übersetzung), wenige kurze Lektionen.
+  - Vokabeltest: Karteikarten in beide Richtungen (`.k<n>e` Englisch vorne, `.k<n>d` Deutsch vorne), pro Abschnitt ein Thema mit Schreiben-Spiel und Memory, dazu Quiz-Fragen und eine Blitzrunde. Beispiel: `tests/englisch-unit3-4.json`.
   - Referat oder Abgabe: kurze Lektionen mit Checkliste im Text, kaum Fragen.
 - Lernvideos: Bei der Lektion `video` setzen (YouTube-Link mit https:// oder die id eines hochgeladenen Videos aus `materials`).
 - Tabs ohne Inhalt werden ausgeblendet. Für die Testsimulation braucht es mindestens 3 Fragen.
@@ -56,6 +56,7 @@ Kleine Spiele zum Üben, `daten.art` bestimmt das Spiel. Erscheinen unter Üben,
 - `sortieren`: `{"art":"sortieren","gruppen":["Chemisch","Physikalisch"],"items":[["Eis schmilzt",1,"Erklärung"], …]}` (Gruppe als Index ab 0, bis 6 Gruppen).
 - `gleichung` (Reaktionsgleichungen ausgleichen): `{"art":"gleichung","aufgaben":[{"name":"…","links":["H2","O2"],"rechts":["H2O"],"loesung":[2,1,2],"tipp":"…"}]}`. `check.mjs` prüft, dass die Lösung aufgeht.
 - `atom` (Atom-Baukasten): `{"art":"atom","aufgaben":[{"z":8,"a":17,"l":-2}]}` (Ordnungszahl, Massenzahl, Ladung).
+- `tippen` (Schreiben, für Vokabeln): `{"art":"tippen","richtung":"beide"|"de-en"|"en-de","runde":10,"paare":[["to go cold turkey","einen kalten Entzug machen"], …]}`. Prüfung tolerant: Groß/Klein, „to“, Klammern, „a / b“ als Alternativen, kleine Tippfehler. Falsche kommen am Ende der Runde nochmal.
 - `blitz` (60 Sekunden Richtig/Falsch): `{"art":"blitz","aussagen":[["Aussage",1,"Erklärung"], …]}` (1 = stimmt, 0 = stimmt nicht).
 `text` ist die kurze Anleitung, `titel` der Name. Ohne `thema` steht das Spiel ganz oben bei Üben.
 

@@ -9,15 +9,54 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-// NUR kostenlose Modelle, der Reihe nach probiert. Änderbar über das Secret OPENROUTER_MODELLE (durch Komma getrennt).
-// Erlaubt sind ausschließlich Modelle mit ":free" am Ende und der Gratis-Router "openrouter/free".
-// Alles andere wird ignoriert, damit nie Kosten entstehen.
-const STANDARD = ['google/gemma-4-31b-it:free', 'openrouter/free', 'nvidia/nemotron-3-ultra-550b-a55b:free'];
+// NUR kostenlose Modelle. Die Liste kommt live von OpenRouter (/api/v1/models): nur Modelle mit ":free"
+// UND Preis 0 für Eingabe und Ausgabe. Ist eins nicht mehr gratis, fällt es automatisch raus.
+// Antwortet ein Modell nicht (ausgelastet, entfernt), wird es kurz gesperrt und das nächste Gratis-Modell probiert.
+const STANDARD = ['openrouter/free'];
 const istGratis = (m: string) => /:free$/.test(m) || m === 'openrouter/free';
-const gewaehlt = (Deno.env.get('OPENROUTER_MODELLE') || '').split(',').map((s) => s.trim()).filter(istGratis);
-const MODELLE = (gewaehlt.length ? gewaehlt : STANDARD).slice(0, 3);
+// Bevorzugte Familien (gut auf Deutsch), danach nach Kontextlänge.
+const VORZUG = ['google/gemma-4-31b', 'nvidia/nemotron-3-ultra', 'deepseek/', 'meta-llama/llama-4', 'qwen/', 'mistralai/', 'openai/gpt-oss', 'google/gemma', 'meta/', 'nvidia/nemotron-3.5-super', 'z-ai/', 'moonshotai/'];
+// Kleine oder spezielle Modelle taugen nicht zum Erklären.
+const AUS = /^~|toolcall|[-/][1-4](\.\d)?b\b|nano|lightning|tiny|mini\b|guard|embed|vision-only/i;
 // Zusätzliche Sicherung bei OpenRouter: Höchstpreis 0 $, also nie ein bezahlter Anbieter.
 const NUR_GRATIS = { max_price: { prompt: 0, completion: 0 }, allow_fallbacks: true };
+let liste = { zeit: 0, ids: [] as string[] };
+const gesperrt = new Map<string, number>();
+type Modell = { id: string; context_length?: number; pricing?: Record<string, unknown>; architecture?: { output_modalities?: string[] } };
+async function gratisModelle(): Promise<string[]> {
+  if (Date.now() - liste.zeit < 30 * 60e3 && liste.ids.length) return liste.ids;
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/models');
+    const d = await r.json();
+    const rang = (id: string) => { const i = VORZUG.findIndex((v) => id.startsWith(v)); return i < 0 ? 99 : i; };
+    const ids = ((d?.data || []) as Modell[])
+      .filter((m) => /:free$/.test(m.id) && !AUS.test(m.id) && Number(m.pricing?.prompt) === 0 && Number(m.pricing?.completion) === 0 &&
+        Number(m.pricing?.request || 0) === 0 && (m.architecture?.output_modalities || ['text']).includes('text') && (m.context_length || 0) >= 16000)
+      .sort((a, b) => rang(a.id) - rang(b.id) || (b.context_length || 0) - (a.context_length || 0))
+      .map((m) => m.id);
+    if (ids.length) liste = { zeit: Date.now(), ids };
+  } catch { /* alte Liste behalten */ }
+  return liste.ids.length ? liste.ids : STANDARD;
+}
+
+// Schlüssel: Secret OPENROUTER_API_KEY oder, falls nicht gesetzt, aus dem Supabase Vault (lernplan_openrouter).
+let vaultKey = '';
+async function openrouterKey(): Promise<string> {
+  const env = Deno.env.get('OPENROUTER_API_KEY');
+  if (env) return env;
+  if (vaultKey) return vaultKey;
+  const dienst = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  if (!dienst) return '';
+  const admin = createClient(Deno.env.get('SUPABASE_URL') || '', dienst, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data } = await admin.rpc('push_geheimnis', { n: 'lernplan_openrouter' });
+  vaultKey = String(data || '');
+  return vaultKey;
+}
+
+const SEITE = 'So funktioniert die Website „Lernplan“: Startseite mit Klausurplan (Kalender) und anstehenden Tests. ' +
+  'Pro Test gibt es einen Lernbereich mit den Reitern Start (Als Nächstes, Fortschritt), Themen (Lernpfad mit Lektionen: Lesen, Selbst erklären, Mini-Check), ' +
+  'Üben (Karteikarten nach Leitner, Quiz, Spiele wie Memory, Schreiben, Blitzrunde), Simulation (Testsimulation mit Note 1 bis 5) und Klasse (Berg mit dem Fortschritt der anderen). ' +
+  'Dazu ein Forum für Fragen, Mitteilungen (Glocke, Push aufs Handy nach „Zum Homebildschirm“), Einstellungen und diesen KI-Reiter.';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -58,36 +97,62 @@ Deno.serve(async (req) => {
   }
   const art = body.art === 'quiz' ? 'quiz' : 'frage';
   const testId = String(body.test_id || '');
-  if (!/^[0-9a-f-]{36}$/i.test(testId)) return fehler(400, 'Der Test fehlt.');
+  const mitTest = /^[0-9a-f-]{36}$/i.test(testId);
+  if (!mitTest && art === 'quiz') return fehler(400, 'Der Test fehlt.');
+  const themaId = /^[a-z0-9][a-z0-9_.-]{0,79}$/.test(String(body.thema_id || '')) ? String(body.thema_id) : '';
+  const inhaltId = /^[a-z0-9][a-z0-9_.-]{0,119}$/.test(String(body.inhalt_id || '')) ? String(body.inhalt_id) : '';
 
   if (art === 'quiz') {
     const { data: admin } = await sb.rpc('is_admin');
     if (admin !== true) return fehler(403, 'Quiz-Vorschläge gibt es nur für Admins.');
   }
 
-  const key = Deno.env.get('OPENROUTER_API_KEY');
+  const key = await openrouterKey();
   if (!key) return fehler(503, 'Die KI ist noch nicht eingerichtet. Admin: OpenRouter-Schlüssel in Supabase eintragen (siehe ANLEITUNG.md).');
 
   // Tageslimit: zählt diese Anfrage. -1 = nicht freigeschaltet, -2 = Limit erreicht.
   const { data: rest, error: limitFehler } = await sb.rpc('ki_anfrage');
   if (limitFehler) return fehler(500, 'Das KI-Limit konnte nicht geprüft werden.');
   if (rest === -1) return fehler(403, 'Dein Konto ist noch nicht freigeschaltet.');
-  if (rest === -2) return fehler(429, 'Du hast heute schon 10 KI-Fragen gestellt. Morgen geht es weiter.');
+  if (rest === -2) return fehler(429, 'Du hast heute schon 30 KI-Fragen gestellt. Morgen geht es weiter.');
 
-  // Teststoff laden: Thema, "Was drankommt" und die Texte des Admins (gekürzt).
-  const { data: test } = await sb.from('tests').select('subject, kind, title, topics').eq('id', testId).maybeSingle();
-  if (!test) return fehler(404, 'Diesen Test gibt es nicht.');
-  const { data: texte } = await sb.from('materials').select('title, body')
-    .eq('test_id', testId).eq('kind', 'text').order('created_at');
-  let stoff = '';
-  for (const t of texte || []) {
-    const s = `\n### ${t.title}\n${t.body || ''}\n`;
-    if (stoff.length + s.length > 12000) break;
-    stoff += s;
+  // Kontext: alle Tests (Überblick), dazu der gewählte Test mit Themen und Lerninhalten (gekürzt).
+  const heute = new Date().toISOString().slice(0, 10);
+  const { data: alle } = await sb.from('tests').select('id, subject, kind, title, date, topics').gte('date', heute).order('date').limit(30);
+  const uebersicht = (alle || []).map((t) => `- ${t.date}: ${t.subject} ${t.kind} „${t.title}“` +
+    (Array.isArray(t.topics) && t.topics.length ? ` (${t.topics.slice(0, 6).join(', ')})` : '')).join('\n');
+  let kontext = `Heute ist ${heute}.\n${SEITE}\n\nAnstehende Tests:\n${uebersicht || '- keine eingetragen'}`;
+  if (mitTest) {
+    const { data: test } = await sb.from('tests').select('subject, kind, title, date, topics').eq('id', testId).maybeSingle();
+    if (!test) return fehler(404, 'Diesen Test gibt es nicht.');
+    const { data: ths } = await sb.from('themen').select('id, titel').eq('test_id', testId).order('reihenfolge');
+    const thema = (ths || []).find((t) => t.id === themaId);
+    const themen = (Array.isArray(test.topics) ? test.topics : []).map((x: string) => `- ${x}`).join('\n');
+    kontext += `\n\nGEWÄHLTER TEST\nFach: ${test.subject}\nArt: ${test.kind}\nTitel: ${test.title}\nDatum: ${test.date}\nWas drankommt:\n${themen || '- (nicht angegeben)'}` +
+      `\nThemen im Lernbereich: ${(ths || []).map((t) => t.titel).join('; ') || 'keine'}`;
+    if (thema) kontext += `\n\nDie Person ist gerade beim Thema „${thema.titel}“. Beziehe dich vor allem darauf.`;
+    let q = sb.from('inhalte').select('id, typ, titel, text, daten, thema_id').eq('test_id', testId).neq('typ', 'spiel').order('reihenfolge').limit(1500);
+    if (thema) q = q.eq('thema_id', thema.id);
+    const { data: inh } = await q;
+    const I = inh || [];
+    const zeile = (x: { id: string; typ: string; titel: string; text: string; daten: Record<string, unknown> }) => {
+      const d = x.daten || {};
+      if (x.typ === 'karte') return `- ${x.text} = ${d.rueckseite || ''}`;
+      if (x.typ === 'frage') { const a = Array.isArray(d.antworten) ? d.antworten : []; return `- Frage: ${x.text} Antwort: ${a[Number(d.richtig)] ?? ''}`; }
+      if (x.typ === 'lektion') return `\n### ${x.titel}\n${x.text}`;
+      return `- ${x.titel ? x.titel + ': ' : ''}${x.text}`;
+    };
+    const gezielt = I.find((x) => x.id === inhaltId);
+    let stoff = gezielt ? `\nDARUM GEHT ES GERADE:${zeile(gezielt)}\n` : '';
+    // Karten in einer Richtung reichen (Vokabeln haben beide Richtungen).
+    const karten = I.filter((x) => x.typ === 'karte' && !/\.k\d+d$/.test(x.id));
+    for (const teil of [I.filter((x) => x.typ === 'lektion' || x.typ === 'aussage'), karten, I.filter((x) => x.typ === 'frage')]) {
+      for (const x of teil) { const z = zeile(x) + '\n'; if (stoff.length + z.length > 16000) break; stoff += z; }
+    }
+    const { data: texte } = await sb.from('materials').select('title, body').eq('test_id', testId).eq('kind', 'text').order('created_at');
+    for (const t of texte || []) { const z = `\n### ${t.title}\n${t.body || ''}\n`; if (stoff.length + z.length > 20000) break; stoff += z; }
+    if (stoff) kontext += `\n\nLernstoff:\n${stoff}`;
   }
-  const themen = (Array.isArray(test.topics) ? test.topics : []).map((x: string) => `- ${x}`).join('\n');
-  const kontext = `Fach: ${test.subject}\nArt: ${test.kind}\nThema: ${test.title}\nWas drankommt:\n${themen || '- (nicht angegeben)'}` +
-    (stoff ? `\n\nLernmaterial (Texte):${stoff}` : '');
 
   let messages: { role: string; content: string }[];
   if (art === 'quiz') {
@@ -116,39 +181,53 @@ Deno.serve(async (req) => {
     messages = [
       {
         role: 'system',
-        content: 'Du bist ein freundlicher, geduldiger Lernhelfer für Schülerinnen und Schüler. Antworte auf Deutsch, kurz und verständlich ' +
-          '(meist unter 150 Wörtern), gern mit einem Beispiel. Bleib beim Schulstoff dieses Tests. Erklär den Lösungsweg, statt nur Ergebnisse zu nennen. ' +
-          'Wenn du dir unsicher bist, sag es. Frag nie nach persönlichen Daten.\n\n' + kontext,
+        content: 'Du bist der KI-Lernhelfer der Website „Lernplan“ einer Schulklasse. Antworte auf Deutsch, kurz und verständlich ' +
+          '(meist unter 180 Wörtern), gern mit Beispiel. Nutze den Lernstoff unten; sag, wenn etwas nicht drin steht. Erklär den Lösungsweg, statt nur Ergebnisse zu nennen. ' +
+          'Wenn die Person abgefragt werden will: stell eine Frage nach der anderen und warte auf die Antwort. ' +
+          'Fragen zur Website beantwortest du mit dem Wissen unten. Wenn du dir unsicher bist, sag es. Frag nie nach persönlichen Daten. Keine Tabellen.\n\n' + kontext,
       },
       ...verlauf,
       { role: 'user', content: frage },
     ];
   }
 
-  let r: Response;
-  try {
-    r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': req.headers.get('origin') || 'https://xmondrenx.github.io',
-        'X-Title': 'Lernplan',
-      },
-      body: JSON.stringify({ models: MODELLE, provider: NUR_GRATIS, messages, max_tokens: art === 'quiz' ? 1800 : 700, temperature: art === 'quiz' ? 0.5 : 0.4 }),
-    });
-  } catch {
-    return fehler(502, 'Die KI ist gerade nicht erreichbar. Versuch es später nochmal.');
+  // Gratis-Modelle der Reihe nach probieren (je 3 auf einmal, OpenRouter wechselt innerhalb selbst).
+  const alleModelle = await gratisModelle();
+  const frei = alleModelle.filter((m) => (gesperrt.get(m) || 0) < Date.now());
+  const reihe = (frei.length ? frei : alleModelle).slice(0, 12);
+  if (!reihe.includes('openrouter/free')) reihe.push('openrouter/free');
+  let r: Response | null = null, grund = '';
+  for (let i = 0; i < reihe.length && i < 13; i += 3) {
+    const gruppe = reihe.slice(i, i + 3);
+    try {
+      r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${key}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': req.headers.get('origin') || 'https://xmondrenx.github.io',
+          'X-Title': 'Lernplan',
+        },
+        body: JSON.stringify({ models: gruppe, provider: NUR_GRATIS, reasoning: { effort: 'low', exclude: true }, messages, max_tokens: art === 'quiz' ? 2500 : 1500, temperature: art === 'quiz' ? 0.5 : 0.4 }),
+      });
+    } catch {
+      r = null; continue;
+    }
+    if (r.status === 401 || r.status === 403) return fehler(502, 'Der OpenRouter-Schlüssel stimmt nicht. Admin: Schlüssel prüfen.');
+    if (r.ok) {
+      const probe = await r.clone().json().catch(() => null);
+      if (String(probe?.choices?.[0]?.message?.content || '').trim()) break;
+      grund = 'leere Antwort';
+    } else {
+      const info = await r.clone().json().catch(() => null);
+      grund = String(info?.error?.message || r.status).slice(0, 200);
+    }
+    // Diese Modelle 15 Minuten auslassen (ausgelastet, nicht mehr gratis oder entfernt).
+    for (const m of gruppe) if (m !== 'openrouter/free') gesperrt.set(m, Date.now() + 15 * 60e3);
+    if (r.status === 402) liste.zeit = 0; // Liste neu laden
+    r = null;
   }
-  if (r.status === 401 || r.status === 403) return fehler(502, 'Der OpenRouter-Schlüssel stimmt nicht. Admin: Schlüssel in Supabase prüfen.');
-  if (r.status === 402) return fehler(502, 'OpenRouter verlangt Guthaben. Admin: bei OpenRouter das Konto prüfen.');
-  if (r.status === 429) return fehler(429, 'Die kostenlose KI ist gerade ausgelastet oder für heute aufgebraucht. Versuch es später nochmal.');
-  if (!r.ok) {
-    // Grund von OpenRouter mitgeben (enthält nie den Schlüssel), z. B. Datenschutz-Einstellung im OpenRouter-Konto.
-    const info = await r.json().catch(() => null);
-    const grund = String(info?.error?.message || '').slice(0, 200);
-    return fehler(502, 'Die KI hat gerade ein Problem. Versuch es gleich nochmal.' + (grund ? ` (OpenRouter: ${grund})` : ''));
-  }
+  if (!r) return fehler(429, 'Die kostenlosen KI-Modelle sind gerade ausgelastet. Versuch es in einer Minute nochmal.' + (grund ? ` (${grund})` : ''));
 
   const d = await r.json().catch(() => null);
   const text = String(d?.choices?.[0]?.message?.content || '').trim();

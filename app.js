@@ -239,7 +239,7 @@ function renderNoProfile(){
 let lastView='';
 function shell(view){
   const pend=isAdmin()?S.profiles.filter(p=>!p.approved).length:0;
-  const nav=[['start','#/','Tests'],['forum','#/forum','Forum']];
+  const nav=[['start','#/','Tests'],['forum','#/forum','Forum'],['ki','#/ki','KI']];
   if(isAdmin())nav.push(['dashboard','#/dashboard','Dashboard']);
   else if(canUp())nav.push(['dashboard','#/dashboard','Hochladen']);
   const cur=view==='post'?'forum':view==='test'?'start':view;
@@ -265,6 +265,7 @@ function route(){
   else if(view==='forum')viewForum(v);
   else if(view==='post')viewPost(v,arg);
   else if(view==='einstellungen')viewSettings(v);
+  else if(view==='ki')viewKi(v,arg,arg2);
   else if(view==='dashboard'&&canUp())viewDash(v,arg||'tests',arg2);
   else viewStart(v);
   for(const k in drafts){const el=$(k);if(el&&!el.value)el.value=drafts[k]}
@@ -684,7 +685,7 @@ function kiBox(id){
   return `<details class="card kid" id="ki"><summary>KI-Lernhelfer</summary><div class="kibox"><div class="kilog" id="kilog" aria-live="polite">${kiLog(id)}</div>
     <div class="chips" aria-label="Vorschläge">${KI_SUG.map(s=>`<button class="chip" type="button" data-act="kisug" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <form id="fKi" class="kiform" data-test="${esc(id)}" autocomplete="off"><label class="sr" for="kiFrage">Deine Frage an die KI</label><textarea id="kiFrage" rows="2" maxlength="1000" required placeholder="Deine Frage …"></textarea><button class="btn">Fragen</button></form>
-    <p class="hint">Kann sich irren. 10 Fragen pro Tag.</p></div></details>`;
+    <p class="hint">Kann sich irren. 30 Fragen pro Tag. <a href="#/ki/${encodeURIComponent(id)}">Großer KI-Chat →</a></p></div></details>`;
 }
 function viewThemen(t){
   const ths=themenOf(t.id),all=matsOf(t.id);
@@ -696,7 +697,7 @@ function viewThema(t,thid){
   const th=thOf(thid);if(!th||th.test_id!==t.id)return '<p class="empty">Dieses Thema gibt es nicht mehr.</p>';
   const T='#/test/'+encodeURIComponent(t.id),c=thCol(thid),ls=myLs(t.id),L=lessonsOf(t.id,thid),nl=L.find(l=>!ls.lektionen[l.id]),pr=thProg(t.id,thid);
   const K=inhOf(t.id,'karte',thid),due=dueOf(t.id,thid).length,F=fragenOf(t.id,thid),fe=wrongOf(t.id,thid).length;
-  return `<div class="thhead" style="--c:${c}"><a class="back" href="${T}/themen">← Themen</a><div class="thh">${ring(pr.pct,c)}<div><h2>${esc(th.titel)}</h2><p class="hint">${pr.pct} % · ${pr.lDone} von ${L.length} Lektionen</p></div></div></div>
+  return `<div class="thhead" style="--c:${c}"><a class="back" href="${T}/themen">← Themen</a><div class="thh">${ring(pr.pct,c)}<div><h2>${esc(th.titel)}</h2><p class="hint">${pr.pct} % · ${pr.lDone} von ${L.length} Lektionen</p></div></div><a class="btn sm ghost kibtn" href="#/ki/${encodeURIComponent(t.id)}/${encodeURIComponent(thid)}">${KI_ICO}KI zu diesem Thema</a></div>
   ${L.length?`<ol class="path" style="--c:${c}">${L.map((l,i)=>{const d=!!ls.lektionen[l.id],nx=l===nl;return `<li class="${d?'done':nx?'nx':''}"><a href="${T}/lektion/${encodeURIComponent(l.id)}"><span class="pn">${d?'✓':i+1}</span><span class="pt"><b>${esc(l.titel||'Lektion '+(i+1))}</b><small>${d?'erledigt':nx?'als Nächstes':'offen'}</small></span></a></li>`}).join('')}</ol>`:''}
   ${nl?`<div class="row"><a class="btn hl" href="${T}/lektion/${encodeURIComponent(nl.id)}">${L.indexOf(nl)?'Weiter: ':'Starten: '}${esc(nl.titel||'Lektion')} →</a></div>`:''}
   ${K.length||F.length?`<h3 class="lh3">Üben zu ${esc(th.titel)}</h3><div class="tiles">
@@ -1074,7 +1075,7 @@ async function kiHelp(b){
     frage=`Lektion „${l.titel}“. So habe ich es erklärt: „${txt.slice(0,600)}“. Gib mir kurzes Feedback: Was stimmt, was fehlt oder ist falsch?`}
   else frage=`Erklär mir das einfacher, mit einem Beispiel: „${String(l.titel)}: ${parasOf(l.text).join(' ').slice(0,750)}“`;
   S.kiBusy='lern';b.disabled=true;box.innerHTML='<p class="hint">KI denkt nach …</p>';
-  try{const r=await api.ki({art:'frage',test_id:l.test_id,frage:frage.slice(0,1000)});box.innerHTML=`<div class="kim ai">${fmtAi(String(r&&r.text||'').trim()||'Keine Antwort.')}</div>`;
+  try{const r=await api.ki({art:'frage',test_id:l.test_id,thema_id:l.thema_id||undefined,inhalt_id:l.id,frage:frage.slice(0,1000)});box.innerHTML=`<div class="kim ai">${fmtAi(String(r&&r.text||'').trim()||'Keine Antwort.')}</div>`;
     if(r&&typeof r.rest==='number'&&r.rest>=0&&r.rest<=3)toast(r.rest?`Du hast heute noch ${r.rest} KI-${r.rest===1?'Frage':'Fragen'}.`:'Das war deine letzte KI-Frage für heute.')}
   catch(e){box.innerHTML='';toast(errText(e))}
   finally{S.kiBusy=false;if(b.isConnected)b.disabled=false}
@@ -1131,6 +1132,27 @@ function kiLog(id){
   const log=S.ki[id]||[];
   const items=log.map(m=>m.role==='user'?`<div class="kim me"><p>${esc(m.content)}</p></div>`:`<div class="kim ai">${fmtAi(m.content)}</div>`).join('');
   return (items||'<p class="hint">Wähl einen Vorschlag oder schreib deine Frage.</p>')+(S.kiBusy===id?'<div class="kim ai wait"><p>KI denkt nach …</p></div>':'');
+}
+/* KI-Reiter (#/ki[/<test>[/<thema>]]): kennt alle Tests, den Lernstoff und die Website */
+const KI_ICO='<svg class="kico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1-2.1-.9 2.1-.9z"/></svg>';
+function kiSave(){try{const o={};for(const k in S.ki)if(k.startsWith('ki:'))o[k]=S.ki[k].slice(-20);sessionStorage.setItem('lernplan-ki',JSON.stringify(o))}catch(e){}}
+function kiLoad(){if(S.kiGeladen)return;S.kiGeladen=1;try{const o=JSON.parse(sessionStorage.getItem('lernplan-ki')||'{}');for(const k in o)if(!S.ki[k])S.ki[k]=o[k]}catch(e){}}
+function viewKi(v,tid,thid){
+  kiLoad();
+  const t=S.tests.find(x=>x.id===tid)||null,ths=t?themenOf(t.id):[],th=ths.find(x=>x.id===thid)||null,key='ki:'+(t?t.id:'')+'|'+(th?th.id:'');
+  const ups=upcoming().slice(0,8);if(t&&!ups.includes(t))ups.unshift(t);
+  const sug=th?['Erklär mir das Thema einfach','Frag mich ab, eine Frage nach der anderen','Was sind die wichtigsten Punkte?','Gib mir eine Eselsbrücke']
+    :t?['Mach mir einen Lernplan bis zum Test','Frag mich ab, eine Frage nach der anderen','Was kommt beim Test dran?','Was ist am schwierigsten?']
+    :['Was steht als Nächstes an?','Wie lerne ich am besten für den nächsten Test?','Wie funktioniert die Seite?','Mach mir einen Plan für diese Woche'];
+  const href=(a,b)=>'#/ki'+(a?'/'+encodeURIComponent(a)+(b?'/'+encodeURIComponent(b):''):'');
+  v.innerHTML=`<section class="band"><div class="wrap narrow kipage"><div class="kihd"><h2>${KI_ICO}KI-Lernhelfer</h2>${(S.ki[key]||[]).length?`<button class="btn sm ghost" type="button" data-act="kineu" data-id="${esc(key)}">Neuer Chat</button>`:''}</div>
+  <div class="chips kictx" aria-label="Worüber?"><a class="chip" href="${href()}" aria-pressed="${!t}">Allgemein</a>${ups.map(x=>`<a class="chip" href="${href(x.id)}" aria-pressed="${t===x}">${esc(x.subject)}: ${esc(x.title)}</a>`).join('')}</div>
+  ${t&&ths.length?`<label class="kith"><span>Abschnitt</span><select id="kiThema" data-kith="${esc(t.id)}"><option value="">Ganzer Test</option>${ths.map(x=>`<option value="${esc(x.id)}"${th===x?' selected':''}>${esc(x.titel)}</option>`).join('')}</select></label>`:''}
+  <div class="card kibox kichat"><div class="kilog" id="kilog" aria-live="polite">${kiLog(key)}</div>
+    <div class="chips" aria-label="Vorschläge">${sug.map(q=>`<button class="chip" type="button" data-act="kisug" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+    <form id="fKi" class="kiform" data-key="${esc(key)}" data-test="${t?esc(t.id):''}" data-thema="${th?esc(th.id):''}" autocomplete="off"><label class="sr" for="kiFrage">Deine Frage an die KI</label><textarea id="kiFrage" rows="2" maxlength="1000" required placeholder="${th?'Frag etwas zu '+esc(th.titel)+' …':t?'Frag etwas zu '+esc(t.title)+' …':'Frag etwas zu Tests, Lernen oder der Seite …'}"></textarea><button class="btn hl">Fragen</button></form>
+    <p class="hint">Kennt ${t?'den Lernstoff von '+esc(t.title):'alle anstehenden Tests'} und die Seite. Kann sich irren. 30 Fragen pro Tag.</p></div></div></section>`;
+  const lg=$('kilog');if(lg)lg.scrollTop=lg.scrollHeight;
 }
 function paintKi(id){const el=$('kilog');if(el){el.innerHTML=kiLog(id);el.scrollTop=el.scrollHeight}}
 // Antwort aus dem KI-Quiz in das Format des Quiz-Formulars bringen (Code-Blöcke und Nummern weg).
@@ -1409,6 +1431,7 @@ function mitteilungen(){
   S.posts.forEach(p=>{if(p.author_id!==me)out.push({at:p.created_at,ic:'forum',t:`${uname(p.author_id)} fragt im Forum`,b:p.title,h:'#/post/'+encodeURIComponent(p.id)})});
   const mine=new Set(S.posts.filter(p=>p.author_id===me).map(p=>p.id)),myC=new Set(S.comments.filter(c=>c.author_id===me).map(c=>c.id));
   S.comments.forEach(c=>{if(c.author_id!==me&&(mine.has(c.post_id)||myC.has(c.parent_id)))out.push({at:c.created_at,ic:'reply',t:`${uname(c.author_id)} hat geantwortet`,b:c.body,h:'#/post/'+encodeURIComponent(c.post_id)})});
+  if(isAdmin())S.profiles.filter(p=>!p.approved).forEach(p=>out.push({at:p.created_at,ic:'konto',t:'Neues Konto wartet',b:`${nameOf(p)} möchte in den Lernplan`,h:'#/dashboard/konten'}));
   out.forEach(x=>x.neu=String(x.at)>seen);
   // Erinnerungen: Tests in den nächsten 3 Tagen (zählen einmal pro Tag als neu)
   const rem=upcoming().filter(t=>daysTo(t.date)<=3).map(t=>{const n=daysTo(t.date);return {at:t0+'T00:00:00',ic:'rem',t:n===0?`Heute: ${t.subject} ${t.kind}`:n===1?`Morgen: ${t.subject} ${t.kind}`:`In ${n} Tagen: ${t.subject} ${t.kind}`,b:t.title,h:testHref(t.id),neu:seen.slice(0,10)<t0,rem:true}});
@@ -1418,7 +1441,7 @@ function bellHtml(){
   const n=mitteilungen().filter(x=>x.neu).length;
   return `<div class="bell"><button class="bellb" type="button" data-act="bell" aria-expanded="false" aria-label="Mitteilungen${n?', '+n+' neu':''}">${BELL}${n?`<span class="badge">${n>9?'9+':n}</span>`:''}</button><div class="bpan" hidden></div></div>`;
 }
-const MIC={test:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>',mat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/></svg>',forum:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',reply:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/></svg>',rem:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg>'};
+const MIC={konto:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 21a8 8 0 0 1 13-6M19 14v6M16 17h6"/></svg>',test:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>',mat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/></svg>',forum:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',reply:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/></svg>',rem:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 3 2 6M19 3l3 3"/></svg>'};
 function bellPanel(){
   const L=mitteilungen();
   return `<div class="bph"><b>Mitteilungen</b>${pushState()==='an'?'':`<button type="button" class="btn sm" data-act="pushgo">Aufs Handy</button>`}</div>
@@ -1556,6 +1579,7 @@ document.addEventListener('click',e=>{
   else if(a==='mark')mark(id);
   else if(a==='upl')setProfile(id,{can_upload:b.dataset.v==='1'},b.dataset.v==='1'?'Darf jetzt hochladen.':'Darf nicht mehr hochladen.');
   else if(a==='hqmax'){const w=$('hq-'+id);if(w){const on=!w.classList.contains('max');w.classList.toggle('max',on);document.body.classList.toggle('lock',on);b.textContent=on?'Schließen':'Groß anzeigen';if(on)b.focus()}}
+  else if(a==='kineu'){delete S.ki[id];kiSave();route()}
   else if(a==='kisug'){const ta=$('kiFrage'),f=$('fKi');if(ta&&f&&!S.kiBusy){ta.value=b.dataset.q||'';f.requestSubmit()}}
   else if(a==='kiquiz')kiQuiz(id,b);
   else if(a==='del'){if(b.dataset.armed)doDelete(b.dataset.t,id);else{b.dataset.armed='1';const o=b.textContent;b.textContent='Wirklich löschen?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},4000)}}
@@ -1571,7 +1595,7 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;if(document.querySelector('.dz.open')){unzoomDay();return}const w=document.querySelector('.hq.max');if(w){const b=w.querySelector('[data-act="hqmax"]');if(b)b.click()}});
 let erT=0;
 document.addEventListener('input',e=>{const lid=e.target.dataset&&e.target.dataset.erkl;if(!lid)return;const tid=e.target.dataset.test,v=e.target.value;clearTimeout(erT);erT=setTimeout(()=>{myLs(tid).erkl[lid]=v;saveLs(tid)},700)});
-document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.pref)savePrefs({[d.pref]:e.target.checked});if(d.part)pushArt(d.part,e.target.checked);if(d.fortz)setFortZeigen(e.target.checked)});
+document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.kith!=null){location.hash='#/ki/'+encodeURIComponent(d.kith)+(e.target.value?'/'+encodeURIComponent(e.target.value):'');return}if(d.pref)savePrefs({[d.pref]:e.target.checked});if(d.part)pushArt(d.part,e.target.checked);if(d.fortz)setFortZeigen(e.target.checked)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('sheet');if(d&&!d.hidden)d.hidden=true;document.querySelectorAll('.bpan:not([hidden]),.pdrop:not([hidden])').forEach(x=>x.hidden=true)}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('qdet'))S.qOpen=e.target.open},true);
 document.addEventListener('reset',e=>{const f=e.target;if(f.id==='fQuiz')setTimeout(()=>{f.dataset.id='';const h=$('fQuizH');if(h)h.textContent='Quiz anlegen'},0)});
@@ -1654,15 +1678,15 @@ document.addEventListener('submit',async e=>{
       if(v&&S.profiles.some(p=>p.id!==id&&(nameOf(p).toLowerCase()===low||p.username.toLowerCase()===low))){toast('Diesen Namen hat schon jemand. Nimm einen anderen.');return}
       busy(true);await api.update('profiles',id,{display_name:v||null});S.renaming=null;toast(v?'Name geändert.':'Name zurückgesetzt.');await reload();
     }else if(f.id==='fKi'){
-      const ta=$('kiFrage'),frage=ta.value.trim(),tid=f.dataset.test;if(!frage||S.kiBusy)return;
-      const log=S.ki[tid]=S.ki[tid]||[],verlauf=log.slice(-6);
-      log.push({role:'user',content:frage});ta.value='';S.kiBusy=tid;paintKi(tid);busy(true);
+      const ta=$('kiFrage'),frage=ta.value.trim(),tid=f.dataset.test||'',key=f.dataset.key||tid;if(!frage||S.kiBusy)return;
+      const log=S.ki[key]=S.ki[key]||[],verlauf=log.slice(-6);
+      log.push({role:'user',content:frage});ta.value='';S.kiBusy=key;paintKi(key);busy(true);
       try{
-        const r=await api.ki({art:'frage',test_id:tid,frage,verlauf});
+        const r=await api.ki({art:'frage',test_id:tid||undefined,thema_id:f.dataset.thema||undefined,frage,verlauf});
         log.push({role:'assistant',content:String(r&&r.text||'').trim()||'Die KI hat nichts geantwortet. Versuch es nochmal.'});
         if(r&&typeof r.rest==='number'&&r.rest>=0&&r.rest<=3)toast(r.rest?`Du hast heute noch ${r.rest} KI-${r.rest===1?'Frage':'Fragen'}.`:'Das war deine letzte KI-Frage für heute.');
       }catch(err){log.pop();if(!ta.value)ta.value=frage;throw err}
-      finally{S.kiBusy=false;paintKi(tid)}
+      finally{S.kiBusy=false;paintKi(key);kiSave()}
     }else if(f.id==='fKlasse'){
       busy(true);await api.setSetting('klasse',$('kName').value.trim());await api.setSetting('untertitel',$('kSub').value.trim());await api.setSetting('hinweis',$('kNote').value.trim());toast('Gespeichert.');await reload();
     }else if(f.id==='fPw'){

@@ -240,7 +240,7 @@ alter table public.ki_nutzung enable row level security;
 create or replace function public.ki_anfrage() returns integer
 language plpgsql security definer set search_path = '' as $$
 declare
-  grenze constant integer := 10;
+  grenze constant integer := 30;
   n integer;
 begin
   if not public.is_approved() then return -1; end if;
@@ -467,3 +467,26 @@ create policy fortschritt_loeschen on public.fortschritt for delete to authentic
 -- ---------- Spiele als Lerninhalt (typ "spiel", Spieldaten in daten) ------
 alter table public.inhalte drop constraint if exists inhalte_typ_check;
 alter table public.inhalte add constraint inhalte_typ_check check (typ in ('lektion', 'aussage', 'frage', 'karte', 'video', 'spiel'));
+
+-- ---------- Push an Admins, wenn ein neues Konto auf Freischaltung wartet ----------
+-- Ruft die Funktion "push" mit { art: 'konto', id } auf. Das Geheimnis kommt aus dem Vault (lernplan_cron).
+-- Fehler beim Senden dürfen die Registrierung nie blockieren.
+create or replace function public.konto_push() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not new.approved then
+    begin
+      perform net.http_post(
+        url := 'https://ugjehptseytjgztzqmfl.supabase.co/functions/v1/push',
+        headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret',
+          (select decrypted_secret from vault.decrypted_secrets where name = 'lernplan_cron')),
+        body := jsonb_build_object('art', 'konto', 'id', new.id));
+    exception when others then null;
+    end;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.konto_push() from public, anon, authenticated;
+drop trigger if exists konto_push on public.profiles;
+create trigger konto_push after insert on public.profiles for each row execute function public.konto_push();

@@ -121,7 +121,7 @@ Für alle anderen zeigt die Startseite die anstehenden Tests mit ihrem Lernforts
 
 - **Lernmaterial** (Videos, Bilder, Notizen, PDFs): Unter jedem Material steht **Als gelernt abhaken**.
 - **Dein Lernfortschritt**: Balken oben auf der Testseite. Er zählt abgehakte Materialien und jedes Quiz, das einmal mit mindestens 80 % geschafft wurde.
-- **KI-Lernhelfer**: Fragen zum Stoff stellen. Die KI kennt Thema, „Was drankommt“ und die Texte.
+- **KI-Lernhelfer**: Fragen zum Stoff stellen. Eigener Reiter **KI** oben: Allgemein, pro Test oder pro Abschnitt. Die KI kennt alle anstehenden Tests, den Lernstoff (Lektionen, Karten, Fragen, Texte) und die Seite.
 - **Quiz**: HTML-Quiz und Quiz mit eigenen Fragen.
 
 ---
@@ -132,21 +132,21 @@ Die KI läuft über die Supabase-Funktion `ki`. Dein OpenRouter-Schlüssel liegt
 
 1. Auf <https://openrouter.ai> anmelden, oben rechts **Keys** öffnen und **Create Key** klicken (Name z. B. `lernplan`).
    Den Schlüssel kopieren, er beginnt mit `sk-or-`.
-2. In Supabase links **Edge Functions → Secrets** öffnen.
-3. Bei **Add new secret**: Name `OPENROUTER_API_KEY`, Value = dein Schlüssel. **Save** klicken.
+2. Der Schlüssel liegt im Supabase **Vault** unter `lernplan_openrouter` (schon eingerichtet).
+   Neuen Schlüssel eintragen: im SQL Editor `select vault.update_secret((select id from vault.secrets where name='lernplan_openrouter'), 'sk-or-…');`
+   Alternativ als Secret `OPENROUTER_API_KEY` unter **Edge Functions → Secrets** (hat Vorrang).
 4. Fertig. Auf einer Testseite unter **KI-Lernhelfer** eine Frage stellen.
 
 Gut zu wissen:
 
 - **Limits**: Ein Gratis-Konto bei OpenRouter erlaubt **50 KI-Anfragen pro Tag für alle zusammen** (20 pro Minute).
   Wer einmal 10 $ Guthaben kauft, bekommt 1000 pro Tag (die Gratis-Modelle kosten trotzdem nichts).
-  Zusätzlich hat jede Person 10 Fragen pro Tag. Die Zahl steht in `setup.sql` bei `grenze`.
+  Zusätzlich hat jede Person 30 Fragen pro Tag. Die Zahl steht in `setup.sql` bei `grenze`.
 - **Datenschutz**: Kostenlose Modelle dürfen Anfragen speichern. Deshalb keine Namen, Adressen oder anderes Persönliches eingeben.
 - **Fehlermeldung mit „OpenRouter: …“**: Der Text in Klammern sagt, was OpenRouter stört.
   Steht dort etwas von *data policy* oder *privacy*, dann bei OpenRouter unter **Settings → Privacy** die kostenlosen Modelle erlauben.
-- **Modelle**: Standard ist `google/gemma-4-31b-it:free`, ersatzweise `openrouter/free`.
-  Andere Modelle trägst du als Secret `OPENROUTER_MODELLE` ein (höchstens 3, mit Komma getrennt).
-  Es werden **nur kostenlose Modelle** verwendet: Namen ohne `:free` am Ende (außer `openrouter/free`) ignoriert die Funktion,
+- **Modelle**: Die Funktion holt die Liste der Modelle live von OpenRouter und nimmt **nur kostenlose** (`:free` und Preis 0).
+  Wird ein Modell kostenpflichtig, fällt es automatisch raus. Ist eins ausgelastet, wird es 15 Minuten ausgelassen und das nächste genommen.
   und OpenRouter bekommt einen Höchstpreis von 0 $ mit. Es können also keine Kosten entstehen.
 - Der Code der Funktion liegt in `supabase/functions/ki/index.ts`.
 

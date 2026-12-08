@@ -5,6 +5,7 @@
 //  - aus der App nach dem Anlegen: { art: 'test' | 'material' | 'post' | 'comment', id }  (mit Anmeldung)
 //    Die Funktion prüft selbst, dass der Eintrag existiert, gerade erst angelegt wurde und von der Person stammt.
 //  - täglich per pg_cron: { art: 'erinnerung' } mit Header x-cron-secret
+//  - Trigger bei neuem Konto: { art: 'konto', id } mit Header x-cron-secret (nur an Admins)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
@@ -95,6 +96,22 @@ Deno.serve(async (req) => {
       });
     }
     return json(200, { gesendet: n });
+  }
+
+  // Neues Konto wartet auf Freischaltung (Datenbank-Trigger auf profiles): nur an Admins
+  if (art === 'konto') {
+    const cron = await geheim(db, 'CRON_SECRET', 'lernplan_cron');
+    if (!cron || req.headers.get('x-cron-secret') !== cron) return json(401, { fehler: 'Nicht erlaubt.' });
+    const kid = String(body.id || '');
+    if (!/^[0-9a-f-]{36}$/.test(kid) || !(await einmal(db, `konto:${kid}`))) return json(200, { gesendet: 0 });
+    const { data: p } = await db.from('profiles').select('username,display_name,approved').eq('id', kid).maybeSingle();
+    if (!p || p.approved) return json(200, { gesendet: 0 });
+    const { data: admins } = await db.from('profiles').select('id').eq('role', 'admin').eq('approved', true);
+    const ids = (admins || []).map((x: { id: string }) => x.id);
+    const { data: abos } = await db.from('push_abos').select('*').in('user_id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']);
+    return json(200, { gesendet: await senden(db, (abos || []) as Abo[], {
+      title: 'Neues Konto wartet', body: `${kurz(p.display_name || p.username, 60)} möchte in den Lernplan. Jetzt freischalten?`, url: '#/dashboard/konten', tag: `konto-${kid}`,
+    }) });
   }
 
   // Aufrufe aus der App: Person prüfen

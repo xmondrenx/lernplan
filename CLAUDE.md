@@ -17,7 +17,7 @@ Statische Website für eine Schulklasse: Klausurplan, Tests mit Lernmaterial (Vi
     Testsimulation: bis 20 Fragen, 1 Minute pro Frage, österreichische Note 1 bis 5.
   - Lerninhalte in den Tabellen `themen` und `inhalte` (feste Text-IDs). Alte Quiz-Fragen zählen mit (ID `<quiz-id>.<index>` oder `id` in der Frage).
   - Lernstand pro Benutzer und Test in `lernstand.daten` (JSON), wird mit `LS0()` zusammengeführt. Daraus kommen auch die Flammen (Lerntage in Folge).
-  - Spiele (`#/test/<id>/ueben/spiel/<id>`, `viewSpiel`): Inhalte vom Typ `spiel` (Memory, Sortieren, Gleichungen ausgleichen, Atom-Baukasten, Blitzrunde). Bestwerte im Lernstand unter `spiele`. Format: `tests/CLAUDE.md`.
+  - Spiele (`#/test/<id>/ueben/spiel/<id>`, `viewSpiel`): Inhalte vom Typ `spiel` (Memory, Sortieren, Gleichungen ausgleichen, Atom-Baukasten, Blitzrunde, Schreiben für Vokabeln mit toleranter Prüfung `vCheck`). Bestwerte im Lernstand unter `spiele`. Format: `tests/CLAUDE.md`.
   - Klasse (`#/test/<id>/klasse`, `viewKlasse`): ein Berg, unten Start, oben der Test. Alle stehen links und rechts vom Weg auf der Höhe ihres Fortschritts. Daten: Tabelle `fortschritt` (nur Prozent, Lektionen, Karten, Serie; `zeigen` blendet aus), geschrieben von `syncFort`. Vorschau-Karte auf Start: `kTeaser`.
   - „Im Forum fragen“ (`askBtn`, `bezugFor`, `bezugBox`): hängt eine feste Bezugs-Box an den Beitrag (`posts.bezug`, `posts.inhalt_id`). Ein Trigger verhindert Änderungen.
   - KI im Lernbereich nutzt nur die bestehende Funktion `ki` mit `art: 'frage'`.
@@ -30,7 +30,12 @@ Statische Website für eine Schulklasse: Klausurplan, Tests mit Lernmaterial (Vi
 - PWA: `manifest.webmanifest`, `sw.js` (Netz zuerst, Push-Anzeige), `icons/`. „Zum Homebildschirm“ (`install`) im Profilmenü und in den Einstellungen.
 - Mitteilungen: Glocke (`mitteilungen`, `bellHtml`) wird aus den geladenen Daten gebaut. Web Push: Abo in `push_abos`, nach dem Anlegen ruft `notify(art,id)` die Funktion `push` auf.
 - `supabase/functions/push/index.ts`: Edge Function `push`, ohne JWT-Prüfung deployt (`--no-verify-jwt`), prüft selbst. Schlüssel nur im Supabase Vault (`lernplan_vapid_public`, `lernplan_vapid_private`, `lernplan_cron`, gelesen über `push_geheimnis()`). Tägliche Erinnerung: pg_cron-Job `lernplan-erinnerung`. In `config.js` steht nur der öffentliche VAPID-Schlüssel.
-- `supabase/functions/ki/index.ts`: Edge Function `ki` (Deno), ruft OpenRouter auf. Schlüssel nur als Supabase-Secret `OPENROUTER_API_KEY`, nie im Repo.
+- `supabase/functions/ki/index.ts`: Edge Function `ki` (Deno, ohne JWT-Prüfung deployt, prüft selbst), ruft OpenRouter auf. Schlüssel im Supabase Vault (`lernplan_openrouter`, gelesen über `push_geheimnis()`) oder als Secret `OPENROUTER_API_KEY`, nie im Repo.
+  Nur Gratis-Modelle: Liste live von OpenRouter (`:free` und Preis 0), Höchstpreis 0 als zweite Sicherung. Fällt ein Modell aus, wird es 15 Minuten gesperrt und das nächste probiert.
+  Kontext: alle anstehenden Tests, Infos zur Website und beim gewählten Test Themen, Lektionen, Karten, Fragen (`thema_id`, `inhalt_id` engen ein). 30 Fragen pro Tag (`ki_anfrage`).
+- KI-Reiter `#/ki[/<test>[/<thema>]]` (`viewKi`): Chat mit Auswahl Allgemein, Test und Abschnitt. Verlauf in `sessionStorage`. Thema-Seiten haben „KI zu diesem Thema“.
+- Neue Konten: Trigger `konto_push` auf `profiles` ruft `push` mit `art: 'konto'` auf (nur an Admins). In der Glocke sehen Admins wartende Konten.
+- Admins sehen außerhalb des Dashboards dasselbe wie alle anderen (keine Verwalten-Knöpfe auf Start oder im Test).
 
 ## Tests einrichten
 Wie Claude Themen, Lektionen, Fragen und Karten für einen Test anlegt: **`tests/CLAUDE.md`**. Quellen nie erfinden.
