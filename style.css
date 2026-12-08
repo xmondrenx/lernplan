@@ -1096,3 +1096,13 @@ body{min-height:100vh;min-height:100lvh}
 .kact+.lfoot .askb{border:1px solid var(--line2);border-radius:99px;padding:6px 14px;min-height:34px;color:var(--mut)}
 .kact{justify-content:center}
 .row.kact{padding-left:0!important;justify-content:center!important;width:100%}
+/* Klasse: Namensliste einer Gruppe nach oben aufklappen, breit genug, über allem */
+.bp .gl{top:auto;bottom:100%;margin:0 0 8px;width:max-content;max-width:220px;z-index:6;grid-template-columns:auto auto;column-gap:10px;row-gap:4px}
+.bp .gl span{display:contents}
+.bp .gl small{text-align:right}
+/* iPhone-App vom Homebildschirm: untere Leiste fest am echten Bildschirmrand (100lvh = ganzer Bildschirm),
+   auch wenn iOS das Fenster kürzer meldet. */
+@media (display-mode: standalone){
+  .lnav{box-sizing:border-box;height:calc(65px + env(safe-area-inset-bottom));top:calc(100lvh - 65px - env(safe-area-inset-bottom));bottom:auto;padding-bottom:calc(4px + env(safe-area-inset-bottom))!important}
+  body:has(.lnav){padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+}
