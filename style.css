@@ -1025,3 +1025,27 @@ body:has(#boot:not(.out)) #app{visibility:hidden}
 .kcard{border-top-width:1px;border-top-color:var(--line2)}
 /* Safari mit Leisten: kleine Fensterhöhe nehmen, damit das Logo mittig sitzt (bleibt trotzdem fest) */
 .boot{height:100vh;height:100svh}
+/* Dashboard: Testkopf sauber untereinander */
+.dhead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 14px}
+.dhead .back{grid-column:1/-1}
+.dhead .dt{font-size:24px;margin:2px 0 0;overflow-wrap:anywhere}
+/* Dashboard: ganze Zeile antippbar, am Handy kompakt */
+.drow{position:relative}
+.drow .info b a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.drow .acts{position:relative;z-index:1}
+@media(max-width:600px){
+  .dstats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+  .dstats a{padding:9px 8px;text-align:center;justify-items:center}
+  .dstats b{font-size:20px}
+  .dstats span{font-size:11px}
+  .dlist li.drow{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px}
+  .drow .acts{grid-column:auto}
+  .drow .acts .btn{display:none}
+  .drow .info{gap:2px}
+  .drow .info b{font-size:15px}
+  .drow .info span{font-size:13px}
+  .drow .dcnt{font-size:12px}
+  .ddate{width:42px;height:42px}
+  .ddate b{font-size:17px}
+  .dhead .dt{font-size:22px}
+}

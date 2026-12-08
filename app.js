@@ -1261,7 +1261,7 @@ function viewDash(v,tab,arg){
   const cur=tab==='test'?'tests':tab;
   const body=tab==='test'?dashTest(arg):tab==='konten'?dashKonten():tab==='klasse'?dashKlasse():dashTests();
   const t0=ymd(today()),nUp=S.tests.filter(t=>String(t.date)>=t0).length,nMem=S.profiles.filter(p=>p.approved).length;
-  const stats=adm&&tab!=='test'?`<div class="dstats"><a href="#/dashboard/tests"><b>${nUp}</b><span>anstehende Tests</span></a><a href="#/dashboard/konten"${pend?' class="hot"':''}><b>${pend}</b><span>${pend===1?'wartet':'warten'} auf Freischaltung</span></a><a href="#/dashboard/konten"><b>${nMem}</b><span>Mitglieder</span></a><a href="#/forum"><b>${S.posts.length}</b><span>Forenbeiträge</span></a></div>`:'';
+  const stats=adm&&tab!=='test'?`<div class="dstats"><a href="#/dashboard/tests"><b>${nUp}</b><span>Tests</span></a><a href="#/dashboard/konten"${pend?' class="hot"':''}><b>${pend}</b><span>Wartend</span></a><a href="#/dashboard/konten"><b>${nMem}</b><span>Mitglieder</span></a><a href="#/forum"><b>${S.posts.length}</b><span>Beiträge</span></a></div>`:'';
   v.innerHTML=`<section class="band"><div class="wrap"><div class="sh dsh"><div><h2>${adm?'Dashboard':'Hochladen'}</h2></div></div>${stats}
   ${adm?`<nav class="tabs" aria-label="Dashboard-Bereiche">${tabs.map(([k,l])=>`<a href="#/dashboard/${k}"${cur===k?' aria-current="page"':''}>${l}${k==='konten'&&pend?`<span class="badge">${pend}</span>`:''}</a>`).join('')}</nav>`:''}${body}</div></section>`;
 }
@@ -1308,7 +1308,7 @@ function dashTest(id){
   const mdesc=m=>m.kind==='text'?String(m.body||'').slice(0,70)+(String(m.body||'').length>70?' …':''):m.kind==='bild'?'Bild':m.kind==='pdf'?'PDF-Datei':m.kind==='html'?`HTML · ${Math.max(1,Math.round(String(m.body||'').length/1024))} KB`:m.storage_path?'Hochgeladenes Video':ytId(m.url||'')?'YouTube':host(m.url||'')||'Link';
   const KL={video:'Video',bild:'Bild',text:'Notizen',pdf:'PDF',html:'HTML-Quiz'};
   const by=x=>x.created_by&&x.created_by!==S.me.id?` · von ${esc(uname(x.created_by))}`:'';
-  return `<div class="dhead"><a class="back" href="#/dashboard/tests">← Alle Tests</a><div><p class="subj">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)} · ${shortDate(t.date)}</p><h3 class="dt">${esc(t.title)}</h3></div><a class="btn" href="${testHref(id)}">So sehen es die anderen</a></div>
+  return `<div class="dhead"><a class="back" href="#/dashboard/tests">← Alle Tests</a><div><p class="subj">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)} · ${shortDate(t.date)}</p><h3 class="dt">${esc(t.title)}</h3></div><a class="btn sm" href="${testHref(id)}">Ansehen</a></div>
   <div class="adm-grid"><div class="g1" style="gap:22px">
     <form id="fMat" class="card g1" autocomplete="off" data-test="${esc(id)}"><h3>Hinzufügen</h3>
       <div class="seg" role="group" aria-label="Art des Materials">${[['video','Video'],['bild','Bild'],['text','Notizen'],['html','HTML-Quiz']].map(([kk,l])=>`<button type="button" data-act="mkind" data-id="${kk}" aria-pressed="${k===kk}">${l}</button>`).join('')}</div>
