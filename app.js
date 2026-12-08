@@ -183,7 +183,7 @@ function thumb(s){
   const c=col(s),f=fgOn(c),L='font-family="Bricolage Grotesque,sans-serif" font-weight="800" text-anchor="middle"';
   return `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="90" fill="${c}"/><circle cx="150" cy="0" r="70" fill="${f}" opacity=".08"/><circle cx="56" cy="45" r="21" fill="${f}"/><path d="M50 34L68 45L50 56Z" fill="${c}"/><text x="118" y="56" ${L} font-size="30" fill="${f}">${esc(ab(s))}</text></svg>`;
 }
-const dotOf=s=>`<i style="background:${col(s)}"></i>`;
+const dotOf=()=>'';
 const subjOpts=sel=>Object.keys(SUBJ).map(s=>`<option${s===sel?' selected':''}>${s}</option>`).join('');
 const kindOpts=sel=>Object.keys(KINDS).map(k=>`<option${k===sel?' selected':''}>${k}</option>`).join('');
 function chips(list){
@@ -340,10 +340,10 @@ function viewStart(v){
   const up=all.filter(t=>String(t.date)>=t0&&on(t.subject)),past=all.filter(t=>String(t.date)<t0&&on(t.subject)).reverse();
   const latest=S.posts.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,3);
   v.innerHTML=`<section class="hero band"><div class="hin">
-    <div class="ttl"><p class="eyebrow">Hallo ${esc(nameOf(S.me))}!</p><h1>Lernplan ${nm?'der <em>'+esc(nm)+'</em>':'<em>unserer Klasse</em>'}</h1><p>${esc(String(S.settings.untertitel||'').trim()||'Klick auf einen Test zum Lernen.')}</p>${String(S.settings.hinweis||'').trim()?`<p class="notice"><b>Info</b><span>${linkify(String(S.settings.hinweis).trim())}</span></p>`:''}</div>
+    ${String(S.settings.hinweis||'').trim()?`<p class="notice ttl"><b>Info</b><span>${linkify(String(S.settings.hinweis).trim())}</span></p>`:''}
     <div class="plan" aria-label="Klausurplan der nächsten ${P.weeks} Wochen"><div class="ph"><h2>Klausurplan</h2><span>${cal.range}</span></div><div class="cal${anim?' anim':''}">${cal.html}</div></div>
     <div class="next">${nextHtml()}</div></div></section>
-  <section class="band"><div class="wrap"><div class="sh"><div><h2>Anstehende Tests</h2><p>${up.length?`${up.length} ${up.length===1?'Test steht':'Tests stehen'} an`:''}</p></div>${isAdmin()?'<a class="btn" href="#/dashboard">Im Dashboard verwalten</a>':canUp()?'<a class="btn" href="#/dashboard">Inhalte hochladen</a>':''}</div>${ch}
+  <section class="band"><div class="wrap"><div class="sh"><div><h2>Anstehende Tests</h2><p>${up.length?`${up.length} ${up.length===1?'Test steht':'Tests stehen'} an`:''}</p></div></div>${ch}
     <ol class="tests">${up.length?up.map(testRow).join(''):`<li class="empty">${S.filter==='Alle'?(canUp()?'Noch kein Test eingetragen. Im Dashboard legst du den ersten an.':'Noch kein Test eingetragen.'):`In ${esc(S.filter)} steht gerade kein Test an.`}</li>`}</ol>
     ${P.past&&past.length?`<details><summary>Vergangene Tests (${past.length})</summary><ol class="tests">${past.map(testRow).join('')}</ol></details>`:''}</div></section>
   ${P.forum?`<section class="band"><div class="wrap"><div class="sh"><div><h2>Neu im Forum</h2></div><a class="btn" href="#/forum">Zum Forum</a></div>
@@ -385,7 +385,6 @@ function viewSettings(v){
   ${pushGrp()}
   <div class="sgrp"><h3>Klasse</h3><div class="scard"><label class="srow tgl"><span>Meinen Fortschritt der Klasse zeigen</span><input type="checkbox" data-fortz="1"${fortZeigen()?' checked':''}></label></div><p class="hint">Die anderen sehen dann Prozent und Lern-Serie, nichts anderes.</p></div>
   <div class="sgrp"><h3>Startseite</h3><div class="scard">${tgl('past','Vergangene Tests zeigen')}${tgl('forum','„Neu im Forum“ zeigen')}</div></div>
-  ${isAdmin()?`<div class="sgrp"><h3>Verwaltung</h3><div class="scard"><a class="srow slink" href="#/dashboard/klasse"><span>Klasse und Startseite</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><a class="srow slink" href="#/dashboard/konten"><span>Konten</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div></div>`:''}
   <div class="row"><button class="lnk" type="button" data-act="prefreset">Darstellung zurücksetzen</button></div>
   </div></section>`;
 }
@@ -646,7 +645,7 @@ function viewTest(v,id,tab,a1,a2){
   const head=`<section class="lhead" style="--c:${col(t.subject)}"><div class="wrap narrow"><a class="back" href="#/">← Alle Tests</a>
     <div class="lht"><div><p class="pill">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)}</p><h1>${esc(t.title)}</h1>
     <p class="tmeta"><span>${longDate(t.date)}</span><span class="left${n>=0&&n<=3?' soon':''}">${n>=0?leftTxt(n):'vorbei'}</span>${p.total?`<span>${p.pct} % geschafft</span>`:''}</p></div>
-    ${canUp()?`<a class="btn sm ghost" href="${editHref(id)}">${isAdmin()?'Bearbeiten':'Hinzufügen'}</a>`:''}</div>${lnav(id,cur)}</div></section>`;
+</div>${lnav(id,cur)}</div></section>`;
   let body='';
   if(tab==='lektion')body=viewLesson(t,a1,a2);
   else if(tab==='themen')body=a1?viewThema(t,a1):viewThemen(t);
@@ -673,7 +672,7 @@ function viewLStart(t){
   const empty=!ths.length&&!matsOf(t.id).length&&!fr;
   return `<div class="lstart">
     ${nx?`<div class="nextc"${nx.c?` style="--c:${nx.c}"`:''}><p class="eyebrow">Als Nächstes · ${esc(nx.k)}</p><h2>${esc(nx.t)}</h2><a class="btn hl big" href="${esc(nx.h)}">${esc(nx.b)} →</a></div>`
-      :`<div class="nextc"><p class="eyebrow">Als Nächstes</p><h2>${empty?'Noch keine Lerninhalte':'Alles erledigt'}</h2><p class="hint">${empty?(canUp()?'Über „Bearbeiten“ fügst du Themen, Lektionen und Fragen hinzu.':'Sobald Inhalte da sind, geht es hier los.'):'Stark! Wiederhol ab und zu die Karten.'}</p></div>`}
+      :`<div class="nextc"><p class="eyebrow">Als Nächstes</p><h2>${empty?'Noch keine Lerninhalte':'Alles erledigt'}</h2><p class="hint">${empty?(canUp()?'Im Dashboard fügst du Themen, Lektionen und Fragen hinzu.':'Sobald Inhalte da sind, geht es hier los.'):'Stark! Wiederhol ab und zu die Karten.'}</p></div>`}
     ${cookHtml(t.id)}
   </div>
   ${quick.length?`<div class="quick">${quick.map(([l,h])=>`<a href="${esc(h)}">${esc(l)}</a>`).join('')}</div>`:''}
@@ -711,13 +710,13 @@ function viewThema(t,thid){
    Inhalte vom Typ "spiel" (Tabelle inhalte), daten.art bestimmt das Spiel:
    paare (Memory), sortieren, gleichung (Reaktionsgleichungen ausgleichen), atom (Atom-Baukasten), blitz (Richtig/Falsch auf Zeit).
    Bestwerte liegen im Lernstand unter spiele[id]. */
-const SPIELE={paare:'Memory',sortieren:'Sortieren',gleichung:'Ausgleichen',atom:'Atom-Baukasten',blitz:'Blitzrunde'};
+const SPIELE={paare:'Memory',sortieren:'Sortieren',gleichung:'Ausgleichen',atom:'Atom-Baukasten',blitz:'Blitzrunde',tippen:'Schreiben'};
 const SPIC={
   paare:'<rect x="3" y="4" width="8" height="11" rx="2"/><rect x="13" y="9" width="8" height="11" rx="2"/>',
   sortieren:'<path d="M4 6h7M4 12h7M4 18h7M15 4v16M15 20l-3-3M15 20l3-3"/>',
   gleichung:'<path d="M3 12h4M5 10v4M10 12h5M13 9l3 3-3 3M18 10h3M18 14h3"/>',
   atom:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
-  blitz:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'};
+  blitz:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',tippen:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'};
 const spIcon=a=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SPIC[a]||SPIC.blitz}</svg>`;
 const spOf=(tid,th)=>inhOf(tid,'spiel',th).filter(x=>SPIELE[D(x).art]);
 // Zahlen in Formeln tief stellen: H2O, C6H12O6, LD50. Text wird vorher escaped.
@@ -741,6 +740,7 @@ function spNew(g){
   if(art==='gleichung'){o.q=shuffle((d.aufgaben||[]).slice()).slice(0,6);o.k=null;o.tipp=0}
   if(art==='atom'){o.q=shuffle((d.aufgaben||[]).slice()).slice(0,8);o.p=0;o.n=0;o.e=0}
   if(art==='blitz'){o.q=shuffle((d.aussagen||[]).slice());o.end=Date.now()+60000;o.last=null}
+  if(art==='tippen'){const r=d.richtung||'beide';o.q=shuffle((d.paare||[]).filter(p=>Array.isArray(p)&&p.length>1).slice()).slice(0,+d.runde||10).map(p=>{const de=r==='de-en'||(r==='beide'&&Math.random()<.5);return {f:String(de?p[1]:p[0]),a:String(de?p[0]:p[1]),de}});o.n=o.q.length;o.last=null;o.nach=0}
   S.sp=o;return o;
 }
 function viewSpiel(t,id){
@@ -755,6 +755,7 @@ function viewSpiel(t,id){
   else if(o.art==='gleichung')body=spGl(o);
   else if(o.art==='atom')body=spAtom(o);
   else if(o.art==='blitz')body=spBlitz(o);
+  else if(o.art==='tippen')body=spTip(o);
   return head+`<div class="spbody">${body}</div><div class="lfoot">${askBtn(g.id)}</div>`;
 }
 function spEnde(t,g,o){
@@ -883,6 +884,32 @@ function tickSp(){
     if(!el||!document.contains(el)){stopSp();return}
     if(left<=0){spFertig(o,o.ok,0,'richtig in 60 Sekunden');route()}},250);
 }
+/* Schreiben: Vokabel sehen, Übersetzung tippen (aktives Erinnern). Falsche kommen am Ende nochmal. */
+const vN=s=>String(s).toLowerCase().normalize('NFC').replace(/[’‘`´']/g,'').replace(/\b(sb|so)\b/g,'someone').replace(/\bsth\b/g,'something').replace(/[()]/g,'').replace(/[-–]/g,' ').replace(/[.,!?;:"]/g,' ').replace(/\s+/g,' ').trim().replace(/^to /,'');
+function vVar(a){
+  // "a / b" heißt: das Wort davor oder danach. Kommas trennen ganze Alternativen (nicht vor dass, ob, um …).
+  const out=new Set(),teile=[a];String(a).split(/,\s*/).forEach((x,i,arr)=>{if(arr.length>1&&!/^(dass|ob|um|wie|der|die|das|mit|auf|für|wenn|weil)\b/i.test(arr[i+1]||'x')&&!/^(dass|ob|um|wie|der|die|das|mit|auf|für|wenn|weil)\b/i.test(x))teile.push(x)});
+  for(const t of teile){let v=[''];const w=String(t).split(/\s+/);for(let i=0;i<w.length;i++){if(w[i]==='/'||!w[i])continue;const alt=[w[i]];while(w[i+1]==='/'&&w[i+2]){alt.push(w[i+2]);i+=2}const ws=alt.flatMap(x=>x.split('/'));v=v.flatMap(p=>ws.map(x=>p+' '+x)).slice(0,64)}v.forEach(x=>out.add(vN(x)))}
+  out.add(vN(String(a).replace(/\s*\/\s*/g,' ')));if(/\(/.test(a))vVar(String(a).replace(/\([^)]*\)/g,'')).forEach(x=>out.add(x));return [...out];
+}
+function lev(a,b){if(a===b)return 0;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function vCheck(ein,a){const e=vN(ein);if(!e)return 0;const V=vVar(a);if(V.includes(e))return 2;return V.some(x=>lev(e,x)<=Math.max(1,Math.floor(x.length*.12)))?1:0}
+function spTip(o){
+  const it=o.q[o.i],L=o.last,lang=it.de?'Englisch':'Deutsch';
+  const bar=`<div class="spbar"><span>${Math.min(o.i+1,o.q.length)} von ${o.q.length}</span><span>${o.ok} richtig</span></div><div class="track"><i style="width:${Math.round(o.i/o.q.length*100)}%"></i></div>`;
+  if(L)return bar+`<div class="spcard ${L.ok?'yes':'no'}"><p class="hint">${L.it.de?'Deutsch → Englisch':'Englisch → Deutsch'}</p><p class="spq">${esc(L.it.f)}</p>
+    ${L.ein?`<p class="tipein">Du: <s>${L.ok?'':esc(L.ein)}</s>${L.ok?esc(L.ein):''}</p>`:''}<p class="tipa"><b>${esc(L.it.a)}</b></p>${L.ok===1?'<p class="hint">Fast richtig, achte auf die Schreibweise.</p>':''}</div>
+    <div class="row"><button class="btn hl" type="button" data-act="sp" data-k="weiter" id="spNext">Weiter</button>${!L.ok&&L.ein?'<button class="btn ghost" type="button" data-act="sp" data-k="recht">Ich hatte recht</button>':''}</div>`;
+  return bar+`<div class="spcard"><p class="hint">${it.de?'Deutsch → Englisch':'Englisch → Deutsch'}${it.nochmal?' · nochmal':''}</p><p class="spq">${esc(it.f)}</p></div>
+  <form class="tipf" data-sptip><input id="tipIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Auf ${lang}" aria-label="Übersetzung auf ${lang}"><button class="btn hl" type="submit">Prüfen</button></form>
+  <div class="row"><button class="btn ghost sm" type="button" data-act="sp" data-k="weissnicht">Weiß ich nicht</button></div>`;
+}
+function spTipAct(o,k,v){
+  const it=o.q[o.i];
+  if(k==='tip'||k==='weissnicht'){if(o.last)return;const r=k==='tip'?vCheck(v,it.a):0;o.last={it,ein:k==='tip'?String(v||'').trim():'',ok:r};if(r){if(!it.nochmal)o.ok++}else{o.fehler.push({t:it.f,x:it.a});if(!it.nochmal)o.q.push(Object.assign({},it,{nochmal:1}))}}
+  else if(k==='recht'&&o.last&&!o.last.ok){o.last.ok=2;o.fehler.pop();o.q.pop();if(!it.nochmal)o.ok++}
+  else if(k==='weiter'&&o.last){o.last=null;o.i++;if(o.i>=o.q.length)spFertig(o,o.ok,o.n,'auf Anhieb richtig')}
+}
 function spAct(k,v){
   const o=S.sp;if(!o)return;
   if(k==='neu'){const g=S.inhalte.find(x=>x.id===o.id);if(g)spNew(g);route();tickSp();return}
@@ -892,7 +919,8 @@ function spAct(k,v){
   else if(o.art==='gleichung')spGlAct(o,k,v);
   else if(o.art==='atom')spAtomAct(o,k,v);
   else if(o.art==='blitz'&&k==='bl'){if(Date.now()>=o.end){spFertig(o,o.ok,0,'richtig in 60 Sekunden')}else spBlitzPick(o,v)}
-  route();const n=$('spNext');if(n)n.focus({preventScroll:true});
+  else if(o.art==='tippen')spTipAct(o,k,v);
+  route();const n=$('spNext')||$('tipIn');if(n)n.focus({preventScroll:true});
 }
 
 /* Lektion: (Video) → Lesen → Selbst erklären → Mini-Check */
@@ -954,7 +982,7 @@ function viewUeben(t,a1,a2){
 }
 function viewKarten(t,th){
   const T='#/test/'+encodeURIComponent(t.id),key=t.id+'|'+th,ls=myLs(t.id);
-  if(!S.kz||S.kz.key!==key)S.kz={key,q:shuffle(dueOf(t.id,th).map(k=>k.id)).concat(newOf(t.id,th).slice(0,15).map(k=>k.id)),i:0,flip:false,ok:0};
+  if(!S.kz||S.kz.key!==key)S.kz={key,q:shuffle(dueOf(t.id,th).map(k=>k.id)).concat(newOf(t.id,th).slice(0,20).map(k=>k.id)),i:0,flip:false,ok:0};
   const Z=S.kz,all=inhOf(t.id,'karte',th),back=`<a class="back" href="${th?T+'/themen/'+encodeURIComponent(th):T+'/ueben'}">← ${th?esc((thOf(th)||{}).titel||'Thema'):'Üben'}</a>`;
   if(Z.i>=Z.q.length){
     const nx=all.map(k=>(kState(ls,k.id)||{}).due).filter(Boolean).sort()[0];
@@ -970,7 +998,7 @@ function viewKarten(t,th){
 function rateCard(tid,id,ok){
   const ls=myLs(tid),s=ls.karten[id]||{box:0},box=ok?Math.min((s.box||0)+1,LEIT.length-1):0;
   ls.karten[id]={box,due:addDays(LEIT[box]),at:ymd(today())};saveLs(tid);
-  const Z=S.kz;if(Z){if(ok)Z.ok++;Z.i++;Z.flip=false}route();
+  const Z=S.kz;if(Z){if(ok)Z.ok++;else if(Z.q.slice(Z.i+1).indexOf(id)<0)Z.q.push(id);Z.i++;Z.flip=false}route();
 }
 function poolFor(tid,mode){
   if(mode==='fehler')return wrongOf(tid);
@@ -1184,7 +1212,9 @@ function viewDash(v,tab,arg){
   const tabs=[['tests','Tests'],['konten','Konten'],['klasse','Klasse']];
   const cur=tab==='test'?'tests':tab;
   const body=tab==='test'?dashTest(arg):tab==='konten'?dashKonten():tab==='klasse'?dashKlasse():dashTests();
-  v.innerHTML=`<section class="band"><div class="wrap"><div class="sh"><div><h2>${adm?'Dashboard':'Hochladen'}</h2><p>${adm?'Tests, Material und Konten verwalten.':'Tests und Material hochladen.'}</p></div></div>
+  const t0=ymd(today()),nUp=S.tests.filter(t=>String(t.date)>=t0).length,nMem=S.profiles.filter(p=>p.approved).length;
+  const stats=adm&&tab!=='test'?`<div class="dstats"><a href="#/dashboard/tests"><b>${nUp}</b><span>anstehende Tests</span></a><a href="#/dashboard/konten"${pend?' class="hot"':''}><b>${pend}</b><span>${pend===1?'wartet':'warten'} auf Freischaltung</span></a><a href="#/dashboard/konten"><b>${nMem}</b><span>Mitglieder</span></a><a href="#/forum"><b>${S.posts.length}</b><span>Forenbeiträge</span></a></div>`:'';
+  v.innerHTML=`<section class="band"><div class="wrap"><div class="sh dsh"><div><h2>${adm?'Dashboard':'Hochladen'}</h2></div></div>${stats}
   ${adm?`<nav class="tabs" aria-label="Dashboard-Bereiche">${tabs.map(([k,l])=>`<a href="#/dashboard/${k}"${cur===k?' aria-current="page"':''}>${l}${k==='konten'&&pend?`<span class="badge">${pend}</span>`:''}</a>`).join('')}</nav>`:''}${body}</div></section>`;
 }
 function testForm(t){
@@ -1195,11 +1225,17 @@ function testForm(t){
   <label class="fld" for="tTopics">Was drankommt <span class="hint">eine Zeile pro Punkt</span><textarea id="tTopics" rows="4">${t?esc((t.topics||[]).join('\n')):''}</textarea></label>
   <div class="row" style="margin-top:0"><button class="btn pri">${t?'Änderungen speichern':'Test anlegen'}</button></div></form>`;
 }
+const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+function inhSum(id){const I=S.inhalte.filter(x=>x.test_id===id),n=k=>I.filter(x=>x.typ===k).length,o=[];
+  [['lektion','Lektionen','Lektion'],['karte','Karten','Karte'],['frage','Fragen','Frage'],['spiel','Spiele','Spiel']].forEach(([k,pl,sg])=>{const c=n(k);if(c)o.push(c+' '+(c===1?sg:pl))});return o}
 function dashTests(){
   const t0=ymd(today()),all=S.tests.slice().sort(byDate),up=all.filter(t=>String(t.date)>=t0),past=all.filter(t=>String(t.date)<t0).reverse();
-  const li=t=>{const sum=matSummary(t.id);return `<li><div class="info"><b>${esc(t.subject)}: ${esc(t.title)}</b><span>${shortDate(t.date)} · ${esc(t.kind)} · ${sum.length?esc(sum.join(', ')):'noch kein Inhalt'}</span></div><div class="acts"><a class="btn sm pri" href="${editHref(t.id)}">Inhalte</a>${mine(t)?`<button class="btn sm del" type="button" data-act="del" data-t="tests" data-id="${esc(t.id)}">Löschen</button>`:''}</div></li>`};
-  return `<div class="adm-grid">${testForm(null)}<div><h3>Anstehende Tests (${up.length})</h3><ul class="alist" style="margin-top:12px">${up.length?up.map(li).join(''):'<li class="empty">Noch kein anstehender Test. Trag links den ersten ein.</li>'}</ul>
-  ${past.length?`<details style="margin-top:18px"><summary>Vergangene Tests (${past.length})</summary><ul class="alist">${past.map(li).join('')}</ul></details>`:''}</div></div>`;
+  const li=t=>{const sum=inhSum(t.id).concat(matSummary(t.id)),d=pd(t.date),n=daysTo(t.date);
+    return `<li class="drow"><div class="ddate"><b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span></div><div class="info"><b><a href="${editHref(t.id)}">${esc(t.title)}</a></b><span><em style="color:${col(t.subject)}">${esc(t.subject)}</em> · ${esc(t.kind)} · ${n>=0?leftTxt(n):'vorbei'}</span><span class="dcnt">${sum.length?esc(sum.join(' · ')):'noch kein Inhalt'}</span></div>
+    <div class="acts"><a class="btn sm" href="${editHref(t.id)}">Bearbeiten</a>${mine(t)?`<button class="ibtn del" type="button" data-act="del" data-t="tests" data-id="${esc(t.id)}" aria-label="${esc(t.title)} löschen" title="Löschen">${TRASH}</button>`:''}</div></li>`};
+  return `<div class="dtests"><details class="newt"${S.tests.length?'':' open'}><summary class="btn pri">+ Neuer Test</summary>${testForm(null)}</details>
+  <h3>Anstehende Tests (${up.length})</h3><ul class="alist dlist">${up.length?up.map(li).join(''):'<li class="empty">Noch kein anstehender Test.</li>'}</ul>
+  ${past.length?`<details class="dpast"><summary>Vergangene Tests (${past.length})</summary><ul class="alist dlist">${past.map(li).join('')}</ul></details>`:''}</div>`;
 }
 function dashTest(id){
   const t=S.tests.find(x=>x.id===id);
@@ -1277,7 +1313,7 @@ function dashKlasse(){
     <label class="fld" for="kSub">Text unter der Überschrift<input id="kSub" type="text" maxlength="160" value="${esc(S.settings.untertitel||'')}" placeholder="Klick auf einen Test: Dort warten Videos, Bilder, Notizen und Quiz zum Üben."></label>
     <label class="fld" for="kNote">Mitteilung an die Klasse<textarea id="kNote" rows="3" maxlength="400" placeholder="z. B. Am Freitag fällt Mathe aus.">${esc(S.settings.hinweis||'')}</textarea><span class="hint">Erscheint auf der Startseite.</span></label>
     <div class="row" style="margin-top:0"><button class="btn pri">Speichern</button></div></form>
-  <div class="card"><h3>Überblick</h3><p>${n.k} freigeschaltete Konten, ${n.t} Tests, ${n.m} Lernmaterialien, ${n.q} Quiz, ${n.p} Forenbeiträge.</p>
+  <div class="card"><h3>Speicher</h3><p>${n.t} Tests, ${n.m} Lernmaterialien, ${n.q} Quiz.</p>
     <p class="hint">1 GB Speicher, max. 50 MB pro Datei. Nach einer Woche ohne Nutzung pausiert Supabase.</p></div></div>`;
 }
 const parseQ=txt=>String(txt).split(/\n\s*\n/).map(b=>b.split('\n').map(l=>l.trim()).filter(Boolean)).filter(b=>b.length).map(L=>{
@@ -1541,6 +1577,7 @@ document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList
 document.addEventListener('reset',e=>{const f=e.target;if(f.id==='fQuiz')setTimeout(()=>{f.dataset.id='';const h=$('fQuizH');if(h)h.textContent='Quiz anlegen'},0)});
 document.addEventListener('submit',async e=>{
   e.preventDefault();
+  if(e.target.hasAttribute('data-sptip')){const i=$('tipIn');if(i&&i.value.trim())spAct('tip',i.value);return}
   const f=e.target,btn=f.querySelector('button:not([type=button]):not([type=reset])');
   const busy=on=>{if(btn)btn.disabled=on};
   try{
