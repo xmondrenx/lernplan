@@ -26,7 +26,7 @@ type Modell = { id: string; context_length?: number; pricing?: Record<string, un
 async function gratisModelle(): Promise<string[]> {
   if (Date.now() - liste.zeit < 30 * 60e3 && liste.ids.length) return liste.ids;
   try {
-    const r = await fetch('https://openrouter.ai/api/v1/models');
+    const r = await fetch('https://openrouter.ai/api/v1/models', { signal: AbortSignal.timeout(8000) });
     const d = await r.json();
     const rang = (id: string) => { const i = VORZUG.findIndex((v) => id.startsWith(v)); return i < 0 ? 99 : i; };
     const ids = ((d?.data || []) as Modell[])
@@ -74,9 +74,59 @@ function oeffentlicherKey(): string {
   }
 }
 
+// Gratis-Modelle der Reihe nach probieren (je 3 auf einmal, OpenRouter wechselt innerhalb selbst).
+// Pro Versuch höchstens 20 Sekunden, insgesamt höchstens 3 Versuche, damit nie etwas hängen bleibt.
+async function frageModelle(key: string, messages: { role: string; content: string }[], maxTokens: number, temp: number, req: Request) {
+  const alleModelle = await gratisModelle();
+  const frei = alleModelle.filter((m) => (gesperrt.get(m) || 0) < Date.now());
+  const reihe = (frei.length ? frei : alleModelle).slice(0, 6);
+  const gruppen = [reihe.slice(0, 3), reihe.slice(3, 6), ['openrouter/free']].filter((g) => g.length);
+  let grund = '';
+  for (const gruppe of gruppen) {
+    let r: Response;
+    try {
+      r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        signal: AbortSignal.timeout(20000),
+        headers: {
+          Authorization: `Bearer ${key}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': req.headers.get('origin') || 'https://xmondrenx.github.io',
+          'X-Title': 'Lernplan',
+        },
+        body: JSON.stringify({ models: gruppe, provider: NUR_GRATIS, reasoning: { effort: 'low', exclude: true }, messages, max_tokens: maxTokens, temperature: temp }),
+      });
+    } catch {
+      grund = 'Zeitüberschreitung';
+      for (const m of gruppe) if (m !== 'openrouter/free') gesperrt.set(m, Date.now() + 15 * 60e3);
+      continue;
+    }
+    if (r.status === 401 || r.status === 403) return { status: 401, text: '', modell: '', grund: 'Schlüssel' };
+    const d = await r.json().catch(() => null);
+    const text = String(d?.choices?.[0]?.message?.content || '').trim();
+    if (r.ok && text) return { status: 200, text, modell: String(d?.model || ''), grund: '' };
+    grund = String(d?.error?.message || (r.ok ? 'leere Antwort' : r.status)).slice(0, 200);
+    for (const m of gruppe) if (m !== 'openrouter/free') gesperrt.set(m, Date.now() + 15 * 60e3);
+    if (r.status === 402) liste.zeit = 0;
+  }
+  return { status: 429, text: '', modell: '', grund };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return fehler(405, 'Nur POST.');
+
+  // Selbsttest (nur mit dem Cron-Geheimnis aus dem Vault): prüft Schlüssel und Gratis-Modelle ohne Konto.
+  const cronKopf = req.headers.get('x-cron-secret');
+  if (cronKopf) {
+    const dienst = createClient(Deno.env.get('SUPABASE_URL') || '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '', { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: cron } = await dienst.rpc('push_geheimnis', { n: 'lernplan_cron' });
+    if (!cron || cron !== cronKopf) return fehler(401, 'Nicht erlaubt.');
+    const k = await openrouterKey();
+    const t0 = Date.now();
+    const a = await frageModelle(k, [{ role: 'user', content: 'Antworte nur mit: OK' }], 50, 0, req);
+    return json(200, { schluessel: !!k, modelle: (await gratisModelle()).slice(0, 8), ok: !!a.text, modell: a.modell, grund: a.grund, ms: Date.now() - t0 });
+  }
 
   const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
   if (!token) return fehler(401, 'Bitte melde dich an.');
@@ -191,47 +241,9 @@ Deno.serve(async (req) => {
     ];
   }
 
-  // Gratis-Modelle der Reihe nach probieren (je 3 auf einmal, OpenRouter wechselt innerhalb selbst).
-  const alleModelle = await gratisModelle();
-  const frei = alleModelle.filter((m) => (gesperrt.get(m) || 0) < Date.now());
-  const reihe = (frei.length ? frei : alleModelle).slice(0, 12);
-  if (!reihe.includes('openrouter/free')) reihe.push('openrouter/free');
-  let r: Response | null = null, grund = '';
-  for (let i = 0; i < reihe.length && i < 9; i += 3) {
-    const gruppe = reihe.slice(i, i + 3);
-    try {
-      r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${key}`,
-          'Content-Type': 'application/json',
-          'HTTP-Referer': req.headers.get('origin') || 'https://xmondrenx.github.io',
-          'X-Title': 'Lernplan',
-        },
-        signal: AbortSignal.timeout(25000),
-        body: JSON.stringify({ models: gruppe, provider: NUR_GRATIS, reasoning: { effort: 'low', exclude: true }, messages, max_tokens: art === 'quiz' ? 2500 : 700, temperature: art === 'quiz' ? 0.5 : 0.4 }),
-      });
-    } catch {
-      r = null; continue;
-    }
-    if (r.status === 401 || r.status === 403) return fehler(502, 'Der OpenRouter-Schlüssel stimmt nicht. Admin: Schlüssel prüfen.');
-    if (r.ok) {
-      const probe = await r.clone().json().catch(() => null);
-      if (String(probe?.choices?.[0]?.message?.content || '').trim()) break;
-      grund = 'leere Antwort';
-    } else {
-      const info = await r.clone().json().catch(() => null);
-      grund = String(info?.error?.message || r.status).slice(0, 200);
-    }
-    // Diese Modelle 15 Minuten auslassen (ausgelastet, nicht mehr gratis oder entfernt).
-    for (const m of gruppe) if (m !== 'openrouter/free') gesperrt.set(m, Date.now() + 15 * 60e3);
-    if (r.status === 402) liste.zeit = 0; // Liste neu laden
-    r = null;
-  }
-  if (!r) return fehler(429, 'Die kostenlosen KI-Modelle sind gerade ausgelastet. Versuch es in einer Minute nochmal.' + (grund ? ` (${grund})` : ''));
-
-  const d = await r.json().catch(() => null);
-  const text = String(d?.choices?.[0]?.message?.content || '').trim();
-  if (!text) return fehler(502, 'Die KI hat nichts geantwortet. Versuch es nochmal.');
-  return json(200, { text, rest, modell: d?.model || '' });
+  const a = await frageModelle(key, messages, art === 'quiz' ? 2500 : 700, art === 'quiz' ? 0.5 : 0.4, req);
+  if (a.status === 401) return fehler(502, 'Der OpenRouter-Schlüssel stimmt nicht. Admin: Schlüssel prüfen.');
+  if (!a.text) return fehler(429, 'Die kostenlose KI ist gerade ausgelastet. Versuch es gleich nochmal.');
+  const text = a.text;
+  return json(200, { text, rest, modell: a.modell });
 });

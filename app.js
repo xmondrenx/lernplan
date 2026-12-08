@@ -79,7 +79,7 @@ function supaApi(){
     updatePassword:async password=>{ok(await sb.auth.updateUser({password}))},
     // Mitteilungen aufs Handy über die Supabase-Funktion "push".
     push:async body=>{const r=await sb.functions.invoke('push',{body});if(r.error)throw r.error;return r.data},
-    ki:async body=>{const r=await sb.functions.invoke('ki',{body});if(r.error){let m='';try{const j=await r.error.context.json();m=j&&j.fehler}catch(e){}throw new Error(m||r.error.message)}return r.data}
+    ki:async body=>{const r=await Promise.race([sb.functions.invoke('ki',{body}),new Promise((_,no)=>setTimeout(()=>no(new Error('Die KI braucht zu lange. Versuch es nochmal.')),90000))]);if(r.error){let m='';try{const j=await r.error.context.json();m=j&&j.fehler}catch(e){}throw new Error(m||r.error.message)}return r.data}
   };
 }
 const api=window.LERNPLAN_API||supaApi();
