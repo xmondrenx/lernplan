@@ -592,22 +592,31 @@ function viewKlasse(t){
   const yMe=bergY(me.prozent);
   const path=`<svg class="bweg" viewBox="0 0 100 ${BERG_H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
   const marks=[25,50,75].map(p=>{const y=bergY(p);return `<span class="bmark" style="top:${y}px;left:${bergX(y)}%">${p} %</span>`}).join('');
-  // Plätze verteilen: abwechselnd links/rechts, bei Gedränge weiter nach außen.
+  // Plätze verteilen. Wer fast gleich weit ist, wird zu einer Gruppe zusammengefasst (sonst überlappen die Namen).
+  // Pro Seite nur so viele Spuren, wie auf den Bildschirm passen.
+  const W=Math.min(960,(document.getElementById('view')||document.body).clientWidth||window.innerWidth)-40,maxLane=Math.max(0,Math.floor((W/2-52-44)/80));
+  const andere=L.filter(x=>x.user_id!==S.me.id).sort((a,b)=>a.prozent-b.prozent),gruppen=[];
+  andere.forEach(x=>{const y=bergY(x.prozent),g=gruppen.find(g=>Math.abs(g.y-y)<40);if(g){g.L.push(x)}else gruppen.push({y,L:[x]})});
+  const items=[{du:true,x:me,y:yMe}].concat(gruppen.map(g=>({L:g.L,y:bergY(g.L.reduce((a,b)=>a+b.prozent,0)/g.L.length)})));
   const last={},pos=[];
-  L.slice().sort((a,b)=>(a.user_id===S.me.id?-1:b.user_id===S.me.id?1:0)).forEach((x,i)=>{
-    const y=bergY(x.prozent);let slot=null;
-    for(let k=0;k<8&&slot==null;k++){const side=(k+i)%2?-1:1,lane=Math.floor(k/2),key=side+':'+lane;const ys=last[key]||(last[key]=[]);if(ys.every(v=>Math.abs(v-y)>=(x.user_id===S.me.id?90:78))&&(!lane||true)){slot={side,lane};ys.push(y)}}
-    if(!slot)slot={side:i%2?-1:1,lane:4};
-    pos.push({x,y,...slot});
+  items.forEach((it,i)=>{
+    let slot=null;
+    for(let k=0;k<(maxLane+1)*2&&slot==null;k++){const side=(k+i)%2?-1:1,lane=Math.floor(k/2),key=side+':'+lane,ys=last[key]||(last[key]=[]);if(ys.every(v=>Math.abs(v-it.y)>=(it.du?90:80))){slot={side,lane};ys.push(it.y)}}
+    if(!slot){const side=i%2?-1:1,key=side+':0',ys=last[key]||(last[key]=[]);let y=it.y;while(ys.some(v=>Math.abs(v-y)<80))y-=80;ys.push(y);slot={side,lane:0};it.y=y}
+    pos.push({...it,...slot});
   });
-  const people=pos.map(({x,y,side,lane})=>{const p=S.profiles.find(q=>q.id===x.user_id),nm=nameOf(p),du=x.user_id===S.me.id,f=serieOf(x),off=52+lane*78;
-    return `<div class="bp${du?' du':''}${side<0?' l':' r'}" ${du?'id="bergMe" ':''}style="top:${y}px;left:clamp(46px,calc(${bergX(y).toFixed(2)}% ${side<0?'-':'+'} ${off}px),calc(100% - 46px))" title="${esc(nm)}: ${x.prozent} %"><span class="avi">${esc(nm.slice(0,1).toUpperCase())}</span><b>${du?'Du':esc(nm)}</b><small>${x.prozent} %${f?` · ${FLAME}${f}`:''}</small></div>`}).join('');
+  const people=pos.map(({du,x,L:G,y,side,lane})=>{const off=52+lane*80,st=`style="top:${y}px;left:clamp(46px,calc(${bergX(y).toFixed(2)}% ${side<0?'-':'+'} ${off}px),calc(100% - 46px))"`;
+    if(du||G.length===1){const xx=du?x:G[0],p=S.profiles.find(q=>q.id===xx.user_id),nm=nameOf(p),f=serieOf(xx);
+      return `<div class="bp${du?' du':''}${side<0?' l':' r'}" ${du?'id="bergMe" ':''}${st} title="${esc(nm)}: ${xx.prozent} %"><span class="avi">${esc(nm.slice(0,1).toUpperCase())}</span><b>${du?'Du':esc(nm)}</b><small>${xx.prozent} %${f?` · ${FLAME}${f}`:''}</small></div>`}
+    const nms=G.map(x=>nameOf(S.profiles.find(q=>q.id===x.user_id))),pr=[...new Set(G.map(x=>x.prozent))];
+    return `<details class="bp grp${side<0?' l':' r'}" ${st}><summary title="${esc(nms.join(', '))}"><span class="avs">${nms.slice(0,3).map(n=>`<span class="avi">${esc(n.slice(0,1).toUpperCase())}</span>`).join('')}${G.length>3?`<span class="avi mehr">+${G.length-3}</span>`:''}</span><b>${G.length} Personen</b><small>${pr.length===1?pr[0]:Math.min(...pr)+' bis '+Math.max(...pr)} %</small></summary>
+      <div class="gl">${G.map((x,j)=>`<span>${esc(nms[j])} <small>${x.prozent} %</small></span>`).join('')}</div></details>`}).join('');
   const yTop=bergY(100);
   return `<div class="bhead"><h2 class="lh2">Wo steht die Klasse?</h2><p class="hint">${L.length>1?`Platz ${rank} von ${L.length}${av!=null?` · Klasse im Schnitt ${av} %`:''}. Scroll nach oben, da sind die, die schon weiter sind.`:'Du bist die oder der Erste!'}</p></div>
   <div class="berg" style="height:${BERG_H}px">${path}
     <div class="bziel" style="top:${yTop}px;left:${bergX(yTop)}%"><span class="bflag" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><b>${esc(t.subject)} ${esc(t.kind)}</b><small>${shortDate(t.date)} · 100 %</small></div>
     ${marks}
-    <div class="bstart" style="top:${bergY(0)}px;left:${bergX(bergY(0))}%">Start</div>
+    <div class="bstart" style="top:${BERG_H-BERG_PAD/2+22}px;left:${bergX(BERG_H-BERG_PAD/2)}%">Start</div>
     ${people}
   </div>
   ${fortZeigen()?'':'<p class="hint">Du bist verborgen.</p>'}`;

@@ -1069,3 +1069,13 @@ body:has(#boot:not(.out)) #app{visibility:hidden}
 .ptr.laeuft i{animation:ptrdreh .7s linear infinite}
 @keyframes ptrdreh{to{transform:rotate(360deg)}}
 .ptr{top:calc(env(safe-area-inset-top) + 96px)}
+/* Klasse: Gruppen auf gleicher Höhe */
+.bp.grp{width:auto;min-width:88px;z-index:1}
+.bp.grp summary{list-style:none;display:grid;justify-items:center;gap:1px;cursor:pointer}
+.bp.grp summary::-webkit-details-marker{display:none}
+.bp .avs{display:flex}
+.bp .avs .avi{margin-left:-12px}.bp .avs .avi:first-child{margin-left:0}
+.bp .avi.mehr{font-size:12px;background:var(--card2,#1b2033)}
+.bp.grp[open]{z-index:5}
+.bp .gl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;display:grid;gap:4px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line2);white-space:nowrap;font-size:13px;text-align:left}
+.bp .gl small{color:var(--mut)}
