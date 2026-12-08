@@ -1013,3 +1013,7 @@ body:has(#boot:not(.out)) #app{visibility:hidden}
 .pdel{position:absolute;top:8px;right:8px;display:grid;place-items:center;min-width:32px;height:32px;padding:0 8px;border:0;border-radius:9px;background:transparent;color:var(--mut);font:600 13px var(--b,inherit);cursor:pointer}
 .pdel svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pdel:hover,.pdel[data-armed]{color:#ff6b7a;background:rgba(255,107,122,.1)}
+/* Lernpfad: Strich immer von Kreismitte zu Kreismitte, auch bei zweizeiligen Titeln */
+.path li:not(:last-child)::after{top:50%;bottom:0}
+.path li:not(:first-child)::before{content:"";position:absolute;left:21px;top:0;height:50%;width:2px;background:var(--line2)}
+.path li.done+li::before{background:var(--c)}
