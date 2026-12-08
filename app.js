@@ -667,7 +667,7 @@ function viewTest(v,id,tab,a1,a2){
   else if(tab==='stelle')body=viewStelle(t,a1);
   else if(tab==='klasse')body=viewKlasse(t);
   else body=viewLStart(t);
-  v.innerHTML=(tab==='lektion'||(tab==='ueben'&&a1==='spiel')?`<section class="lhead slim"><div class="wrap narrow">${lnav(id,cur)}</div></section>`:head)+`<section class="band lbody"><div class="wrap narrow">${body}</div></section>`;
+  v.innerHTML=(tab==='lektion'||(tab==='ueben'&&a1)||(tab==='themen'&&a1)?`<section class="lhead slim"><div class="wrap narrow">${lnav(id,cur)}</div></section>`:head)+`<section class="band lbody"><div class="wrap narrow">${body}</div></section>`;
   if(tab==='ueben'&&a1==='quiz'&&String(a2||'').startsWith('alt:')){renderQuizSel();renderPlayer()}
   if(tab==='lektion'&&a2&&/^p\d+$/.test(a2)){const el=$('para-'+a2);if(el){el.classList.add('hit');setTimeout(()=>el.scrollIntoView({behavior:smooth(),block:'center'}),60)}}
   if(tab==='sim')tickSim();
