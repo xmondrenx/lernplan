@@ -1084,3 +1084,5 @@ body:has(#boot:not(.out)) #app{visibility:hidden}
 body:has(.lnav){padding-bottom:calc(70px + max(0px,env(safe-area-inset-bottom) - var(--vgap,0px)))}
 .lnav{padding-bottom:max(12px,calc(4px + env(safe-area-inset-bottom) - var(--vgap,0px)))}
 .lstart+.setrow{margin-top:12px}
+.lstart+.setrow{margin-top:16px!important}
+.setrow{margin-bottom:16px}
