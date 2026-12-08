@@ -959,3 +959,32 @@ select.kith{min-height:40px;padding:6px 12px;font-size:15px}
 }
 .boot{transition:opacity .4s ease}
 .boot.out{opacity:0;pointer-events:none}
+/* Lernbereich: ruhiger Kopf und schlichte Startkarten */
+.lhead{background:var(--bg);border-top:0}
+.lhead h1{margin:6px 0 6px}
+.lhead .tmeta{font-size:15px;gap:6px 12px}
+.lhead .tmeta .left{padding:3px 10px;font-size:13px}
+.lstart{grid-template-columns:minmax(0,1fr);gap:10px}
+.nextc{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none}
+.nextc:hover{border-color:var(--line2)}
+.nxt{display:grid;gap:2px;min-width:0}
+.nxt small{font-size:13px;color:var(--mut);font-weight:600}
+.nxt b{font:800 19px/1.25 var(--d)}
+.nextc .btn{flex:none}
+.cook{display:flex;align-items:center;gap:12px;padding:12px 18px;min-width:0;border-radius:14px}
+.cookb{width:96px;flex:none;gap:3px}
+.cookb i{height:6px}
+.cook p{display:block}
+.cook b{font-size:15px}
+.cook span{display:none}
+.quick{margin-top:10px}
+.quick a{padding:7px 13px;font-size:13px}
+@media(max-width:600px){.nextc{padding:14px 16px}.nxt b{font-size:17px}.nextc .btn{min-height:40px;padding:0 14px;font-size:15px}}
+@media(max-width:600px){
+  .thgrid{gap:8px}
+  .thc{padding:11px 14px;gap:12px}
+  .thc .ring{width:34px;height:34px}
+  .thci b{font-size:15px}
+  .thci span{display:none}
+  .lh2{font-size:22px;margin-top:22px}
+}

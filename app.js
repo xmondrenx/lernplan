@@ -656,8 +656,8 @@ function viewTest(v,id,tab,a1,a2){
   if(!(tab==='ueben'&&a1==='spiel'))stopSp();
   const cur=tab==='lektion'?'themen':tab==='stelle'?'':tab||'start',n=daysTo(t.date),p=progOf(id);
   const head=`<section class="lhead" style="--c:${col(t.subject)}"><div class="wrap narrow"><a class="back" href="#/">← Alle Tests</a>
-    <div class="lht"><div><p class="pill">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)}</p><h1>${esc(t.title)}</h1>
-    <p class="tmeta"><span>${longDate(t.date)}</span><span class="left${n>=0&&n<=3?' soon':''}">${n>=0?leftTxt(n):'vorbei'}</span>${p.total?`<span>${p.pct} % geschafft</span>`:''}</p></div>
+    <div class="lht"><div><h1>${esc(t.title)}</h1>
+    <p class="tmeta"><span>${esc(t.subject)} · ${esc(t.kind)}</span><span class="left${n>=0&&n<=3?' soon':''}">${n>=0?leftTxt(n):'vorbei'}</span>${p.total?`<span>${p.pct} %</span>`:''}</p></div>
 </div>${lnav(id,cur)}</div></section>`;
   let body='';
   if(tab==='lektion')body=viewLesson(t,a1,a2);
@@ -684,8 +684,8 @@ function viewLStart(t){
   const quick=[due&&[`${due} ${due===1?'Karte':'Karten'} fällig`,T+'/ueben/karten'],fe&&[`${fe} ${fe===1?'Fehler':'Fehler'} ausbessern`,T+'/ueben/quiz/fehler'],fr>=3&&[last?`Letzte Simulation: Note ${last.note}`:'Testsimulation',T+'/sim'],(()=>{const G=spOf(t.id);if(!G.length)return null;const g=G.find(x=>!spRec(t.id,x.id))||G[Math.floor(Date.now()/864e5)%G.length];return ['Spiel: '+(g.titel||SPIELE[D(g).art]),T+'/ueben/spiel/'+encodeURIComponent(g.id)]})()].filter(Boolean).slice(0,4);
   const empty=!ths.length&&!matsOf(t.id).length&&!fr;
   return `<div class="lstart">
-    ${nx?`<div class="nextc"${nx.c?` style="--c:${nx.c}"`:''}><p class="eyebrow">Als Nächstes · ${esc(nx.k)}</p><h2>${esc(nx.t)}</h2><a class="btn hl big" href="${esc(nx.h)}">${esc(nx.b)} →</a></div>`
-      :`<div class="nextc"><p class="eyebrow">Als Nächstes</p><h2>${empty?'Noch keine Lerninhalte':'Alles erledigt'}</h2></div>`}
+    ${nx?`<a class="nextc" href="${esc(nx.h)}"><span class="nxt"><small>Als Nächstes</small><b>${esc(nx.t)}</b></span><span class="btn hl">${esc(nx.b)} →</span></a>`
+      :`<div class="nextc"><span class="nxt"><small>Als Nächstes</small><b>${empty?'Noch keine Lerninhalte':'Alles erledigt'}</b></span></div>`}
     ${cookHtml(t.id)}
   </div>
   ${quick.length?`<div class="quick">${quick.map(([l,h])=>`<a href="${esc(h)}">${esc(l)}</a>`).join('')}</div>`:''}
