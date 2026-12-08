@@ -1009,3 +1009,7 @@ body:has(#boot:not(.out)) #app{visibility:hidden}
 .kiwait .dots i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:kidot 1s ease-in-out infinite}
 .kiwait .dots i:nth-child(2){animation-delay:.15s}.kiwait .dots i:nth-child(3){animation-delay:.3s}
 .chrow{margin:22px 0 10px}
+.pc{position:relative}
+.pdel{position:absolute;top:8px;right:8px;display:grid;place-items:center;min-width:32px;height:32px;padding:0 8px;border:0;border-radius:9px;background:transparent;color:var(--mut);font:600 13px var(--b,inherit);cursor:pointer}
+.pdel svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pdel:hover,.pdel[data-armed]{color:#ff6b7a;background:rgba(255,107,122,.1)}

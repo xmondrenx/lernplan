@@ -1191,7 +1191,7 @@ function voteBox(k,id,cls){
 }
 function postCard(p){
   const n=ccount(p.id);
-  return `<article class="pc">${voteBox('p',p.id,'vote')}</div><a class="pb" href="#/post/${esc(p.id)}"><p class="subj">${dotOf(p.subject)}${esc(p.subject)} · ${esc(uname(p.author_id))} · ${ago(p.created_at)}</p><h3>${esc(p.title)}</h3>${p.bezug&&Array.isArray(p.bezug.pfad)?`<p class="bzmini">↳ ${p.bezug.pfad.filter(Boolean).map(x=>esc(x)).join(' → ')}</p>`:''}<p class="ex">${esc(p.body)}</p><p class="meta">${n} ${n===1?'Kommentar':'Kommentare'}</p></a></article>`;
+  return `<article class="pc">${voteBox('p',p.id,'vote')}</div><a class="pb" href="#/post/${esc(p.id)}"><p class="subj">${dotOf(p.subject)}${esc(p.subject)} · ${esc(uname(p.author_id))} · ${ago(p.created_at)}</p><h3>${esc(p.title)}</h3>${p.bezug&&Array.isArray(p.bezug.pfad)?`<p class="bzmini">↳ ${p.bezug.pfad.filter(Boolean).map(x=>esc(x)).join(' → ')}</p>`:''}<p class="ex">${esc(p.body)}</p><p class="meta">${n} ${n===1?'Kommentar':'Kommentare'}</p></a>${p.author_id===S.me.id||isAdmin()?`<button class="pdel" type="button" data-act="del" data-t="posts" data-id="${esc(p.id)}" aria-label="Beitrag löschen" title="Löschen">${TRASH}</button>`:''}</article>`;
 }
 function viewForum(v){
   const last=p=>S.comments.filter(c=>c.post_id===p.id).reduce((a,c)=>String(c.created_at)>a?String(c.created_at):a,String(p.created_at));
@@ -1443,7 +1443,7 @@ async function start(force){
 /* Ladescreen: liegt über der Seite, bleibt mindestens 2,5 Sekunden und blendet dann aus. */
 const BOOT_T=Date.now();
 function showBoot(){if(S.bootDone)return;if(!$('boot')){const d=document.createElement('div');d.innerHTML='<div class="boot" id="boot" role="status" aria-label="Lernplan lädt"><svg class="blogo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="25" rx="7" fill="#ec9238"/><rect x="8.5" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><rect x="20" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><path class="bchk" d="M10 20.5l4.2 4.2L22.5 16" fill="none" stroke="#0a0b12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Lernplan</b><span class="bbar"><i></i></span></div>';document.body.appendChild(d.firstChild)}}
-function hideBoot(){S.bootDone=true;const b=$('boot');if(!b||b.dataset.out)return;b.dataset.out=1;setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),450)},Math.max(0,2500-(Date.now()-BOOT_T)))}
+function hideBoot(){S.bootDone=true;const b=$('boot');if(!b||b.dataset.out)return;b.dataset.out=1;setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),450)},Math.max(0,3000-(Date.now()-BOOT_T)))}
 setTimeout(hideBoot,9000);
 
 /* ---------- Mitteilungen (Glocke) ----------
