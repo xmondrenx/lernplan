@@ -115,13 +115,26 @@ Deno.serve(async (req) => {
       const art = /schul|\bSA\b/i.test(`${e.examType} ${e.name}`) ? 'Schularbeit' : /voka/i.test(`${e.examType} ${e.name}`) ? 'Vokabeltest' : 'Test';
       const f = fachVon(e.subjectId, e.subject);
       neu.push({ untis_id: `exam:${e.id}`, subject: f, kind: art, date: d,
-        title: String(e.name || e.text || `${f} ${art}`).trim().slice(0, 120) || `${f} ${art}`,
+        // Untis-Namen wie "D (Deutsch)" oder "2.SA-AM (Angewandte Mathematik)" sind nur Kürzel: dann "Fach Art"
+        title: (/^\S+\s*\(.+\)$/.test(String(e.name || '').trim()) || !e.name ? `${f} ${art}` : String(e.name).trim()).slice(0, 120),
         topics: e.text && e.text !== e.name ? [String(e.text).slice(0, 300)] : [] });
     }
     // Hausaufgaben
     const hw = await untis(cfg, 'getHomeWork2017', { id, type: typ, startDate: plus(-7), endDate: plus(60) });
     const stunden = new Map<number, { subjectId?: number; subject?: string }>();
     for (const l of hw?.lessons || []) stunden.set(l.id, l);
+    // Fach der Hausaufgabe: steht oft nicht in "lessons", dann über den Stundenplan (lessonId -> Fach) suchen.
+    const fehlt = (hw?.homeWorks || []).filter((h: { lessonId: number }) => !stunden.get(h.lessonId)?.subjectId);
+    if (fehlt.length) {
+      const von = fehlt.map((h: { startDate: string }) => tag(h.startDate)).filter(Boolean).sort()[0] || plus(-7);
+      try {
+        const tt = await untis(cfg, 'getTimetable2017', { id, type: typ, startDate: von, endDate: plus(7), masterDataTimestamp: 0, timetableTimestamp: 0, timetableTimestamps: [] });
+        for (const p of tt?.timetable?.periods || []) {
+          const f = (p.elements || []).find((e: { type: string }) => e.type === 'SUBJECT');
+          if (f && p.lessonId && !stunden.get(p.lessonId)?.subjectId) stunden.set(p.lessonId, { subjectId: f.id });
+        }
+      } catch { /* Stundenplan nicht erlaubt: Fach bleibt allgemein */ }
+    }
     for (const h of hw?.homeWorks || []) {
       const d = tag(h.endDate || h.dueDate);
       if (!d || d < plus(0)) continue;
@@ -136,9 +149,15 @@ Deno.serve(async (req) => {
     const ids = neu.map((x) => x.untis_id as string);
     const { data: alt } = ids.length ? await db.from('tests').select('id,untis_id,date,kind,subject').in('untis_id', ids) : { data: [] };
     const da = new Map((alt || []).map((t: { untis_id: string }) => [t.untis_id, t]));
-    let angelegt = 0, geaendert = 0;
+    let angelegt = 0, geaendert = 0, verknuepft = 0;
     for (const n of neu) {
       const a = da.get(n.untis_id as string) as { id: string; date: string; kind: string; subject: string } | undefined;
+      if (!a && n.kind !== 'Hausaufgabe') {
+        // Schon von Hand eingetragen (gleicher Tag, ohne Untis-Bezug)? Dann verknüpfen statt doppelt anlegen.
+        const { data: hand } = await db.from('tests').select('id,subject,kind').eq('date', n.date).is('untis_id', null).neq('kind', 'Hausaufgabe');
+        const h = (hand || []).find((x: { subject: string }) => x.subject === n.subject) || ((hand || []).length === 1 ? hand![0] : null);
+        if (h) { const { error } = await db.from('tests').update({ untis_id: n.untis_id }).eq('id', h.id); if (!error) verknuepft++; continue; }
+      }
       if (!a) {
         const { error } = await db.from('tests').insert({ ...n, created_by: st?.admin_id || null });
         if (!error) angelegt++;
@@ -147,7 +166,7 @@ Deno.serve(async (req) => {
         if (!error) geaendert++;
       }
     }
-    const txt = `${angelegt} neu, ${geaendert} geändert (${neu.length} in Untis)`;
+    const txt = `${angelegt} neu, ${geaendert} geändert${verknuepft ? `, ${verknuepft} verknüpft` : ''} (${neu.length} in Untis)`;
     await status(txt);
     return json(200, { ok: true, angelegt, geaendert, gefunden: neu.length, ergebnis: txt });
   } catch (e) {
