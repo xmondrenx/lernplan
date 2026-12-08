@@ -1023,3 +1023,5 @@ body:has(#boot:not(.out)) #app{visibility:hidden}
 .kcount{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
 .kbar{height:3px;margin:10px 0 18px}
 .kcard{border-top-width:1px;border-top-color:var(--line2)}
+/* Safari mit Leisten: kleine Fensterhöhe nehmen, damit das Logo mittig sitzt (bleibt trotzdem fest) */
+.boot{height:100vh;height:100svh}
