@@ -370,7 +370,7 @@ function pushGrp(){
   const st=pushState(),a=myAbo(),ar=new Set(a?a.arten||[]:[]),ios=isIOS()&&!standalone();
   const art=(k,l)=>`<label class="srow tgl"><span>${l}</span><input type="checkbox" data-part="${k}"${ar.has(k)?' checked':''}></label>`;
   const home=standalone()?'':`<div class="srow"><span>${ios?'':'1. '}Zum Homebildschirm</span><button class="btn sm pri" type="button" data-act="install">Hinzufügen</button></div>`;
-  const push=ios?'':st==='an'?`<div class="srow"><span>Mitteilungen</span><button class="btn sm" type="button" data-act="pushoff">Ausschalten</button></div>${art('tests','Neue Tests und Material')}${art('forum','Forum und Antworten an mich')}${art('erinnerung','Erinnerung vor Tests')}`
+  const push=ios?'':st==='an'?`<div class="srow"><span>Mitteilungen</span><button class="btn sm" type="button" data-act="pushoff">Ausschalten</button></div>${art('tests','Neue Tests und Material')}${art('forum','Forum und Antworten an mich')}${art('erinnerung','Erinnerung vor Tests')}<div class="srow"><span>Test-Mitteilung</span><button class="btn sm" type="button" data-act="pushprobe">Senden</button></div>`
     :st==='blockiert'?'<div class="srow"><span>Mitteilungen</span><small class="hint">Im Browser blockiert</small></div>'
     :st==='nein'?'<div class="srow"><span>Mitteilungen</span><small class="hint">Hier nicht möglich</small></div>'
     :'<div class="srow"><span>'+(standalone()?'':'2. ')+'Mitteilungen</span><button class="btn sm pri" type="button" data-act="pushon">Einschalten</button></div>';
@@ -1512,29 +1512,33 @@ if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.hre
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&!!CFG.vapid;
 let pushSub=null;
 function pushState(){if(!pushOk())return 'nein';if(Notification.permission==='denied')return 'blockiert';return myAbo()?'an':'aus'}
-async function pushInit(){if(!pushOk())return;try{const r=await navigator.serviceWorker.getRegistration();pushSub=r?await r.pushManager.getSubscription():null}catch(e){pushSub=null}}
+async function pushInit(){if(!pushOk())return;try{const r=await navigator.serviceWorker.getRegistration();pushSub=r?await r.pushManager.getSubscription():null}catch(e){pushSub=null}
+  // Erlaubt, aber Abo fehlt in der Datenbank (z. B. App neu zum Homebildschirm hinzugefügt): still neu anmelden
+  try{if(Notification.permission==='granted'&&S.me&&(!pushSub||!myAbo())&&!localStorage.getItem('lernplan-push-aus'))pushOn(true).catch(()=>{})}catch(e){}}
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const myAbo=()=>pushSub&&S.abos.find(a=>a.endpoint===pushSub.endpoint);
-async function pushOn(){
-  if(!pushOk()){toast(isIOS()&&!standalone()?'Auf dem iPhone zuerst zum Homebildschirm hinzufügen.':'Dieser Browser kann keine Mitteilungen.');return}
+async function pushOn(still){
+  if(!pushOk()){if(still)return;toast(isIOS()&&!standalone()?'Auf dem iPhone zuerst zum Homebildschirm hinzufügen.':'Dieser Browser kann keine Mitteilungen.');return}
   const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Mitteilungen sind im Browser nicht erlaubt.');route();return}
   const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
   const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CFG.vapid)});
   const j=sub.toJSON(),old=S.abos.find(a=>a.endpoint===sub.endpoint);
   const row={user_id:S.me.id,endpoint:sub.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,arten:old?old.arten:['tests','forum','erinnerung']};
   const r=await api.upsert('push_abos',row,'endpoint');pushSub=sub;S.abos=S.abos.filter(a=>a.endpoint!==sub.endpoint).concat(r&&r[0]?r[0]:row);
-  toast('Mitteilungen sind an.');route();
+  try{localStorage.removeItem('lernplan-push-aus')}catch(e){}
+  if(still)return;toast('Mitteilungen sind an.');route();
 }
 async function pushOff(){
   const a=myAbo();try{if(pushSub)await pushSub.unsubscribe()}catch(e){}
   if(a&&a.id)await api.remove('push_abos',a.id).catch(()=>{});
-  S.abos=S.abos.filter(x=>x!==a);pushSub=null;toast('Mitteilungen sind aus.');route();
+  S.abos=S.abos.filter(x=>x!==a);pushSub=null;try{localStorage.setItem('lernplan-push-aus','1')}catch(e){}toast('Mitteilungen sind aus.');route();
 }
 async function pushArt(k,on){
   const a=myAbo();if(!a)return;const arten=new Set(a.arten||[]);on?arten.add(k):arten.delete(k);
   a.arten=[...arten];try{await api.update('push_abos',a.id,{arten:a.arten})}catch(e){toast(errText(e))}
 }
 // Nach dem Anlegen: Funktion "push" benachrichtigt die anderen. Fehler stören nicht.
+async function pushProbe(){try{const r=await api.push({art:'probe'});toast(r&&r.gesendet?'Gesendet. Kommt gleich aufs Handy.':'Nicht angekommen'+(r&&r.fehler&&r.fehler[0]?': '+r.fehler[0]:'.'))}catch(e){toast(errText(e))}}
 const notify=(art,id)=>{if(api.push&&id)api.push({art,id}).catch(()=>{})};
 
 /* ---------- Aktionen ---------- */
@@ -1589,6 +1593,7 @@ document.addEventListener('click',e=>{
   else if(a==='pushgo'){const bp2=b.closest('.bpan');if(bp2)bp2.hidden=true;if(pushState()==='aus')pushOn().catch(e2=>toast(errText(e2)));else{const go=()=>{const g=$('mitteilungen');if(g)g.scrollIntoView({behavior:smooth(),block:'start'})};if(location.hash==='#/einstellungen')go();else{location.hash='#/einstellungen';setTimeout(go,80)}}}
   else if(a==='install')install();
   else if(a==='sheetx'){const d=$('sheet');if(d)d.hidden=true}
+  else if(a==='pushprobe'){b.disabled=true;pushProbe().finally(()=>{if(b.isConnected)b.disabled=false})}
   else if(a==='pushon'){b.disabled=true;pushOn().catch(e2=>{toast(errText(e2));route()})}
   else if(a==='pushoff'){b.disabled=true;pushOff().catch(e2=>{toast(errText(e2));route()})}
   else if(a==='day')zoomDay(b);

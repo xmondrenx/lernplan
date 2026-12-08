@@ -46,10 +46,11 @@ async function einmal(db: ReturnType<typeof admin>, schluessel: string) {
   return !error;
 }
 
-async function senden(db: ReturnType<typeof admin>, abos: Abo[], n: Nachricht) {
+async function senden(db: ReturnType<typeof admin>, abos: Abo[], n: Nachricht, fehler?: string[]) {
   const pub = await geheim(db, 'VAPID_PUBLIC_KEY', 'lernplan_vapid_public'), priv = await geheim(db, 'VAPID_PRIVATE_KEY', 'lernplan_vapid_private');
   if (!pub || !priv) return 0;
-  webpush.setVapidDetails('mailto:lernplan@example.invalid', pub, priv);
+  // Apple lehnt ungültige Absender (z. B. .invalid-Adressen) ab, deshalb die Website-Adresse.
+  webpush.setVapidDetails('https://xmondrenx.github.io', pub, priv);
   const payload = JSON.stringify({ ...n, url: SITE + n.url });
   let ok = 0;
   await Promise.all(abos.map(async (a) => {
@@ -58,6 +59,7 @@ async function senden(db: ReturnType<typeof admin>, abos: Abo[], n: Nachricht) {
       ok++;
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
+      if (fehler) fehler.push(`${new URL(a.endpoint).host}: ${code || ''} ${String((e as { body?: string }).body || (e as Error).message || '').slice(0, 120)}`);
       if (code === 404 || code === 410) await db.from('push_abos').delete().eq('id', a.id); // Abo gibt es nicht mehr
     }
   }));
@@ -119,6 +121,13 @@ Deno.serve(async (req) => {
   const { data: wer } = token ? await db.auth.getUser(token) : { data: null };
   const uid = wer?.user?.id;
   if (!uid) return json(401, { fehler: 'Bitte melde dich an.' });
+  // Probe: Test-Mitteilung an die eigenen Geräte
+  if (art === 'probe') {
+    const { data: abos } = await db.from('push_abos').select('*').eq('user_id', uid);
+    const f: string[] = [];
+    const n = await senden(db, (abos || []) as Abo[], { title: 'Test', body: 'Mitteilungen funktionieren.', url: '#/einstellungen', tag: 'probe' }, f);
+    return json(200, { gesendet: n, geraete: (abos || []).length, fehler: f });
+  }
   const id = String(body.id || '');
   if (!/^[0-9a-f-]{36}$/.test(id)) return json(400, { fehler: 'Ungültige id.' });
   const frisch = (iso: string) => Date.now() - Date.parse(iso) < 10 * 60 * 1000;
