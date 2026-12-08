@@ -737,6 +737,7 @@ function viewLStart(t){
       :`<div class="nextc"><span class="nxt"><small>Als Nächstes</small><b>${empty?'Noch keine Lerninhalte':'Alles erledigt'}</b></span></div>`}
     ${cookHtml(t.id)}
   </div>
+  ${setRow(t)}
   ${quick.length?`<div class="quick">${quick.map(([l,h])=>`<a href="${esc(h)}">${esc(l)}</a>`).join('')}</div>`:''}
   ${ths.length?`<h2 class="lh2">Themen</h2><div class="thgrid">${ths.map(th=>thCard(t,th)).join('')}</div>`:''}
   ${kTeaser(t.id)}
@@ -1033,6 +1034,11 @@ const SETS={top50:'Top 50',schwer:'Schwer & kurz'};
 function setCards(tid,name){const all=inhOf(tid,'karte').filter(k=>(D(k).sets||[]).includes(name)),de=all.filter(k=>/\.k\d+d$/.test(k.id));return de.length?de:all}
 function setQueue(tid,name){const ls=myLs(tid),C=setCards(tid,name).map(k=>k.id),box=id=>((kState(ls,id)||{}).box||0);
   return kSpread(shuffle(C.filter(id=>box(id)<2)).concat(shuffle(C.filter(id=>box(id)>=2))))}
+function setRow(t){
+  const T='#/test/'+encodeURIComponent(t.id),sets=Object.keys(SETS).filter(n=>setCards(t.id,n).length);
+  return sets.length?`<div class="setrow">${sets.map(n=>{const C=setCards(t.id,n),ls=myLs(t.id),ok=C.filter(k=>((kState(ls,k.id)||{}).box||0)>=2).length;
+    return `<a class="card setc" href="${T}/ueben/karten/set:${n}"><b>${SETS[n]}</b><span>${C.length} Vokabeln · ${ok} sicher</span></a>`}).join('')}</div>`:'';
+}
 function viewUeben(t,a1,a2){
   const T='#/test/'+encodeURIComponent(t.id);
   if(a1==='karten')return viewKarten(t,a2||'');
@@ -1040,9 +1046,7 @@ function viewUeben(t,a1,a2){
   if(a1==='spiel')return viewSpiel(t,a2);
   const K=inhOf(t.id,'karte'),due=dueOf(t.id).length,neu=newOf(t.id).length,F=fragenOf(t.id),fe=wrongOf(t.id).length,ths=themenOf(t.id).filter(th=>fragenOf(t.id,th.id).length),qz=quizzesOf(t.id).filter(q=>validQs(q).length);
   const main=due||(!F.length)?'karten':'mix';
-  const sets=Object.keys(SETS).filter(n=>setCards(t.id,n).length);
-  const setH=sets.length?`<div class="setrow">${sets.map(n=>{const C=setCards(t.id,n),ls=myLs(t.id),ok=C.filter(k=>((kState(ls,k.id)||{}).box||0)>=2).length;
-    return `<a class="card setc" href="${T}/ueben/karten/set:${n}"><b>${SETS[n]}</b><span>${C.length} Vokabeln · ${ok} sicher</span></a>`}).join('')}</div>`:'';
+  const setH=setRow(t);
   return `${setH}${K.length?`<div class="card ucard"><div><h3>Karteikarten</h3><p class="hint">${K.length} Karten · ${[due&&due+' fällig',neu&&neu+' neu'].filter(Boolean).join(' · ')||'nichts fällig'}</p></div><a class="btn${main==='karten'?' hl':''}" href="${T}/ueben/karten">${due?'Wiederholen':neu?'Neue Karten lernen':'Alle Karten üben'}</a></div>`:''}
   ${F.length?`<div class="card ucard"><div><h3>Quiz</h3><p class="hint">${F.length} Fragen</p></div><div class="row" style="margin-top:0"><a class="btn${main==='mix'?' hl':''}" href="${T}/ueben/quiz/mix">Gemischt</a>${fe?`<a class="btn ghost" href="${T}/ueben/quiz/fehler">Nur Fehler (${fe})</a>`:''}</div>
     ${ths.length>1?`<div class="chips" aria-label="Nach Thema">${ths.map(th=>`<a class="chip" href="${T}/ueben/quiz/thema:${encodeURIComponent(th.id)}"><i class="dot" style="background:${thCol(th.id)}"></i>${esc(th.titel)}</a>`).join('')}</div>`:''}
