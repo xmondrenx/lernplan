@@ -999,3 +999,5 @@ body.kifull .kipage{padding-inline:max(12px,env(safe-area-inset-left))}
 body:has(#boot:not(.out)){overflow:hidden}
 /* Solange der Ladescreen da ist, ist die Seite darunter unsichtbar (kein Durchblitzen am iPhone) */
 body:has(#boot:not(.out)) #app{visibility:hidden}
+/* Ladescreen: feste Höhe, damit das Logo nicht springt, wenn iOS die Fensterhöhe ändert */
+.boot{inset:auto;top:0;left:0;right:0;bottom:auto;padding:0;height:100vh;height:100lvh;box-shadow:0 0 0 100vmax var(--bg,#08090f)}
