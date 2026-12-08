@@ -882,20 +882,39 @@ html{scroll-padding-top:calc(84px + env(safe-area-inset-top))}
 .day.today .dn::after{display:none}
 .next{align-self:start}
 .nx .ptxt{white-space:nowrap}
-/* KI-Reiter */
-.kipage{display:grid;gap:14px}
-.kihd{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.kihd h2{display:flex;align-items:center;gap:10px}
+/* KI-Reiter: Chat über die ganze Höhe, Eingabe unten */
+.kiband{padding-block:14px 10px}
+.kipage{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 110px);min-height:420px}
+.kitop{display:flex;align-items:center;gap:8px}
+.kictx{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;padding:0}
+.kictx::-webkit-scrollbar{display:none}
+.kictx .chip{flex:none;text-decoration:none;min-height:36px;padding:0 14px;font-size:14px}
+.kitop .ibtn svg{stroke-width:2.4}
+select.kith{min-height:40px;padding:6px 12px;font-size:15px}
 .kico{width:1em;height:1em;fill:currentColor;flex:none}
-.kihd .kico{color:var(--acc)}
-.kictx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.kictx .chip{flex:none;text-decoration:none}
-.kith{display:flex;align-items:center;gap:10px;font-weight:700}
-.kith select{flex:1}
-.kichat{display:grid;gap:14px}
-.kichat .kilog{min-height:220px;max-height:min(60vh,560px)}
+.kichat{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.kichat .kilog{flex:1;min-height:0;max-height:none;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:14px}
+.kichat .kilog>:first-child{margin-top:auto}
+.kichat .kim{max-width:85%;padding:9px 13px;font-size:15px;line-height:1.45;gap:6px;flex:none}
+.kichat .kim p,.kichat .kim li{margin:0}
+.kichat .kim ul,.kichat .kim ol{margin:0;padding-left:18px}
+.kim.wait{display:flex;gap:5px;padding:13px 15px;animation:none}
+.kim.wait i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:kidot 1s ease-in-out infinite}
+.kim.wait i:nth-child(2){animation-delay:.15s}.kim.wait i:nth-child(3){animation-delay:.3s}
+@keyframes kidot{0%,100%{opacity:.3;transform:none}50%{opacity:1;transform:translateY(-3px)}}
+.kileer{display:grid;justify-items:center;gap:10px;text-align:center;margin:auto 0}
+.kileer p{margin:0;font:700 18px var(--d)}
+.kibig{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-size:26px}
+.kisug{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:460px}
+.kisug .chip{min-height:34px;padding:0 12px;font-size:14px}
+.kibar{display:flex;align-items:flex-end;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.kibar textarea{flex:1;min-height:44px;max-height:140px;resize:none;padding:11px 14px;border-radius:22px;line-height:1.4}
+.kisend{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:var(--onacc);cursor:pointer}
+.kisend svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.kisend:disabled{opacity:.5}
 .thhead .kibtn{margin-top:12px;display:inline-flex;align-items:center;gap:6px}
 .thhead .kibtn .kico{color:var(--acc)}
+@media(max-width:600px){.kipage{height:calc(100dvh - 96px - env(safe-area-inset-top))}.kiband{padding-block:10px 8px}}
 /* Lernplan blättern */
 .pnav{display:flex;align-items:center;gap:6px}
 .pnav .prange{color:var(--mut);font-size:14px;min-width:0;text-align:center}
@@ -911,3 +930,5 @@ html{scroll-padding-top:calc(84px + env(safe-area-inset-top))}
 @media(max-width:600px){.pnav .prange{font-size:12px}.pbtn{min-width:30px;height:30px}}
 .pbtn{display:inline-grid;place-items:center}
 .pbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.kichat .kim.me{align-self:flex-end}
+.kichat .kim.ai{align-self:flex-start}

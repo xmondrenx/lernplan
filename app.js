@@ -1144,7 +1144,8 @@ const fmtAi=s=>paras(s).replace(/\*\*([^*<]+)\*\*/g,'<b>$1</b>').replace(/(^|<p>
 function kiLog(id){
   const log=S.ki[id]||[];
   const items=log.map(m=>m.role==='user'?`<div class="kim me"><p>${esc(m.content)}</p></div>`:`<div class="kim ai">${fmtAi(m.content)}</div>`).join('');
-  return (items||'<p class="hint">Wähl einen Vorschlag oder schreib deine Frage.</p>')+(S.kiBusy===id?'<div class="kim ai wait"><p>KI denkt nach …</p></div>':'');
+  const leer=id.startsWith('ki:')&&S.kiSug?`<div class="kileer"><span class="kibig">${KI_ICO}</span><p>Frag mich etwas.</p><div class="kisug">${S.kiSug.map(q=>`<button class="chip" type="button" data-act="kisug" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`:'<p class="hint">Wähl einen Vorschlag oder schreib deine Frage.</p>';
+  return (items||(S.kiBusy===id?'':leer))+(S.kiBusy===id?'<div class="kim ai wait" aria-label="KI denkt nach"><i></i><i></i><i></i></div>':'');
 }
 /* KI-Reiter (#/ki[/<test>[/<thema>]]): kennt alle Tests, den Lernstoff und die Website */
 const KI_ICO='<svg class="kico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1-2.1-.9 2.1-.9z"/></svg>';
@@ -1158,13 +1159,14 @@ function viewKi(v,tid,thid){
     :t?['Mach mir einen Lernplan bis zum Test','Frag mich ab, eine Frage nach der anderen','Was kommt beim Test dran?','Was ist am schwierigsten?']
     :['Was steht als Nächstes an?','Wie lerne ich am besten für den nächsten Test?','Wie funktioniert die Seite?','Mach mir einen Plan für diese Woche'];
   const href=(a,b)=>'#/ki'+(a?'/'+encodeURIComponent(a)+(b?'/'+encodeURIComponent(b):''):'');
-  v.innerHTML=`<section class="band"><div class="wrap narrow kipage"><div class="kihd"><h2>${KI_ICO}KI-Lernhelfer</h2>${(S.ki[key]||[]).length?`<button class="btn sm ghost" type="button" data-act="kineu" data-id="${esc(key)}">Neuer Chat</button>`:''}</div>
-  <div class="chips kictx" aria-label="Worüber?"><a class="chip" href="${href()}" aria-pressed="${!t}">Allgemein</a>${ups.map(x=>`<a class="chip" href="${href(x.id)}" aria-pressed="${t===x}">${esc(x.subject)}: ${esc(x.title)}</a>`).join('')}</div>
-  ${t&&ths.length?`<label class="kith"><span>Abschnitt</span><select id="kiThema" data-kith="${esc(t.id)}"><option value="">Ganzer Test</option>${ths.map(x=>`<option value="${esc(x.id)}"${th===x?' selected':''}>${esc(x.titel)}</option>`).join('')}</select></label>`:''}
-  <div class="card kibox kichat"><div class="kilog" id="kilog" aria-live="polite">${kiLog(key)}</div>
-    <div class="chips" aria-label="Vorschläge">${sug.map(q=>`<button class="chip" type="button" data-act="kisug" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-    <form id="fKi" class="kiform" data-key="${esc(key)}" data-test="${t?esc(t.id):''}" data-thema="${th?esc(th.id):''}" autocomplete="off"><label class="sr" for="kiFrage">Deine Frage an die KI</label><textarea id="kiFrage" rows="2" maxlength="1000" required placeholder="${th?'Frag etwas zu '+esc(th.titel)+' …':t?'Frag etwas zu '+esc(t.title)+' …':'Frag etwas zu Tests, Lernen oder der Seite …'}"></textarea><button class="btn hl">Fragen</button></form>
-    <p class="hint">Kennt ${t?'den Lernstoff von '+esc(t.title):'alle anstehenden Tests'} und die Seite. Kann sich irren. 30 Fragen pro Tag.</p></div></div></section>`;
+  S.kiSug=sug;
+  v.innerHTML=`<section class="band kiband"><div class="wrap narrow kipage">
+  <div class="kitop"><div class="chips kictx" aria-label="Worüber?"><a class="chip" href="${href()}" aria-pressed="${!t}">Allgemein</a>${ups.map(x=>`<a class="chip" href="${href(x.id)}" aria-pressed="${t===x}">${esc(x.subject)}${x.title&&x.title!==x.subject?': '+esc(x.title.length>22?x.title.slice(0,21)+'…':x.title):''}</a>`).join('')}</div>
+  ${(S.ki[key]||[]).length?`<button class="ibtn" type="button" data-act="kineu" data-id="${esc(key)}" aria-label="Neuer Chat" title="Neuer Chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`:''}</div>
+  ${t&&ths.length?`<select id="kiThema" class="kith" data-kith="${esc(t.id)}" aria-label="Abschnitt"><option value="">Ganzer Test</option>${ths.map(x=>`<option value="${esc(x.id)}"${th===x?' selected':''}>${esc(x.titel)}</option>`).join('')}</select>`:''}
+  <div class="kichat"><div class="kilog" id="kilog" aria-live="polite" data-key="${esc(key)}">${kiLog(key)}</div>
+    <form id="fKi" class="kibar" data-key="${esc(key)}" data-test="${t?esc(t.id):''}" data-thema="${th?esc(th.id):''}" autocomplete="off"><label class="sr" for="kiFrage">Nachricht an die KI</label><textarea id="kiFrage" rows="1" maxlength="1000" required enterkeyhint="send" placeholder="Nachricht …"></textarea><button class="kisend" aria-label="Senden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
+  </div></div></section>`;
   const lg=$('kilog');if(lg)lg.scrollTop=lg.scrollHeight;
 }
 function paintKi(id){const el=$('kilog');if(el){el.innerHTML=kiLog(id);el.scrollTop=el.scrollHeight}}
@@ -1608,8 +1610,10 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.act==='day'){e.preventDefault();zoomDay(e.target);return}
   if(e.key!=='Escape')return;if(document.querySelector('.dz.open')){unzoomDay();return}const w=document.querySelector('.hq.max');if(w){const b=w.querySelector('[data-act="hqmax"]');if(b)b.click()}});
 let erT=0;
+document.addEventListener('input',e=>{if(e.target.id==='kiFrage'&&e.target.closest('.kibar')){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'}});
 document.addEventListener('input',e=>{const lid=e.target.dataset&&e.target.dataset.erkl;if(!lid)return;const tid=e.target.dataset.test,v=e.target.value;clearTimeout(erT);erT=setTimeout(()=>{myLs(tid).erkl[lid]=v;saveLs(tid)},700)});
 document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.kith!=null){location.hash='#/ki/'+encodeURIComponent(d.kith)+(e.target.value?'/'+encodeURIComponent(e.target.value):'');return}if(d.pref)savePrefs({[d.pref]:e.target.checked});if(d.part)pushArt(d.part,e.target.checked);if(d.fortz)setFortZeigen(e.target.checked)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='kiFrage'&&e.target.closest('.kibar')){e.preventDefault();const f=$('fKi');if(f&&e.target.value.trim())f.requestSubmit();return}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('sheet');if(d&&!d.hidden)d.hidden=true;document.querySelectorAll('.bpan:not([hidden]),.pdrop:not([hidden])').forEach(x=>x.hidden=true)}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('qdet'))S.qOpen=e.target.open},true);
 document.addEventListener('reset',e=>{const f=e.target;if(f.id==='fQuiz')setTimeout(()=>{f.dataset.id='';const h=$('fQuizH');if(h)h.textContent='Quiz anlegen'},0)});

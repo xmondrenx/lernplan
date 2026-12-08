@@ -181,8 +181,8 @@ Deno.serve(async (req) => {
     messages = [
       {
         role: 'system',
-        content: 'Du bist der KI-Lernhelfer der Website „Lernplan“ einer Schulklasse. Antworte auf Deutsch, kurz und verständlich ' +
-          '(meist unter 180 Wörtern), gern mit Beispiel. Nutze den Lernstoff unten; sag, wenn etwas nicht drin steht. Erklär den Lösungsweg, statt nur Ergebnisse zu nennen. ' +
+        content: 'Du bist der KI-Lernhelfer der Website „Lernplan“ einer Schulklasse. Antworte auf Deutsch, einfach ' +
+          'und SEHR KURZ: höchstens 2 bis 4 kurze Sätze oder eine Liste mit höchstens 4 Punkten. Keine Einleitung, keine Wiederholung der Frage. Nur auf Wunsch ausführlicher. Nutze den Lernstoff unten; sag, wenn etwas nicht drin steht. Erklär den Lösungsweg, statt nur Ergebnisse zu nennen. ' +
           'Wenn die Person abgefragt werden will: stell eine Frage nach der anderen und warte auf die Antwort. ' +
           'Fragen zur Website beantwortest du mit dem Wissen unten. Wenn du dir unsicher bist, sag es. Frag nie nach persönlichen Daten. Keine Tabellen.\n\n' + kontext,
       },
@@ -197,7 +197,7 @@ Deno.serve(async (req) => {
   const reihe = (frei.length ? frei : alleModelle).slice(0, 12);
   if (!reihe.includes('openrouter/free')) reihe.push('openrouter/free');
   let r: Response | null = null, grund = '';
-  for (let i = 0; i < reihe.length && i < 13; i += 3) {
+  for (let i = 0; i < reihe.length && i < 9; i += 3) {
     const gruppe = reihe.slice(i, i + 3);
     try {
       r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -208,7 +208,8 @@ Deno.serve(async (req) => {
           'HTTP-Referer': req.headers.get('origin') || 'https://xmondrenx.github.io',
           'X-Title': 'Lernplan',
         },
-        body: JSON.stringify({ models: gruppe, provider: NUR_GRATIS, reasoning: { effort: 'low', exclude: true }, messages, max_tokens: art === 'quiz' ? 2500 : 1500, temperature: art === 'quiz' ? 0.5 : 0.4 }),
+        signal: AbortSignal.timeout(25000),
+        body: JSON.stringify({ models: gruppe, provider: NUR_GRATIS, reasoning: { effort: 'low', exclude: true }, messages, max_tokens: art === 'quiz' ? 2500 : 700, temperature: art === 'quiz' ? 0.5 : 0.4 }),
       });
     } catch {
       r = null; continue;
