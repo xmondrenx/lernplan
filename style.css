@@ -1088,3 +1088,11 @@ body:has(.lnav){padding-bottom:calc(70px + max(0px,env(safe-area-inset-bottom) -
 .setrow{margin-bottom:16px}
 .setbar{display:block;height:4px;border-radius:4px;background:var(--line2);overflow:hidden;margin-top:6px}
 .setbar>i{display:block;height:100%;background:var(--acc);border-radius:4px}
+/* iPhone-App: kurze Seiten machten das Fenster kürzer, dann schwebte die untere Leiste. Seite immer bildschirmhoch. */
+body{min-height:100vh;min-height:100lvh}
+/* "KI fragen" und "Im Forum fragen" bei Karten: mittig unter dem Knopf, als kleine Knöpfe */
+.kact+.lfoot{justify-content:center;margin-top:14px}
+.kact+.lfoot .ask{gap:8px}
+.kact+.lfoot .askb{border:1px solid var(--line2);border-radius:99px;padding:6px 14px;min-height:34px;color:var(--mut)}
+.kact{justify-content:center}
+.row.kact{padding-left:0!important;justify-content:center!important;width:100%}
