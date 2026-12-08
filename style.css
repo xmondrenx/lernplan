@@ -933,8 +933,8 @@ select.kith{min-height:40px;padding:6px 12px;font-size:15px}
 .pbtn:hover{border-color:var(--acc)}
 .pbtn[hidden]{display:none}
 .cal{touch-action:pan-y}
-.cal.sl{animation:calsl .28s ease-out}
-.cal.sr{animation:calsr .28s ease-out}
+.cal.cnl{animation:calsl .28s ease-out}
+.cal.cnr{animation:calsr .28s ease-out}
 @keyframes calsl{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 @keyframes calsr{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
 @media(max-width:600px){.pnav .prange{font-size:12px}.pbtn{min-width:30px;height:30px}}

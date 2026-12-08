@@ -302,7 +302,7 @@ function calNav(v){
   const plan=document.querySelector('.plan');if(!plan){route();return}
   const c=calHtml(),cal=plan.querySelector('.cal'),r=plan.querySelector('.prange'),h=plan.querySelector('[data-v="0"]');
   if(r)r.textContent=c.range;if(h)h.hidden=!S.calOff;
-  if(cal){cal.innerHTML=c.html;cal.classList.remove('anim','sl','sr');void cal.offsetWidth;if(P.motion)cal.classList.add(S.calDir>0?'sl':'sr')}
+  if(cal){cal.innerHTML=c.html;cal.classList.remove('anim','cnl','cnr');void cal.offsetWidth;if(P.motion)cal.classList.add(S.calDir>0?'cnl':'cnr')}
 }
 let swX=null,swY=0;
 document.addEventListener('touchstart',e=>{const c=e.target.closest&&e.target.closest('.cal');if(!c||document.querySelector('.dz.open')){swX=null;return}swX=e.touches[0].clientX;swY=e.touches[0].clientY},{passive:true});
