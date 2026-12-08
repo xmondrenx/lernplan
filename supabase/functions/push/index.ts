@@ -159,7 +159,7 @@ Deno.serve(async (req) => {
     an.delete(uid);
     if (!an.size) return json(200, { gesendet: 0 });
     return json(200, { gesendet: await senden(db, await abosFuer(db, 'forum', uid, [...an]), {
-      title: `${await name(uid)} hat geantwortet`, body: kurz(c.body, 110), url: `#/post/${c.post_id}`, tag: `post-${c.post_id}`,
+      title: c.ki ? 'Die KI hat geantwortet' : `${await name(uid)} hat geantwortet`, body: kurz(c.body, 110), url: `#/post/${c.post_id}`, tag: `post-${c.post_id}`,
     }) });
   }
   return json(400, { fehler: 'Unbekannte Art.' });

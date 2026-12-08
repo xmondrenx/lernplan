@@ -1205,7 +1205,7 @@ function viewForum(v){
     <div class="g2"><label class="fld" for="pSubj">Fach<select id="pSubj">${subjOpts(S.askRef?S.askSubj:S.filter!=='Alle'?S.filter:'Allgemein')}</select></label></div>
     <label class="fld" for="pTitle">Überschrift<input id="pTitle" type="text" maxlength="150" required placeholder="Worum geht es?"${S.askRef?` value="${esc(('Frage zu: '+S.askRef.text).slice(0,90))}"`:''}></label>
     <label class="fld" for="pBody">${S.askRef?'Deine Frage':'Text'}<textarea id="pBody" rows="5" maxlength="5000" required placeholder="${S.askRef?'Was genau verstehst du nicht?':'Beschreib deine Frage so genau wie möglich.'}"></textarea></label>
-    <div class="row" style="margin-top:0"><button class="btn pri">Posten</button></div></form>`:''}
+    <div class="row" style="margin-top:0"><button class="btn pri">Posten</button><label class="kichk"><input type="checkbox" id="pKi" checked> KI antwortet auch</label></div></form>`:''}
   <div class="frow">${ch}<div class="seg" role="group" aria-label="Sortieren">${[['neu','Neu'],['top','Top'],['aktiv','Aktiv']].map(([k,l])=>`<button type="button" data-act="fsort" data-id="${k}" aria-pressed="${S.fsort===k}">${l}</button>`).join('')}</div></div>
   <div class="plist">${ps.length?ps.map(postCard).join(''):`<p class="empty">Noch keine Beiträge${S.filter!=='Alle'?' in '+esc(S.filter):''}. Stell die erste Frage!</p>`}</div></div></section>`;
   if(S.newPost&&!document.activeElement.closest('#fPost')){const f=S.askRef?$('pBody'):$('pTitle');if(f)f.focus({preventScroll:true})}
@@ -1217,18 +1217,28 @@ function viewPost(v,id){
   cs.forEach(c=>{const k=c.parent_id||'root';(kids[k]=kids[k]||[]).push(c)});
   const sortC=a=>a.sort((x,y)=>score('c',y.id)-score('c',x.id)||String(x.created_at).localeCompare(String(y.created_at)));
   const node=(c,d)=>{const ch=sortC(kids[c.id]||[]),cid=esc(c.id),del=c.author_id===S.me.id||isAdmin();
-    return `<div class="cm" id="c-${cid}"><p class="meta"><b>${esc(uname(c.author_id))}</b> · ${ago(c.created_at)}</p><p class="body">${esc(c.body)}</p>
-    ${voteBox('c',c.id,'cact')}<button class="lnk" type="button" data-act="reply" data-id="${cid}">Antworten</button>${del?`<button class="lnk del" type="button" data-act="del" data-t="comments" data-id="${cid}">Löschen</button>`:''}</div>
+    return `<div class="cm${c.ki?' kic':''}" id="c-${cid}"><p class="meta">${c.ki?`<b class="kiname">${KI_ICO}KI</b> · für ${esc(uname(c.author_id))}`:`<b>${esc(uname(c.author_id))}</b>`} · ${ago(c.created_at)}</p>${c.ki?`<div class="body">${fmtAi(c.body)}</div>`:`<p class="body">${esc(c.body)}</p>`}
+    ${voteBox('c',c.id,'cact')}<button class="lnk" type="button" data-act="reply" data-id="${cid}">Antworten</button>${c.ki?'':`<button class="lnk" type="button" data-act="kiforum" data-id="${esc(p.id)}" data-c="${cid}"${S.kiForum?' disabled':''}>KI fragen</button>`}${del?`<button class="lnk del" type="button" data-act="del" data-t="comments" data-id="${cid}">Löschen</button>`:''}</div>
     ${S.replyTo===c.id?`<form class="cform" data-post="${esc(p.id)}" data-parent="${cid}"><label class="sr" for="r-${cid}">Antwort an ${esc(uname(c.author_id))}</label><textarea id="r-${cid}" rows="2" maxlength="3000" required placeholder="Deine Antwort …"></textarea><div class="row"><button class="btn pri sm">Antworten</button><button class="btn sm" type="button" data-act="reply" data-id="">Abbrechen</button></div></form>`:''}
+    ${S.kiForum&&S.kiForum.c===c.id?KI_WAIT:''}
     ${ch.length?`<div class="${d<5?'kids':''}">${ch.map(x=>node(x,d+1)).join('')}</div>`:''}</div>`};
   const canDel=p.author_id===S.me.id||isAdmin();
   v.innerHTML=`<section class="band"><div class="wrap narrow"><a class="back" href="#/forum">← Zurück zum Forum</a>
   <article class="pc big">${voteBox('p',p.id,'vote')}</div><div class="pb"><p class="subj">${dotOf(p.subject)}${esc(p.subject)} · ${esc(uname(p.author_id))} · ${ago(p.created_at)}</p>${p.bezug?bezugBox(p.bezug,{jump:true,check:true}):''}<h1>${esc(p.title)}</h1><p class="body">${esc(p.body)}</p>
   ${canDel?`<div class="row"><button class="btn sm del" type="button" data-act="del" data-t="posts" data-id="${esc(p.id)}">Beitrag löschen</button></div>`:''}</div></article>
-  <h3 class="chead">${cs.length?`${cs.length} ${cs.length===1?'Kommentar':'Kommentare'}`:'Noch keine Kommentare'}</h3>
-  <div class="thread">${sortC(kids.root||[]).map(c=>node(c,0)).join('')}</div>
+  <div class="chrow"><h3 class="chead">${cs.length?`${cs.length} ${cs.length===1?'Kommentar':'Kommentare'}`:'Noch keine Kommentare'}</h3><button class="btn sm" type="button" data-act="kiforum" data-id="${esc(p.id)}" data-c=""${S.kiForum?' disabled':''}>${KI_ICO}KI antworten lassen</button></div>
+  <div class="thread">${sortC(kids.root||[]).map(c=>node(c,0)).join('')}${S.kiForum&&S.kiForum.p===p.id&&!S.kiForum.c?KI_WAIT:''}</div>
   <form class="cform cnew" data-post="${esc(p.id)}" data-parent=""><label class="sr" for="c-root">Kommentar schreiben</label><textarea id="c-root" rows="2" maxlength="3000" required placeholder="Weißt du die Antwort? Schreib einen Kommentar …"></textarea><div class="row"><button class="btn pri">Kommentieren</button></div></form></div></section>`;
   if(S.replyTo&&$('r-'+S.replyTo))$('r-'+S.replyTo).focus({preventScroll:true});
+}
+const KI_WAIT='<div class="cm kic kiwait"><p class="meta"><b class="kiname">KI</b> schreibt …</p><p class="dots"><i></i><i></i><i></i></p></div>';
+async function kiForum(pid,cid){
+  if(S.kiForum)return;S.kiForum={p:pid,c:cid||''};route();
+  try{const r=await api.ki({art:'forum',post_id:pid,comment_id:cid||undefined});
+    if(r&&r.kommentar){S.comments.push(r.kommentar);notify('comment',r.kommentar.id)}
+    if(r&&typeof r.rest==='number'&&r.rest>=0&&r.rest<=3)toast(r.rest?`Du hast heute noch ${r.rest} KI-${r.rest===1?'Frage':'Fragen'}.`:'Das war deine letzte KI-Frage für heute.')}
+  catch(e){toast(errText(e))}
+  finally{S.kiForum=null;route()}
 }
 async function vote(k,id,val){
   if(S.busy)return;S.busy=true;
@@ -1449,7 +1459,7 @@ function mitteilungen(){
   Object.entries(mt).forEach(([tid,x])=>{const t=S.tests.find(y=>y.id===tid);if(t)out.push({at:x.at,ic:'mat',t:`Neues Material: ${t.subject}`,b:t.title,h:testHref(tid)+'/themen'})});
   S.posts.forEach(p=>{if(p.author_id!==me)out.push({at:p.created_at,ic:'forum',t:`${uname(p.author_id)} fragt im Forum`,b:p.title,h:'#/post/'+encodeURIComponent(p.id)})});
   const mine=new Set(S.posts.filter(p=>p.author_id===me).map(p=>p.id)),myC=new Set(S.comments.filter(c=>c.author_id===me).map(c=>c.id));
-  S.comments.forEach(c=>{if(c.author_id!==me&&(mine.has(c.post_id)||myC.has(c.parent_id)))out.push({at:c.created_at,ic:'reply',t:`${uname(c.author_id)} hat geantwortet`,b:c.body,h:'#/post/'+encodeURIComponent(c.post_id)})});
+  S.comments.forEach(c=>{if(c.author_id!==me&&(mine.has(c.post_id)||myC.has(c.parent_id)))out.push({at:c.created_at,ic:'reply',t:c.ki?'Die KI hat geantwortet':`${uname(c.author_id)} hat geantwortet`,b:c.body,h:'#/post/'+encodeURIComponent(c.post_id)})});
   if(isAdmin())S.profiles.filter(p=>!p.approved).forEach(p=>out.push({at:p.created_at,ic:'konto',t:'Neues Konto wartet',b:`${nameOf(p)} möchte in den Lernplan`,h:'#/dashboard/konten'}));
   out.forEach(x=>x.neu=String(x.at)>seen);
   // Erinnerungen: Tests in den nächsten 3 Tagen (zählen einmal pro Tag als neu)
@@ -1564,6 +1574,7 @@ document.addEventListener('click',e=>{
   else if(a==='simnext'&&S.sim){if(S.sim.i+1<S.sim.ids.length){S.sim.i++;route()}else finishSim()}
   else if(a==='simnew'){S.sim=null;route()}
   else if(a==='kihelp')kiHelp(b);
+  else if(a==='kiforum')kiForum(id,b.dataset.c||'');
   else if(a==='lernvorlage'){const ta=$('lJson');if(ta&&!ta.value.trim())ta.value=LERN_VORLAGE(b.dataset.test)}
   else if(a==='setrole'){const v=b.dataset.v;setProfile(id,v==='admin'?{role:'admin'}:{role:'student',can_upload:v==='upl'},v==='admin'?'Ist jetzt Admin.':v==='upl'?'Ist jetzt Uploader.':'Ist jetzt Mitglied.')}
   else if(a==='pmenu'){const d=b.nextElementSibling,o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o))}
@@ -1719,8 +1730,10 @@ document.addEventListener('submit',async e=>{
     }else if(f.id==='fPost'){
       const title=$('pTitle').value.trim(),body=$('pBody').value.trim();if(!title||!body)return;
       const row={subject:$('pSubj').value,title,body};if(S.askRef){row.bezug=S.askRef;row.inhalt_id=S.askRef.inhalt_id}
+      const mitKi=$('pKi')&&$('pKi').checked;
       busy(true);const r=await api.insert('posts',row);notify('post',r&&r.id);
       S.newPost=false;S.askRef=null;S.posts.push(r);location.hash='#/post/'+encodeURIComponent(r.id);
+      if(mitKi&&r)kiForum(r.id,'');
     }else if(f.classList.contains('cform')){
       const ta=f.querySelector('textarea'),body=ta.value.trim();if(!body)return;
       busy(true);const r=await api.insert('comments',{post_id:f.dataset.post,parent_id:f.dataset.parent||null,body});notify('comment',r&&r.id);

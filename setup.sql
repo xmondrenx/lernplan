@@ -490,3 +490,18 @@ $$;
 revoke all on function public.konto_push() from public, anon, authenticated;
 drop trigger if exists konto_push on public.profiles;
 create trigger konto_push after insert on public.profiles for each row execute function public.konto_push();
+
+-- ---------- KI im Forum ------------------------------------------------------
+-- KI-Antworten sind Kommentare mit ki = true. Nur die Edge Function "ki" (service_role) darf ki = true setzen.
+alter table public.comments add column if not exists ki boolean not null default false;
+create or replace function public.ki_kommentar_schutz() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if coalesce(auth.role(), '') <> 'service_role' then
+    if tg_op = 'INSERT' then new.ki := false; else new.ki := old.ki; end if;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists comments_ki_schutz on public.comments;
+create trigger comments_ki_schutz before insert or update on public.comments for each row execute function public.ki_kommentar_schutz();

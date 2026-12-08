@@ -34,6 +34,7 @@ Statische Website für eine Schulklasse: Lernplan (Kalender, wischbar), Tests mi
   Nur Gratis-Modelle: Liste live von OpenRouter (`:free` und Preis 0), Höchstpreis 0 als zweite Sicherung. Fällt ein Modell aus, wird es 15 Minuten gesperrt und das nächste probiert.
   Kontext: alle anstehenden Tests, Infos zur Website und beim gewählten Test Themen, Lektionen, Karten, Fragen (`thema_id`, `inhalt_id` engen ein). 30 Fragen pro Tag (`ki_anfrage`).
 - KI-Reiter `#/ki[/<test>[/<thema>]]` (`viewKi`): Chat mit Auswahl Allgemein, Test und Abschnitt. Verlauf in `sessionStorage`. Thema-Seiten haben „KI zu diesem Thema“.
+- KI im Forum: `kiForum(post,kommentar)` ruft `ki` mit `art: 'forum'`; die Funktion speichert die Antwort selbst als Kommentar mit `ki = true` (Autor = wer gefragt hat). Nur service_role darf `ki` setzen (Trigger `comments_ki_schutz`). Neuer Beitrag: Haken „KI antwortet auch“.
 - Neue Konten: Trigger `konto_push` auf `profiles` ruft `push` mit `art: 'konto'` auf (nur an Admins). In der Glocke sehen Admins wartende Konten.
 - Admins sehen außerhalb des Dashboards dasselbe wie alle anderen (keine Verwalten-Knöpfe auf Start oder im Test).
 

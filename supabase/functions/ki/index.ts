@@ -145,9 +145,39 @@ Deno.serve(async (req) => {
   } catch {
     return fehler(400, 'Ungültige Anfrage.');
   }
-  const art = body.art === 'quiz' ? 'quiz' : 'frage';
-  const testId = String(body.test_id || '');
-  const mitTest = /^[0-9a-f-]{36}$/i.test(testId);
+  const art = body.art === 'quiz' ? 'quiz' : body.art === 'forum' ? 'forum' : 'frage';
+  let testId = String(body.test_id || '');
+
+  // Forum: Beitrag (und optional der Kommentar, auf den geantwortet wird) mit den Rechten der Person lesen.
+  const uuid = /^[0-9a-f-]{36}$/i;
+  let forumText = '', forumPost: { id: string; subject: string } | null = null, forumParent: string | null = null;
+  if (art === 'forum') {
+    const postId = String(body.post_id || '');
+    if (!uuid.test(postId)) return fehler(400, 'Der Beitrag fehlt.');
+    const { data: p } = await sb.from('posts').select('id, subject, title, body, bezug, inhalt_id').eq('id', postId).maybeSingle();
+    if (!p) return fehler(404, 'Diesen Beitrag gibt es nicht.');
+    forumPost = p;
+    const cid = String(body.comment_id || '');
+    if (uuid.test(cid)) forumParent = cid;
+    const { data: cs } = await sb.from('comments').select('id, parent_id, body, ki, created_at').eq('post_id', postId).order('created_at').limit(40);
+    const b = (p.bezug && typeof p.bezug === 'object') ? p.bezug as Record<string, unknown> : null;
+    forumText = `FORUMSBEITRAG (Fach: ${p.subject})\nÜberschrift: ${p.title}\nText: ${p.body}`;
+    if (b) forumText += `\nBezieht sich auf: ${Array.isArray(b.pfad) ? b.pfad.filter(Boolean).join(' → ') : ''}: ${b.text || ''}` +
+      (b.rueckseite ? ` (Rückseite: ${b.rueckseite})` : '') + (b.richtig ? ` (richtige Antwort: ${b.richtig})` : '') + (b.erklaerung ? ` (Erklärung: ${b.erklaerung})` : '');
+    const komm = (cs || []).map((c) => `- ${c.ki ? 'KI' : 'Person'}${c.id === forumParent ? ' [DARAUF ANTWORTEST DU]' : ''}: ${String(c.body).slice(0, 600)}`).join('\n');
+    if (komm) forumText += `\nBisherige Kommentare:\n${komm.slice(-5000)}`;
+    if (forumParent && !(cs || []).some((c) => c.id === forumParent)) forumParent = null;
+    // Passenden Test finden: über den Bezug, sonst der nächste Test im selben Fach.
+    if (p.inhalt_id) {
+      const { data: i } = await sb.from('inhalte').select('test_id').eq('id', String(p.inhalt_id).split('#')[0]).maybeSingle();
+      if (i) testId = i.test_id;
+    }
+    if (!uuid.test(testId) && p.subject && p.subject !== 'Allgemein') {
+      const { data: t } = await sb.from('tests').select('id').eq('subject', p.subject).gte('date', new Date().toISOString().slice(0, 10)).order('date').limit(1).maybeSingle();
+      if (t) testId = t.id;
+    }
+  }
+  const mitTest = uuid.test(testId);
   if (!mitTest && art === 'quiz') return fehler(400, 'Der Test fehlt.');
   const themaId = /^[a-z0-9][a-z0-9_.-]{0,79}$/.test(String(body.thema_id || '')) ? String(body.thema_id) : '';
   const inhaltId = /^[a-z0-9][a-z0-9_.-]{0,119}$/.test(String(body.inhalt_id || '')) ? String(body.inhalt_id) : '';
@@ -219,6 +249,16 @@ Deno.serve(async (req) => {
           'Genau eine Antwort mit +. Zwischen zwei Fragen genau eine Leerzeile.',
       },
     ];
+  } else if (art === 'forum') {
+    messages = [
+      {
+        role: 'system',
+        content: 'Du bist die KI im Forum der Website „Lernplan“ einer Schulklasse. Du antwortest auf eine Frage im Forum, auf Deutsch, einfach und KURZ: ' +
+          'höchstens 3 bis 5 kurze Sätze oder eine Liste mit höchstens 5 Punkten. Keine Einleitung, keine Anrede, keine Wiederholung der Frage. Kein Markdown außer Listen mit „- “. ' +
+          'Nutze den Lernstoff unten; sag, wenn etwas nicht drin steht. Erklär den Lösungsweg. Wenn du dir unsicher bist, sag es. Keine Tabellen.\n\n' + kontext,
+      },
+      { role: 'user', content: forumText + `\n\nSchreib jetzt deine Antwort ${forumParent ? 'auf den markierten Kommentar' : 'auf den Beitrag'}.` },
+    ];
   } else {
     const frage = String(body.frage || '').trim().slice(0, 1000);
     if (!frage) return fehler(400, 'Die Frage fehlt.');
@@ -245,5 +285,12 @@ Deno.serve(async (req) => {
   if (a.status === 401) return fehler(502, 'Der OpenRouter-Schlüssel stimmt nicht. Admin: Schlüssel prüfen.');
   if (!a.text) return fehler(429, 'Die kostenlose KI ist gerade ausgelastet. Versuch es gleich nochmal.');
   const text = a.text;
+  if (art === 'forum' && forumPost) {
+    // Antwort als Kommentar speichern (nur der Server darf "ki" setzen; Autor ist die Person, die gefragt hat).
+    const dienst = createClient(Deno.env.get('SUPABASE_URL') || '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '', { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: c, error: e } = await dienst.from('comments').insert({ post_id: forumPost.id, parent_id: forumParent, body: text.trim().slice(0, 3000), author_id: wer.user.id, ki: true }).select().single();
+    if (e || !c) return fehler(500, 'Die KI-Antwort konnte nicht gespeichert werden.');
+    return json(200, { kommentar: c, rest, modell: a.modell });
+  }
   return json(200, { text, rest, modell: a.modell });
 });
