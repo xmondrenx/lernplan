@@ -244,7 +244,9 @@ function shell(view){
   else if(canUp())nav.push(['dashboard','#/dashboard','Hochladen']);
   const cur=view==='post'?'forum':view==='test'?'start':view;
   const fk='lernplan-forum-gesehen-'+S.me.id,now=new Date().toISOString();let seen='';
-  try{seen=localStorage.getItem(fk)||'';if(!seen||cur==='forum'){localStorage.setItem(fk,now);seen=now}}catch(e){seen=now}
+  try{seen=localStorage.getItem(fk)||''}catch(e){}
+  const gf=String((S.gel||{}).forum||'');if(gf>seen)seen=gf;
+  if(!seen||cur==='forum'){try{localStorage.setItem(fk,now)}catch(e){}if(!seen||Date.parse(now)-Date.parse(seen)>30000)gelSave('forum',now);seen=now}
   const fnew=S.posts.concat(S.comments).filter(x=>x.author_id!==S.me.id&&String(x.created_at)>seen).length;
   const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   app.innerHTML=`<header class="top"><div class="tin"><a class="brand" href="#/">${LOGO}<span>Lernplan</span></a>
@@ -1415,11 +1417,11 @@ function lernListe(id){
 
 /* ---------- Laden ---------- */
 async function loadAll(){
-  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos'],['fortschritt','updated_at']];
+  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos'],['fortschritt','updated_at'],['gelesen','updated_at']];
   const r=await Promise.all(T.map(([t,o])=>api.all(t,o).catch(e=>{console.warn('Laden fehlgeschlagen:',t,e);return []})));
   [S.profiles,S.tests,S.materials,S.quizzes,S.results,S.posts,S.comments,S.votes]=r;
   S.settings=Object.fromEntries((r[8]||[]).map(x=>[x.key,x.value]));
-  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];S.fort=r[14]||[];await pushInit();
+  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];S.fort=r[14]||[];S.gel=(r[15]||[]).find(x=>x.user_id===(S.me&&S.me.id))||{};await pushInit();
   const me=S.profiles.find(p=>p.id===(S.me&&S.me.id));if(me)S.me=me;
   const paths=S.materials.map(x=>x.storage_path).filter(Boolean);
   S.urls=paths.length?await api.urls(paths).catch(()=>({})):{};
@@ -1451,7 +1453,11 @@ setTimeout(hideBoot,9000);
    "Gelesen bis" liegt pro Konto in localStorage. */
 const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 const mitKey=()=>'lernplan-mitteilungen-'+S.me.id;
-function mitSeen(){try{let v=localStorage.getItem(mitKey());if(!v){v=new Date(Date.now()-3*864e5).toISOString();localStorage.setItem(mitKey(),v)}return v}catch(e){return new Date().toISOString()}}
+function mitSeen(){let v='';try{v=localStorage.getItem(mitKey())||''}catch(e){}const g=String((S.gel||{}).mitteilungen||'');if(g>v)v=g;
+  if(!v){v=new Date(Date.now()-3*864e5).toISOString();try{localStorage.setItem(mitKey(),v)}catch(e){}}return v}
+/* Gelesen-Stand im Konto speichern, damit andere Geräte und Browser ihn kennen */
+function gelSave(k,at){if(!S.me)return;S.gel=Object.assign({},S.gel||{},{[k]:at});const row={user_id:S.me.id,mitteilungen:S.gel.mitteilungen||null,forum:S.gel.forum||null,updated_at:new Date().toISOString()};
+  api.upsert('gelesen',row,'user_id').catch(()=>{})}
 function mitteilungen(){
   const me=S.me.id,out=[],seen=mitSeen(),t0=ymd(today());
   S.tests.forEach(t=>{if(t.created_by!==me&&String(t.date)>=t0)out.push({at:t.created_at,ic:'test',t:`Neuer ${t.kind}: ${t.subject}`,b:`${t.title} · ${shortDate(t.date)}`,h:testHref(t.id)})});
@@ -1479,7 +1485,7 @@ function bellPanel(){
 function openBell(b){
   const pan=b.nextElementSibling,open=pan.hidden;
   document.querySelectorAll('.pdrop:not([hidden]),.bpan:not([hidden])').forEach(x=>{if(x!==pan)x.hidden=true});
-  if(open){pan.innerHTML=bellPanel();try{localStorage.setItem(mitKey(),new Date().toISOString())}catch(e){}const bd=b.querySelector('.badge');if(bd)bd.remove()}
+  if(open){pan.innerHTML=bellPanel();const nw=new Date().toISOString();try{localStorage.setItem(mitKey(),nw)}catch(e){}gelSave('mitteilungen',nw);const bd=b.querySelector('.badge');if(bd)bd.remove()}
   pan.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open&&innerWidth<=600)pan.style.top=Math.round(b.getBoundingClientRect().bottom+8)+'px';else pan.style.top='';
 }
 

@@ -28,7 +28,7 @@ Statische Website für eine Schulklasse: Lernplan (Kalender, wischbar), Tests mi
 - `ANLEITUNG.md`: Anleitung für den Admin. Neue Funktionen dort mit eintragen.
 - `setup.sql`: Tabellen, Row Level Security, Speicher-Bucket `material`. Darf mehrfach laufen.
 - PWA: `manifest.webmanifest`, `sw.js` (Netz zuerst, Push-Anzeige), `icons/`. „Zum Homebildschirm“ (`install`) im Profilmenü und in den Einstellungen.
-- Mitteilungen: Glocke (`mitteilungen`, `bellHtml`) wird aus den geladenen Daten gebaut. Web Push: Abo in `push_abos`, nach dem Anlegen ruft `notify(art,id)` die Funktion `push` auf.
+- Mitteilungen: Glocke (`mitteilungen`, `bellHtml`) wird aus den geladenen Daten gebaut. Gelesen-Stand (Glocke, Forum) liegt im Konto in `gelesen` (`gelSave`), damit er auf allen Geräten gilt. Web Push: Abo in `push_abos`, nach dem Anlegen ruft `notify(art,id)` die Funktion `push` auf.
 - `supabase/functions/push/index.ts`: Edge Function `push`, ohne JWT-Prüfung deployt (`--no-verify-jwt`), prüft selbst. Schlüssel nur im Supabase Vault (`lernplan_vapid_public`, `lernplan_vapid_private`, `lernplan_cron`, gelesen über `push_geheimnis()`). Tägliche Erinnerung: pg_cron-Job `lernplan-erinnerung`. In `config.js` steht nur der öffentliche VAPID-Schlüssel.
 - `supabase/functions/ki/index.ts`: Edge Function `ki` (Deno, ohne JWT-Prüfung deployt, prüft selbst), ruft OpenRouter auf. Schlüssel im Supabase Vault (`lernplan_openrouter`, gelesen über `push_geheimnis()`) oder als Secret `OPENROUTER_API_KEY`, nie im Repo.
   Nur Gratis-Modelle: Liste live von OpenRouter (`:free` und Preis 0), Höchstpreis 0 als zweite Sicherung. Fällt ein Modell aus, wird es 15 Minuten gesperrt und das nächste probiert.

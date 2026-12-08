@@ -505,3 +505,18 @@ end;
 $$;
 drop trigger if exists comments_ki_schutz on public.comments;
 create trigger comments_ki_schutz before insert or update on public.comments for each row execute function public.ki_kommentar_schutz();
+
+-- ---------- Gelesen-Stand (Glocke und Forum), geräteübergreifend ----------------
+create table if not exists public.gelesen (
+  user_id      uuid primary key default auth.uid() references public.profiles(id) on delete cascade,
+  mitteilungen timestamptz,
+  forum        timestamptz,
+  updated_at   timestamptz not null default now()
+);
+alter table public.gelesen enable row level security;
+drop policy if exists gelesen_lesen on public.gelesen;
+create policy gelesen_lesen on public.gelesen for select to authenticated using (user_id = auth.uid());
+drop policy if exists gelesen_schreiben on public.gelesen;
+create policy gelesen_schreiben on public.gelesen for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists gelesen_aendern on public.gelesen;
+create policy gelesen_aendern on public.gelesen for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
