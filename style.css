@@ -32,7 +32,17 @@ h1 em,h2 em{font-style:normal;color:var(--acc)}
 p{margin:0}
 a{color:var(--acc)}
 button,input,select,textarea{font:inherit;color:inherit}
-.boot{padding:60px;text-align:center;color:var(--mut)}
+.boot{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--bg,#08090f);color:var(--ink,#fff)}
+.boot b{font:800 26px var(--d,sans-serif);letter-spacing:-.02em;animation:bootin .5s .15s ease-out both}
+.blogo{width:76px;height:76px;animation:bootpop .55s cubic-bezier(.3,1.5,.5,1) both}
+.bchk{stroke-dasharray:20;stroke-dashoffset:20;animation:bootchk .45s .4s ease-out forwards}
+.bbar{position:relative;width:120px;height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px;animation:bootin .4s .3s both}
+.bbar i{position:absolute;inset:0 auto 0 0;width:40%;border-radius:4px;background:#ec9238;animation:bootbar 1s ease-in-out infinite}
+@keyframes bootpop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes bootchk{to{stroke-dashoffset:0}}
+@keyframes bootin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes bootbar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){.bchk{stroke-dashoffset:0}}
 .band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .narrow{max-width:880px}

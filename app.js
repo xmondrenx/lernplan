@@ -206,14 +206,14 @@ function renderAuth(msg){
   app.innerHTML=`<div class="auth">
   <section class="aside band"><span class="brand">${LOGO}<span>Lernplan</span></span>
     <h1>Lernen, <em>bevor</em> es ernst wird.</h1>
-    <p>Alle Tests auf einen Blick, mit Material, Quiz und Forum.</p>
+    <p>Tests, Lernen, Forum.</p>
     <div class="mini" aria-hidden="true">${mini}</div>
   </section>
   <section class="abox"><div class="card">
     <div class="atabs"><button type="button" data-act="atab" data-id="login" aria-pressed="${!reg}">Anmelden</button><button type="button" data-act="atab" data-id="reg" aria-pressed="${reg}">Konto erstellen</button></div>
     ${reg?`<form id="fReg" class="g1" autocomplete="on">
-      <label class="fld" for="rName">Benutzername<input id="rName" name="username" type="text" required minlength="3" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false"><span class="hint">3 bis 20 Zeichen: a bis z, 0 bis 9, Punkt, Minus, Unterstrich.</span></label>
-      <label class="fld" for="rPw">Passwort<input id="rPw" type="password" required minlength="6" autocomplete="new-password"><span class="hint">Mindestens 6 Zeichen. Gut merken!</span></label>
+      <label class="fld" for="rName">Benutzername<input id="rName" name="username" type="text" required minlength="3" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false"><span class="hint">3 bis 20 Zeichen, a–z, 0–9 . - _</span></label>
+      <label class="fld" for="rPw">Passwort<input id="rPw" type="password" required minlength="6" autocomplete="new-password"><span class="hint">mind. 6 Zeichen</span></label>
       <label class="fld" for="rPw2">Passwort wiederholen<input id="rPw2" type="password" required minlength="6" autocomplete="new-password"></label>
       <p class="err" id="aErr" role="alert">${esc(msg||'')}</p>
       <button class="btn pri">Konto erstellen</button>
@@ -332,7 +332,7 @@ function unzoomDay(){
 }
 function nextHtml(){
   const t=upcoming()[0];
-  if(!t)return `<div class="cd"><b>0</b><span>Tests eingetragen</span></div><div class="nx"><h3>Gerade steht nichts an</h3><p>${canUp()?'Im Dashboard trägst du den nächsten Test ein.':'Sobald ein Test eingetragen ist, läuft hier der Countdown.'}</p>${canUp()?'<div class="row"><a class="btn hl" href="#/dashboard">Test eintragen</a></div>':''}</div>`;
+  if(!t)return `<div class="cd"><b>0</b><span>Tests eingetragen</span></div><div class="nx"><h3>Gerade steht nichts an</h3><p>${canUp()?'Im Dashboard trägst du den nächsten Test ein.':'Noch nichts eingetragen.'}</p>${canUp()?'<div class="row"><a class="btn hl" href="#/dashboard">Test eintragen</a></div>':''}</div>`;
   const n=daysTo(t.date),sum=matSummary(t.id),pr=progOf(t.id);
   return `<div class="cd"><b>${n===0?'Heute':n}</b><span>${n===0?'ist der nächste Test':n===1?'Tag bis zum nächsten Test':'Tage bis zum nächsten Test'}</span></div>
   <div class="nx"><p class="pill">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)}</p><h3>${esc(t.title)}</h3><p>${longDate(t.date)}${sum.length?' · '+esc(sum.join(', ')):''}</p>
@@ -357,11 +357,11 @@ function viewStart(v){
     ${String(S.settings.hinweis||'').trim()?`<p class="notice ttl"><b>Info</b><span>${linkify(String(S.settings.hinweis).trim())}</span></p>`:''}
     <div class="plan" aria-label="Lernplan, ${P.weeks} Wochen"><div class="ph"><h2>Lernplan</h2><div class="pnav"><button class="pbtn" type="button" data-act="calnav" data-v="0"${S.calOff?'':' hidden'}>Heute</button><button class="pbtn" type="button" data-act="calnav" data-v="-1" aria-label="Frühere Wochen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="prange">${cal.range}</span><button class="pbtn" type="button" data-act="calnav" data-v="1" aria-label="Spätere Wochen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div><div class="cal${anim?' anim':''}">${cal.html}</div></div>
     <div class="next">${nextHtml()}</div></div></section>
-  <section class="band"><div class="wrap"><div class="sh"><div><h2>Anstehende Tests</h2><p>${up.length?`${up.length} ${up.length===1?'Test steht':'Tests stehen'} an`:''}</p></div></div>${ch}
-    <ol class="tests">${up.length?up.map(testRow).join(''):`<li class="empty">${S.filter==='Alle'?(canUp()?'Noch kein Test eingetragen. Im Dashboard legst du den ersten an.':'Noch kein Test eingetragen.'):`In ${esc(S.filter)} steht gerade kein Test an.`}</li>`}</ol>
+  <section class="band"><div class="wrap"><div class="sh"><div><h2>Anstehende Tests</h2></div></div>${ch}
+    <ol class="tests">${up.length?up.map(testRow).join(''):`<li class="empty">${S.filter==='Alle'?(canUp()?'Noch kein Test.':'Noch kein Test eingetragen.'):`In ${esc(S.filter)} steht gerade kein Test an.`}</li>`}</ol>
     ${P.past&&past.length?`<details><summary>Vergangene Tests (${past.length})</summary><ol class="tests">${past.map(testRow).join('')}</ol></details>`:''}</div></section>
   ${P.forum?`<section class="band"><div class="wrap"><div class="sh"><div><h2>Neu im Forum</h2></div><a class="btn" href="#/forum">Zum Forum</a></div>
-    <div class="plist">${latest.length?latest.map(postCard).join(''):'<p class="empty">Noch keine Beiträge. Stell im Forum die erste Frage!</p>'}</div></div></section>`:''}`;
+    <div class="plist">${latest.length?latest.map(postCard).join(''):'<p class="empty">Noch keine Beiträge.</p>'}</div></div></section>`:''}`;
 }
 
 /* ---------- Einstellungen ---------- */
@@ -373,7 +373,7 @@ function pushGrp(){
     :st==='blockiert'?'<div class="srow"><span>Mitteilungen</span><small class="hint">Im Browser blockiert</small></div>'
     :st==='nein'?'<div class="srow"><span>Mitteilungen</span><small class="hint">Hier nicht möglich</small></div>'
     :'<div class="srow"><span>'+(standalone()?'':'2. ')+'Mitteilungen</span><button class="btn sm pri" type="button" data-act="pushon">Einschalten</button></div>';
-  const hint=ios?'Danach Lernplan vom Homebildschirm öffnen und hier Mitteilungen einschalten.':st==='blockiert'?'In den Website-Einstellungen des Browsers wieder erlauben.':'';
+  const hint=ios?'Danach hier einschalten.':st==='blockiert'?'Im Browser erlauben.':'';
   return `<div class="sgrp" id="mitteilungen"><h3>Mitteilungen</h3><div class="scard">${home}${push}</div>${hint?`<p class="hint">${hint}</p>`:''}</div>`;
 }
 function viewSettings(v){
@@ -389,15 +389,15 @@ function viewSettings(v){
       <label class="fld" for="pw1">Neues Passwort <span class="hint">mindestens 6 Zeichen</span><input id="pw1" type="password" required minlength="6" autocomplete="new-password"></label>
       <label class="fld" for="pw2">Wiederholen<input id="pw2" type="password" required minlength="6" autocomplete="new-password"></label>
       <p class="err" id="pwErr" role="alert"></p><div class="row" style="margin-top:0"><button class="btn pri">Speichern</button></div></form></details>
-  </div><p class="hint">Den Namen ändert der Admin.</p></div>
+  </div></div>
   <div class="sgrp"><h3>Darstellung</h3><div class="scard">
     <div class="srow"><span>Akzentfarbe</span><div class="swatches">${Object.entries(ACCENTS).map(([k,[l,c]])=>`<button type="button" class="sw" data-act="pref" data-k="acc" data-v="${k}" aria-pressed="${P.acc===k}" aria-label="${l}" title="${l}" style="--sw:${c}"></button>`).join('')}</div></div>
     <div class="srow"><span>Schriftgröße</span>${seg('size',[['normal','Normal'],['gross','Groß']],'Schriftgröße')}</div>
     <div class="srow"><span>Lernplan</span>${seg('weeks',[[5,'5'],[7,'7'],[10,'10']],'Wochen im Lernplan')}</div>
     ${tgl('motion','Animationen')}
-  </div><p class="hint">Gilt nur auf diesem Gerät.</p></div>
+  </div></div>
   ${pushGrp()}
-  <div class="sgrp"><h3>Klasse</h3><div class="scard"><label class="srow tgl"><span>Meinen Fortschritt der Klasse zeigen</span><input type="checkbox" data-fortz="1"${fortZeigen()?' checked':''}></label></div><p class="hint">Die anderen sehen dann Prozent und Lern-Serie, nichts anderes.</p></div>
+  <div class="sgrp"><h3>Klasse</h3><div class="scard"><label class="srow tgl"><span>Meinen Fortschritt der Klasse zeigen</span><input type="checkbox" data-fortz="1"${fortZeigen()?' checked':''}></label></div></div>
   <div class="sgrp"><h3>Startseite</h3><div class="scard">${tgl('past','Vergangene Tests zeigen')}${tgl('forum','„Neu im Forum“ zeigen')}</div></div>
   <div class="row"><button class="lnk" type="button" data-act="prefreset">Darstellung zurücksetzen</button></div>
   </div></section>`;
@@ -574,14 +574,14 @@ function viewKlasse(t){
   const people=pos.map(({x,y,side,lane})=>{const p=S.profiles.find(q=>q.id===x.user_id),nm=nameOf(p),du=x.user_id===S.me.id,f=serieOf(x),off=52+lane*78;
     return `<div class="bp${du?' du':''}${side<0?' l':' r'}" ${du?'id="bergMe" ':''}style="top:${y}px;left:clamp(46px,calc(${bergX(y).toFixed(2)}% ${side<0?'-':'+'} ${off}px),calc(100% - 46px))" title="${esc(nm)}: ${x.prozent} %"><span class="avi">${esc(nm.slice(0,1).toUpperCase())}</span><b>${du?'Du':esc(nm)}</b><small>${x.prozent} %${f?` · ${FLAME}${f}`:''}</small></div>`}).join('');
   const yTop=bergY(100);
-  return `<div class="bhead"><h2 class="lh2">Wo steht die Klasse?</h2><p class="hint">${L.length>1?`Platz ${rank} von ${L.length}${av!=null?` · Klasse im Schnitt ${av} %`:''}. Scroll nach oben, da sind die, die schon weiter sind.`:'Noch hat sonst niemand angefangen. Du bist die oder der Erste!'}</p></div>
+  return `<div class="bhead"><h2 class="lh2">Wo steht die Klasse?</h2><p class="hint">${L.length>1?`Platz ${rank} von ${L.length}${av!=null?` · Klasse im Schnitt ${av} %`:''}. Scroll nach oben, da sind die, die schon weiter sind.`:'Du bist die oder der Erste!'}</p></div>
   <div class="berg" style="height:${BERG_H}px">${path}
     <div class="bziel" style="top:${yTop}px;left:${bergX(yTop)}%"><span class="bflag" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><b>${esc(t.subject)} ${esc(t.kind)}</b><small>${shortDate(t.date)} · 100 %</small></div>
     ${marks}
     <div class="bstart" style="top:${bergY(0)}px;left:${bergX(bergY(0))}%">Start</div>
     ${people}
   </div>
-  ${fortZeigen()?'':'<p class="hint">Dein Fortschritt ist für die anderen verborgen (Einstellungen).</p>'}`;
+  ${fortZeigen()?'':'<p class="hint">Du bist verborgen.</p>'}`;
 }
 
 /* Als Nächstes: fällige Karten, nächste Lektion, Fehler, Simulation */
@@ -686,7 +686,7 @@ function viewLStart(t){
   const empty=!ths.length&&!matsOf(t.id).length&&!fr;
   return `<div class="lstart">
     ${nx?`<div class="nextc"${nx.c?` style="--c:${nx.c}"`:''}><p class="eyebrow">Als Nächstes · ${esc(nx.k)}</p><h2>${esc(nx.t)}</h2><a class="btn hl big" href="${esc(nx.h)}">${esc(nx.b)} →</a></div>`
-      :`<div class="nextc"><p class="eyebrow">Als Nächstes</p><h2>${empty?'Noch keine Lerninhalte':'Alles erledigt'}</h2><p class="hint">${empty?(canUp()?'Im Dashboard fügst du Themen, Lektionen und Fragen hinzu.':'Sobald Inhalte da sind, geht es hier los.'):'Stark! Wiederhol ab und zu die Karten.'}</p></div>`}
+      :`<div class="nextc"><p class="eyebrow">Als Nächstes</p><h2>${empty?'Noch keine Lerninhalte':'Alles erledigt'}</h2></div>`}
     ${cookHtml(t.id)}
   </div>
   ${quick.length?`<div class="quick">${quick.map(([l,h])=>`<a href="${esc(h)}">${esc(l)}</a>`).join('')}</div>`:''}
@@ -698,7 +698,7 @@ function kiBox(id){
   return `<details class="card kid" id="ki"><summary>KI-Lernhelfer</summary><div class="kibox"><div class="kilog" id="kilog" aria-live="polite">${kiLog(id)}</div>
     <div class="chips" aria-label="Vorschläge">${KI_SUG.map(s=>`<button class="chip" type="button" data-act="kisug" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <form id="fKi" class="kiform" data-test="${esc(id)}" autocomplete="off"><label class="sr" for="kiFrage">Deine Frage an die KI</label><textarea id="kiFrage" rows="2" maxlength="1000" required placeholder="Deine Frage …"></textarea><button class="btn">Fragen</button></form>
-    <p class="hint">Kann sich irren. 30 Fragen pro Tag. <a href="#/ki/${encodeURIComponent(id)}">Großer KI-Chat →</a></p></div></details>`;
+    <p class="hint"><a href="#/ki/${encodeURIComponent(id)}">Großer KI-Chat →</a></p></div></details>`;
 }
 function viewThemen(t){
   const ths=themenOf(t.id),all=matsOf(t.id);
@@ -761,7 +761,7 @@ function viewSpiel(t,id){
   const T='#/test/'+encodeURIComponent(t.id),g=S.inhalte.find(x=>x.id===id&&x.typ==='spiel'&&x.test_id===t.id);
   if(!g)return `<a class="back" href="${T}/ueben">← Üben</a><p class="empty">Dieses Spiel gibt es nicht mehr.</p>`;
   const d=D(g),o=S.sp&&S.sp.id===id?S.sp:spNew(g),r=spRec(t.id,id);
-  const head=`<a class="back" href="${T}/ueben">← Üben</a><div class="sphead" style="--c:${thCol(g.thema_id)}"><span class="spi">${spIcon(o.art)}</span><div><p class="eyebrow">${SPIELE[o.art]}${r?` · Bestwert ${r.best}${r.max?' von '+r.max:''}`:''}</p><h2>${esc(g.titel||SPIELE[o.art])}</h2>${o.i===0&&!o.done&&!(o.zuege)?`<p class="hint">${esc(g.text)}</p>`:''}</div></div>`;
+  const head=`<a class="back" href="${T}/ueben">← Üben</a><div class="sphead" style="--c:${thCol(g.thema_id)}"><span class="spi">${spIcon(o.art)}</span><div><p class="eyebrow">${SPIELE[o.art]}${r?` · Bestwert ${r.best}${r.max?' von '+r.max:''}`:''}</p><h2>${esc(g.titel||SPIELE[o.art])}</h2></div></div>`;
   let body='';
   if(o.done)body=spEnde(t,g,o);
   else if(o.art==='paare')body=spPaare(o);
@@ -912,7 +912,7 @@ function spTip(o){
   const it=o.q[o.i],L=o.last,lang=it.de?'Englisch':'Deutsch';
   const bar=`<div class="spbar"><span>${Math.min(o.i+1,o.q.length)} von ${o.q.length}</span><span>${o.ok} richtig</span></div><div class="track"><i style="width:${Math.round(o.i/o.q.length*100)}%"></i></div>`;
   if(L)return bar+`<div class="spcard ${L.ok?'yes':'no'}"><p class="hint">${L.it.de?'Deutsch → Englisch':'Englisch → Deutsch'}</p><p class="spq">${esc(L.it.f)}</p>
-    ${L.ein?`<p class="tipein">Du: <s>${L.ok?'':esc(L.ein)}</s>${L.ok?esc(L.ein):''}</p>`:''}<p class="tipa"><b>${esc(L.it.a)}</b></p>${L.ok===1?'<p class="hint">Fast richtig, achte auf die Schreibweise.</p>':''}</div>
+    ${L.ein?`<p class="tipein">Du: <s>${L.ok?'':esc(L.ein)}</s>${L.ok?esc(L.ein):''}</p>`:''}<p class="tipa"><b>${esc(L.it.a)}</b></p>${L.ok===1?'<p class="hint">Fast richtig.</p>':''}</div>
     <div class="row"><button class="btn hl" type="button" data-act="sp" data-k="weiter" id="spNext">Weiter</button>${!L.ok&&L.ein?'<button class="btn ghost" type="button" data-act="sp" data-k="recht">Ich hatte recht</button>':''}</div>`;
   return bar+`<div class="spcard"><p class="hint">${it.de?'Deutsch → Englisch':'Englisch → Deutsch'}${it.nochmal?' · nochmal':''}</p><p class="spq">${esc(it.f)}</p></div>
   <form class="tipf" data-sptip><input id="tipIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Auf ${lang}" aria-label="Übersetzung auf ${lang}"><button class="btn hl" type="submit">Prüfen</button></form>
@@ -955,7 +955,7 @@ function viewLesson(t,lid,anchor){
   if(st==='video')inner=`<div class="lvid">${lessonVideo(l)}</div><div class="lfoot">${askBtn(lid+'#video')}</div>`;
   else if(st==='lesen'){const ps=parasOf(l.text);inner=`<div class="lread">${ps.map((p,k)=>`<div class="para" id="para-p${k}"><p>${linkify(p).replace(/\n/g,'<br>')}</p>${askBtn(lid+'#p'+k)}</div>`).join('')||'<p class="empty">Kein Text.</p>'}</div>
     <div class="kiinl"><button class="btn sm ghost" type="button" data-act="kihelp" data-k="einfach" data-id="${esc(lid)}">Erklär mir das einfacher</button><div class="kiout" id="kio-${esc(lid)}"></div></div>`}
-  else if(st==='erklaeren')inner=`<label class="fld" for="erkl-${esc(lid)}">Erklär es in eigenen Worten<textarea id="erkl-${esc(lid)}" data-erkl="${esc(lid)}" data-test="${esc(t.id)}" rows="6" maxlength="3000" placeholder="So würde ich es einem Freund erklären …">${esc(ls.erkl[lid]||'')}</textarea></label><p class="hint">Wird automatisch gespeichert.</p>
+  else if(st==='erklaeren')inner=`<label class="fld" for="erkl-${esc(lid)}">Erklär es in eigenen Worten<textarea id="erkl-${esc(lid)}" data-erkl="${esc(lid)}" data-test="${esc(t.id)}" rows="6" maxlength="3000" placeholder="So würde ich es einem Freund erklären …">${esc(ls.erkl[lid]||'')}</textarea></label>
     <div class="kiinl"><button class="btn sm ghost" type="button" data-act="kihelp" data-k="feedback" data-id="${esc(lid)}">Feedback von der KI</button><div class="kiout" id="kio-${esc(lid)}"></div></div>`;
   else{const qs=checkQs(l),ans=S.lcheck[lid]||{};inner=qs.length?qs.map((q,k)=>qBlock(q,ans[q.id],'lpick',lid)).join(''):'<p class="empty">Zu dieser Lektion gibt es keine Fragen.</p>'}
   const last=si===steps.length-1,allAns=checkQs(l).every(q=>(S.lcheck[lid]||{})[q.id]!=null);
@@ -990,7 +990,7 @@ function viewUeben(t,a1,a2){
   return `${K.length?`<div class="card ucard"><div><h3>Karteikarten</h3><p class="hint">${K.length} Karten · ${[due&&due+' fällig',neu&&neu+' neu'].filter(Boolean).join(' · ')||'nichts fällig'}</p></div><a class="btn${main==='karten'?' hl':''}" href="${T}/ueben/karten">${due?'Wiederholen':neu?'Neue Karten lernen':'Alle Karten üben'}</a></div>`:''}
   ${F.length?`<div class="card ucard"><div><h3>Quiz</h3><p class="hint">${F.length} Fragen</p></div><div class="row" style="margin-top:0"><a class="btn${main==='mix'?' hl':''}" href="${T}/ueben/quiz/mix">Gemischt</a>${fe?`<a class="btn ghost" href="${T}/ueben/quiz/fehler">Nur Fehler (${fe})</a>`:''}</div>
     ${ths.length>1?`<div class="chips" aria-label="Nach Thema">${ths.map(th=>`<a class="chip" href="${T}/ueben/quiz/thema:${encodeURIComponent(th.id)}"><i class="dot" style="background:${thCol(th.id)}"></i>${esc(th.titel)}</a>`).join('')}</div>`:''}
-    ${qz.length?`<p class="hint">Ganze Quiz (zählen ab 80 %): ${qz.map(q=>`<a href="${T}/ueben/quiz/alt:${encodeURIComponent(q.id)}">${esc(q.title)}</a>`).join(' · ')}</p>`:''}</div>`:''}
+    ${qz.length?`<p class="hint">Quiz: ${qz.map(q=>`<a href="${T}/ueben/quiz/alt:${encodeURIComponent(q.id)}">${esc(q.title)}</a>`).join(' · ')}</p>`:''}</div>`:''}
   ${spOf(t.id).length?`<h2 class="lh2">Spiele</h2>${spGruppen(t)}`:''}
   ${!K.length&&!F.length&&!spOf(t.id).length?'<p class="empty">Noch nichts zum Üben.</p>':''}`;
 }
@@ -1112,7 +1112,7 @@ function renderPlayer(){
   if(!n){el.innerHTML=head+'<p class="empty">Dieses Quiz hat noch keine Fragen.</p>';return}
   if(Q.done||Q.i>=n){
     const r=Q.score/n,others=quizzesOf(qz.test_id),nx=others[(others.findIndex(x=>x.id===qz.id)+1)%others.length];
-    const msg=r>=.8?'Stark! Du bist gut vorbereitet.':r>=.5?'Solide. Schau dir die falschen Fragen nochmal an.':'Da geht noch was. Das Lernmaterial oben hilft dir weiter.';
+    const msg=r>=.8?'Stark! Du bist gut vorbereitet.':r>=.5?'Solide!':'Da geht noch was.';
     el.innerHTML=head+`<div class="score"><b>${Q.score}</b><span>von ${n} richtig</span></div><div class="track"><i style="width:${Math.round(r*100)}%"></i></div><p class="msg">${msg}</p>
     ${Q.wrong.length?`<h4>Nochmal ansehen</h4><ul class="wrong">${Q.wrong.filter(i=>qs[i]).map(i=>`<li>${esc(qs[i].q)}<br>Richtig: <b>${esc(qs[i].a[qs[i].c])}</b></li>`).join('')}</ul>`:''}
     <div class="row"><button class="btn pri" type="button" data-act="again">Nochmal spielen</button>${nx&&nx.id!==qz.id?`<button class="btn" type="button" data-act="quiz" data-id="${esc(nx.id)}">Weiter: ${esc(nx.title)}</button>`:''}</div>`;
@@ -1134,7 +1134,7 @@ async function nextQ(){
   const Q=S.q,qz=S.quizzes.find(x=>x.id===Q.id),n=validQs(qz).length;
   Q.i++;Q.picked=-1;if(Q.i>=n)Q.done=true;
   renderPlayer();
-  if(Q.done){try{const was=passed(qz,S.me.id),r=await api.insert('quiz_results',{quiz_id:qz.id,score:Q.score,total:n});S.results.push(r);renderPlayer();renderQuizSel();paintProg();if(!was&&passed(qz,S.me.id))toast('Quiz geschafft! Das zählt jetzt für deinen Lernfortschritt.')}catch(e){toast('Dein Ergebnis konnte nicht gespeichert werden.')}}
+  if(Q.done){try{const was=passed(qz,S.me.id),r=await api.insert('quiz_results',{quiz_id:qz.id,score:Q.score,total:n});S.results.push(r);renderPlayer();renderQuizSel();paintProg();if(!was&&passed(qz,S.me.id))toast('Quiz geschafft!')}catch(e){toast('Dein Ergebnis konnte nicht gespeichert werden.')}}
 }
 
 /* ---------- KI-Lernhelfer ---------- */
@@ -1281,7 +1281,7 @@ function dashTest(id){
   const fields=k==='video'?`
       <label class="fld" for="mTitle">Titel<input id="mTitle" type="text" maxlength="120" required></label>
       <label class="fld" for="mFile">Video hochladen <span class="hint">MP4 oder WebM, höchstens 50 MB</span><input id="mFile" type="file" accept="video/mp4,video/webm"></label>
-      <label class="fld" for="mUrl">oder Link <span class="hint">z. B. YouTube, beginnt mit https://. Gut für lange Videos.</span><input id="mUrl" type="url" placeholder="https://www.youtube.com/watch?v=…"></label>`
+      <label class="fld" for="mUrl">oder Link <span class="hint">z. B. YouTube</span><input id="mUrl" type="url" placeholder="https://www.youtube.com/watch?v=…"></label>`
     :k==='bild'?`
       <label class="fld" for="mTitle">Titel <span class="hint">optional</span><input id="mTitle" type="text" maxlength="120"></label>
       <label class="fld" for="mFile">Bild hochladen <span class="hint">JPG, PNG, WebP oder GIF, höchstens 50 MB</span><input id="mFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>`
@@ -1289,11 +1289,11 @@ function dashTest(id){
       <label class="fld" for="mTitle">Titel<input id="mTitle" type="text" maxlength="120" placeholder="z. B. Quiz ${esc(t.title)}"></label>
       <label class="fld" for="mFile">HTML-Datei hochladen <span class="hint">.html, höchstens 500 KB</span><input id="mFile" type="file" accept=".html,.htm,text/html"></label>
       <label class="fld" for="mBody">oder HTML-Code einfügen<textarea id="mBody" rows="7" maxlength="${MAX_HTML}" spellcheck="false" placeholder="<!DOCTYPE html>…"></textarea></label>
-      <p class="hint">Läuft abgeschottet, ohne Zugriff auf Konten.</p>`
+      `
     :`
       <label class="fld" for="mTitle">Titel<input id="mTitle" type="text" maxlength="120" required></label>
       <label class="fld" for="mBody">Notizen schreiben <span class="hint">Leerzeile = neuer Absatz.</span><textarea id="mBody" rows="8" maxlength="20000"></textarea></label>
-      <label class="fld" for="mFile">oder PDF hochladen <span class="hint">höchstens 50 MB. Der Text oben wird dann zur Beschreibung.</span><input id="mFile" type="file" accept="application/pdf,.pdf"></label>`;
+      <label class="fld" for="mFile">oder PDF hochladen <span class="hint">max. 50 MB</span><input id="mFile" type="file" accept="application/pdf,.pdf"></label>`;
   const mdesc=m=>m.kind==='text'?String(m.body||'').slice(0,70)+(String(m.body||'').length>70?' …':''):m.kind==='bild'?'Bild':m.kind==='pdf'?'PDF-Datei':m.kind==='html'?`HTML · ${Math.max(1,Math.round(String(m.body||'').length/1024))} KB`:m.storage_path?'Hochgeladenes Video':ytId(m.url||'')?'YouTube':host(m.url||'')||'Link';
   const KL={video:'Video',bild:'Bild',text:'Notizen',pdf:'PDF',html:'HTML-Quiz'};
   const by=x=>x.created_by&&x.created_by!==S.me.id?` · von ${esc(uname(x.created_by))}`:'';
@@ -1308,21 +1308,21 @@ function dashTest(id){
       <label class="fld" for="qTitle">Titel<input id="qTitle" type="text" maxlength="100" required placeholder="z. B. Übung ${esc(t.title)}"></label>
       <label class="fld" for="qText">Fragen <span class="hint">„+“ richtig, „-“ falsch, „&gt;“ Erklärung. Leerzeile zwischen Fragen.</span><textarea id="qText" rows="12" required placeholder="Was ist 3 · 4?&#10;+ 12&#10;- 7&#10;- 34&#10;&gt; Drei Vierer sind zwölf.&#10;&#10;Nächste Frage …"></textarea></label>
       <div class="row" style="margin-top:0"><button class="btn pri">Quiz speichern</button>${isAdmin()?`<button class="btn" type="button" data-act="kiquiz" data-id="${esc(id)}">Mit KI vorschlagen</button>`:''}<button class="btn" type="reset">Leeren</button></div>
-      ${isAdmin()?'<p class="hint">„Mit KI vorschlagen“ erstellt 5 Fragen. Vor dem Speichern prüfen.</p>':''}</form></details>
+      ${isAdmin()?'':''}</form></details>
     <details class="card"><summary>Lerninhalte importieren (Themen, Lektionen, Karten, Fragen)</summary>
     <form id="fLern" class="g1" autocomplete="off" data-test="${esc(id)}">
-      <label class="fld" for="lJson">JSON <span class="hint">Format: tests/CLAUDE.md. Gleiche id = wird ersetzt.</span><textarea id="lJson" rows="12" spellcheck="false" required placeholder='{"themen":[…],"inhalte":[…]}'></textarea></label>
+      <label class="fld" for="lJson">JSON <span class="hint">Format: tests/CLAUDE.md</span><textarea id="lJson" rows="12" spellcheck="false" required placeholder='{"themen":[…],"inhalte":[…]}'></textarea></label>
       <div class="row" style="margin-top:0"><button class="btn pri">Importieren</button><button class="btn" type="button" data-act="lernvorlage" data-test="${esc(id)}">Vorlage einfügen</button></div></form></details>
   </div><div>
     ${lernListe(id)}
-    <h3>Lernmaterial (${mats.length})</h3><ul class="alist" style="margin-top:12px">${mats.length?mats.map(m=>`<li><div class="info"><b><span class="tag">${KL[m.kind]||esc(m.kind)}</span>${esc(m.title||'(ohne Titel)')}</b><span>${esc(mdesc(m))}${by(m)}</span></div>${mine(m)?`<div class="acts"><button class="btn sm del" type="button" data-act="del" data-t="materials" data-id="${esc(m.id)}">Löschen</button></div>`:''}</li>`).join(''):'<li class="empty">Noch kein Material. Links Video, Bild, Notizen oder ein HTML-Quiz hinzufügen.</li>'}</ul>
+    <h3>Lernmaterial (${mats.length})</h3><ul class="alist" style="margin-top:12px">${mats.length?mats.map(m=>`<li><div class="info"><b><span class="tag">${KL[m.kind]||esc(m.kind)}</span>${esc(m.title||'(ohne Titel)')}</b><span>${esc(mdesc(m))}${by(m)}</span></div>${mine(m)?`<div class="acts"><button class="btn sm del" type="button" data-act="del" data-t="materials" data-id="${esc(m.id)}">Löschen</button></div>`:''}</li>`).join(''):'<li class="empty">Noch kein Material.</li>'}</ul>
     <h3 style="margin-top:26px">Fragen-Quiz (${qs.length})</h3><ul class="alist" style="margin-top:12px">${qs.length?qs.map(q=>`<li><div class="info"><b>${esc(q.title)}</b><span>${validQs(q).length} Fragen${by(q)}</span></div>${mine(q)?`<div class="acts"><button class="btn sm" type="button" data-act="eq" data-id="${esc(q.id)}">Ändern</button><button class="btn sm del" type="button" data-act="del" data-t="quizzes" data-id="${esc(q.id)}">Löschen</button></div>`:''}</li>`).join(''):'<li class="empty">Noch kein Fragen-Quiz.</li>'}</ul>
     ${isAdmin()?`<h3 style="margin-top:26px">Lernfortschritt der Klasse</h3><ul class="alist clist" style="margin-top:12px">${klasseHtml(id)}</ul>`:''}
     ${mine(t)?`<details style="margin-top:26px"><summary>Datum, Thema oder Fach ändern</summary>${testForm(t)}</details>`:''}
   </div></div>`;
 }
 function klasseHtml(id){
-  if(!progOf(id).total)return '<li class="empty">Sobald es Material oder ein Quiz gibt, siehst du hier, wie weit alle sind.</li>';
+  if(!progOf(id).total)return '<li class="empty">Noch nichts da.</li>';
   const rows=S.profiles.filter(p=>p.approved).map(p=>({p,pr:progOf(id,p.id)})).sort((a,b)=>b.pr.pct-a.pr.pct||nameOf(a.p).localeCompare(nameOf(b.p)));
   return rows.map(({p,pr})=>`<li><div class="info"><b>${esc(nameOf(p))}</b><span>${pr.done} von ${pr.total} erledigt</span></div><span class="pct">${pmini(pr)}${pr.pct} %</span></li>`).join('');
 }
@@ -1330,7 +1330,7 @@ function dashKonten(){
   const pend=S.profiles.filter(p=>!p.approved).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
   const mem=S.profiles.filter(p=>p.approved).sort((a,b)=>(b.role==='admin')-(a.role==='admin')||nameOf(a).localeCompare(nameOf(b)));
   const login=p=>nameOf(p)!==p.username?`@${esc(p.username)} · `:'';
-  const renForm=p=>{const id=esc(p.id);return `<form class="rform" data-id="${id}" autocomplete="off"><label class="sr" for="rn-${id}">Neuer Name für ${esc(p.username)}</label><input id="rn-${id}" type="text" maxlength="40" value="${esc(p.display_name||'')}" placeholder="${esc(p.username)}"><button class="btn sm pri">Speichern</button><button class="btn sm" type="button" data-act="rename" data-id="">Abbrechen</button><span class="hint" style="flex-basis:100%">Leer = Anmeldename.</span></form>`};
+  const renForm=p=>{const id=esc(p.id);return `<form class="rform" data-id="${id}" autocomplete="off"><label class="sr" for="rn-${id}">Neuer Name für ${esc(p.username)}</label><input id="rn-${id}" type="text" maxlength="40" value="${esc(p.display_name||'')}" placeholder="${esc(p.username)}"><button class="btn sm pri">Speichern</button><button class="btn sm" type="button" data-act="rename" data-id="">Abbrechen</button></form>`};
   const rk=p=>p.role==='admin'?'admin':p.can_upload?'upl':'mit';
   const head=p=>`<div class="kinfo"><span class="avi">${esc(nameOf(p).slice(0,1).toUpperCase())}</span><span><b>${esc(nameOf(p))}${p.id===S.me.id?' <small class="you">du</small>':''}</b><small>${login(p)}${p.approved?'dabei seit '+dayOf(p.created_at):'registriert '+ago(p.created_at)}</small></span></div>`;
   const row=p=>{const self=p.id===S.me.id,id=esc(p.id);
@@ -1340,18 +1340,18 @@ function dashKonten(){
       <button class="lnk" type="button" data-act="rename" data-id="${id}">Umbenennen</button>${self?'':`<button class="lnk del" type="button" data-act="block" data-id="${id}">Sperren</button>`}</div></li>`};
   return `<div class="kgrid">
   ${pend.length?`<div><h3>Warten auf Freischaltung (${pend.length})</h3><ul class="klist">${pend.map(p=>S.renaming===p.id?`<li class="krow">${head(p)}${renForm(p)}</li>`:`<li class="krow">${head(p)}<div class="kact"><button class="btn sm pri" type="button" data-act="approve" data-id="${esc(p.id)}">Freischalten</button><button class="lnk" type="button" data-act="rename" data-id="${esc(p.id)}">Umbenennen</button><button class="lnk del" type="button" data-act="del" data-t="profiles" data-id="${esc(p.id)}">Ablehnen</button></div></li>`).join('')}</ul></div>`:''}
-  <div><h3>Mitglieder (${mem.length})</h3><p class="hint">Uploader dürfen Tests und Material hochladen.</p><ul class="klist">${mem.map(row).join('')}</ul></div>
-  ${pend.length?'':'<p class="hint">Gerade wartet niemand auf Freischaltung.</p>'}</div>`;
+  <div><h3>Mitglieder (${mem.length})</h3><ul class="klist">${mem.map(row).join('')}</ul></div>
+  ${pend.length?'':''}</div>`;
 }
 function dashKlasse(){
   const n={k:S.profiles.filter(p=>p.approved).length,t:S.tests.length,m:S.materials.length,q:S.quizzes.length,p:S.posts.length};
   return `<div class="adm-grid"><form id="fKlasse" class="card g1" autocomplete="off"><h3>Klasse und Startseite</h3>
-    <label class="fld" for="kName">Name der Klasse <span class="hint">steht oben auf der Startseite</span><input id="kName" type="text" maxlength="40" value="${esc(S.settings.klasse||'')}" placeholder="z. B. Klasse 9b"></label>
+    <label class="fld" for="kName">Name der Klasse <input id="kName" type="text" maxlength="40" value="${esc(S.settings.klasse||'')}" placeholder="z. B. Klasse 9b"></label>
     <label class="fld" for="kSub">Text unter der Überschrift<input id="kSub" type="text" maxlength="160" value="${esc(S.settings.untertitel||'')}" placeholder="Klick auf einen Test: Dort warten Videos, Bilder, Notizen und Quiz zum Üben."></label>
-    <label class="fld" for="kNote">Mitteilung an die Klasse<textarea id="kNote" rows="3" maxlength="400" placeholder="z. B. Am Freitag fällt Mathe aus.">${esc(S.settings.hinweis||'')}</textarea><span class="hint">Erscheint auf der Startseite.</span></label>
+    <label class="fld" for="kNote">Mitteilung an die Klasse<textarea id="kNote" rows="3" maxlength="400" placeholder="z. B. Am Freitag fällt Mathe aus.">${esc(S.settings.hinweis||'')}</textarea></label>
     <div class="row" style="margin-top:0"><button class="btn pri">Speichern</button></div></form>
   <div class="card"><h3>Speicher</h3><p>${n.t} Tests, ${n.m} Lernmaterialien, ${n.q} Quiz.</p>
-    <p class="hint">1 GB Speicher, max. 50 MB pro Datei. Nach einer Woche ohne Nutzung pausiert Supabase.</p></div></div>`;
+    <p class="hint">1 GB, max. 50 MB pro Datei</p></div></div>`;
 }
 const parseQ=txt=>String(txt).split(/\n\s*\n/).map(b=>b.split('\n').map(l=>l.trim()).filter(Boolean)).filter(b=>b.length).map(L=>{
   const q={q:'',a:[],c:-1,x:''};
@@ -1422,7 +1422,7 @@ async function start(force){
   const uid=S.session&&S.session.user?S.session.user.id:null;
   if(!force&&uid===startedFor)return;startedFor=uid;
   if(!uid){S.me=null;S.loaded=false;renderAuth();return}
-  app.innerHTML='<p class="boot">Lernplan lädt …</p>';
+  app.innerHTML='<div class="boot" role="status" aria-label="Lernplan lädt"><svg class="blogo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="25" rx="7" fill="#ec9238"/><rect x="8.5" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><rect x="20" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><path class="bchk" d="M10 20.5l4.2 4.2L22.5 16" fill="none" stroke="#0a0b12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Lernplan</b><span class="bbar"><i></i></span></div>';
   try{S.me=await api.me(uid)}catch(e){S.me=null;toast(errText(e))}
   if(startedFor!==uid)return;
   if(!S.me){renderNoProfile();return}
@@ -1478,8 +1478,8 @@ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platfo
 async function install(){
   if(installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;return}
   const ios=isIOS();
-  sheet(`<h3>Zum Homebildschirm</h3>${ios?`<ol class="steps2"><li>Unten in Safari auf <b>Teilen</b> tippen <span class="kbd">⬆︎</span></li><li><b>Zum Home-Bildschirm</b> wählen</li><li>Oben rechts <b>Hinzufügen</b> tippen</li></ol><p class="hint">Geht nur in Safari. Danach funktionieren auch Mitteilungen aufs Handy.</p>`
-    :`<ol class="steps2"><li>Im Browser das Menü <span class="kbd">⋮</span> öffnen</li><li><b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b> wählen</li></ol><p class="hint">Am Computer: in der Adressleiste rechts auf das Installieren-Symbol klicken.</p>`}`);
+  sheet(`<h3>Zum Homebildschirm</h3>${ios?`<ol class="steps2"><li>Unten in Safari auf <b>Teilen</b> tippen <span class="kbd">⬆︎</span></li><li><b>Zum Home-Bildschirm</b> wählen</li><li>Oben rechts <b>Hinzufügen</b> tippen</li></ol><p class="hint">Nur in Safari.</p>`
+    :`<ol class="steps2"><li>Im Browser das Menü <span class="kbd">⋮</span> öffnen</li><li><b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b> wählen</li></ol>`}`);
 }
 function sheet(html){
   let d=$('sheet');if(!d){d=document.createElement('div');d.id='sheet';document.body.appendChild(d)}
@@ -1642,7 +1642,7 @@ document.addEventListener('submit',async e=>{
       if(!data.title||!data.date){toast('Thema und Datum fehlen noch.');return}
       busy(true);const id=f.dataset.id;
       if(id){await api.update('tests',id,data);toast('Test gespeichert.');await reload()}
-      else{const r=await api.insert('tests',data);notify('test',r&&r.id);f.reset();toast('Test angelegt. Jetzt Lernmaterial und Quiz hinzufügen.');await loadAll().catch(()=>{});location.hash=editHref(r.id)}
+      else{const r=await api.insert('tests',data);notify('test',r&&r.id);f.reset();toast('Test angelegt.');await loadAll().catch(()=>{});location.hash=editHref(r.id)}
     }else if(f.id==='fMat'){
       const k=S.matKind,title=$('mTitle').value.trim(),row={test_id:f.dataset.test,kind:k,title};
       if(k==='html'){
