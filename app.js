@@ -259,7 +259,7 @@ function route(){
   const view=parts[0]||'start',arg=parts[1]||'',arg2=parts[2]||'',arg3=parts[3]||'',arg4=parts[4]||'',key=parts.join('/');
   const drafts={};let focus='';
   if(key===lastView){document.querySelectorAll('#view textarea,#view input[type=text]').forEach(el=>{if(el.id&&el.value)drafts[el.id]=el.value});if(document.activeElement&&document.activeElement.id)focus=document.activeElement.id}
-  document.body.classList.remove('lock');shell(view);const v=$('view');
+  document.body.classList.remove('lock');document.body.classList.toggle('kifull',view==='ki'&&!!S.kiFull);shell(view);const v=$('view');
   if(view!=='test')stopSim();
   if(view==='test')viewTest(v,arg,arg2,arg3,arg4);
   else if(view==='forum')viewForum(v);
@@ -1161,6 +1161,7 @@ function viewKi(v,tid,thid){
   S.kiSug=sug;
   v.innerHTML=`<section class="band kiband"><div class="wrap narrow kipage">
   <div class="kitop"><div class="chips kictx" aria-label="Worüber?"><a class="chip" href="${href()}" aria-pressed="${!t}">Allgemein</a>${ups.map(x=>`<a class="chip" href="${href(x.id)}" aria-pressed="${t===x}">${esc(x.subject)}${x.title&&x.title!==x.subject?': '+esc(x.title.length>22?x.title.slice(0,21)+'…':x.title):''}</a>`).join('')}</div>
+  <button class="ibtn" type="button" data-act="kifull" aria-label="${S.kiFull?'Vollbild beenden':'Vollbild'}" title="${S.kiFull?'Vollbild beenden':'Vollbild'}">${S.kiFull?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'}</button>
   ${(S.ki[key]||[]).length?`<button class="ibtn" type="button" data-act="kineu" data-id="${esc(key)}" aria-label="Neuer Chat" title="Neuer Chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`:''}</div>
   ${t&&ths.length?`<select id="kiThema" class="kith" data-kith="${esc(t.id)}" aria-label="Abschnitt"><option value="">Ganzer Test</option>${ths.map(x=>`<option value="${esc(x.id)}"${th===x?' selected':''}>${esc(x.titel)}</option>`).join('')}</select>`:''}
   <div class="kichat"><div class="kilog" id="kilog" aria-live="polite" data-key="${esc(key)}">${kiLog(key)}</div>
@@ -1599,6 +1600,7 @@ document.addEventListener('click',e=>{
   else if(a==='mark')mark(id);
   else if(a==='upl')setProfile(id,{can_upload:b.dataset.v==='1'},b.dataset.v==='1'?'Darf jetzt hochladen.':'Darf nicht mehr hochladen.');
   else if(a==='hqmax'){const w=$('hq-'+id);if(w){const on=!w.classList.contains('max');w.classList.toggle('max',on);document.body.classList.toggle('lock',on);b.textContent=on?'Schließen':'Groß anzeigen';if(on)b.focus()}}
+  else if(a==='kifull'){S.kiFull=!S.kiFull;route();const f=$('kiFrage');if(f&&S.kiFull)f.focus({preventScroll:true})}
   else if(a==='kineu'){delete S.ki[id];kiSave();route()}
   else if(a==='kisug'){const ta=$('kiFrage'),f=$('fKi');if(ta&&f&&!S.kiBusy){ta.value=b.dataset.q||'';f.requestSubmit()}}
   else if(a==='kiquiz')kiQuiz(id,b);
