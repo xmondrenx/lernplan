@@ -1878,6 +1878,12 @@ document.addEventListener('visibilitychange',()=>{
     else{el.style.opacity=0;el.style.transform='translate(-50%,0)'}},{passive:true});
 })();
 
+/* iPhone-App vom Homebildschirm: Ist das Fenster kürzer als der Bildschirm, liegt unter fest unten
+   stehenden Leisten schon Platz. Dann den Sicherheitsabstand für den Home-Balken um diese Lücke kürzen. */
+(()=>{const fix=()=>{let g=0;try{if(navigator.standalone){const h=matchMedia('(orientation: landscape)').matches?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);g=Math.max(0,Math.min(60,h-window.innerHeight))}}catch(e){}
+  document.documentElement.style.setProperty('--vgap',g+'px')};
+  fix();window.addEventListener('resize',fix);window.addEventListener('orientationchange',()=>setTimeout(fix,300));})();
+
 /* ---------- Start ---------- */
 (async()=>{
   if(!api){renderSetup();return}

@@ -1079,3 +1079,6 @@ body:has(#boot:not(.out)) #app{visibility:hidden}
 .bp.grp[open]{z-index:5}
 .bp .gl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;display:grid;gap:4px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line2);white-space:nowrap;font-size:13px;text-align:left}
 .bp .gl small{color:var(--mut)}
+/* Untere Leiste: Abstand zum Home-Balken nicht doppelt rechnen (siehe --vgap in app.js) */
+.lnav{padding-bottom:max(4px,calc(4px + env(safe-area-inset-bottom) - var(--vgap,0px)))}
+body:has(.lnav){padding-bottom:calc(70px + max(0px,env(safe-area-inset-bottom) - var(--vgap,0px)))}
