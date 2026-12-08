@@ -1033,11 +1033,13 @@ function answer(tid,qid,ok){const ls=myLs(tid);ls.fragen[qid]={ok,at:ymd(today()
 const SETS={top50:'Top 50',schwer:'Schwer & kurz'};
 function setCards(tid,name){const all=inhOf(tid,'karte').filter(k=>(D(k).sets||[]).includes(name)),de=all.filter(k=>/\.k\d+d$/.test(k.id));return de.length?de:all}
 function setQueue(tid,name){const ls=myLs(tid),C=setCards(tid,name).map(k=>k.id),box=id=>((kState(ls,id)||{}).box||0);
-  return kSpread(shuffle(C.filter(id=>box(id)<2)).concat(shuffle(C.filter(id=>box(id)>=2))))}
+  // Noch nicht gewusste zuerst, schon gewusste ans Ende
+  return kSpread(shuffle(C.filter(id=>box(id)<1)).concat(shuffle(C.filter(id=>box(id)>=1))))}
+const setGelernt=(tid,name)=>{const ls=myLs(tid);return setCards(tid,name).filter(k=>((kState(ls,k.id)||{}).box||0)>=1).length};
 function setRow(t){
   const T='#/test/'+encodeURIComponent(t.id),sets=Object.keys(SETS).filter(n=>setCards(t.id,n).length);
   return sets.length?`<div class="setrow">${sets.map(n=>{const C=setCards(t.id,n),ls=myLs(t.id),ok=C.filter(k=>((kState(ls,k.id)||{}).box||0)>=2).length;
-    return `<a class="card setc" href="${T}/ueben/karten/set:${n}"><b>${SETS[n]}</b><span>${C.length} Vokabeln · ${ok} sicher</span></a>`}).join('')}</div>`:'';
+    const g=setGelernt(t.id,n);return `<a class="card setc" href="${T}/ueben/karten/set:${n}"><b>${SETS[n]}</b><span>${g} von ${C.length} gelernt</span><i class="setbar"><i style="width:${Math.round(g/C.length*100)}%"></i></i></a>`}).join('')}</div>`:'';
 }
 function viewUeben(t,a1,a2){
   const T='#/test/'+encodeURIComponent(t.id);
@@ -1066,7 +1068,8 @@ function viewKarten(t,th){
   }
   const k=S.inhalte.find(x=>x.id===Z.q[Z.i]);if(!k){Z.i++;return viewKarten(t,th)}
   const s=kState(ls,k.id)||{box:0};
-  return `<div class="ktop">${back}<span class="kcount">${Z.i+1}/${Z.q.length}</span></div><div class="track kbar"><i style="width:${Math.round(Z.i/Z.q.length*100)}%"></i></div>
+  const gl=isSet?setGelernt(t.id,sn):0,tot=isSet?all.length:Z.q.length;
+  return `<div class="ktop">${back}<span class="kcount">${isSet?`${gl}/${tot} gelernt`:`${Z.i+1}/${Z.q.length}`}</span></div><div class="track kbar"><i style="width:${Math.round((isSet?gl/tot:Z.i/Z.q.length)*100)}%"></i></div>
   <div class="kcard${Z.flip?' flip':''}" style="--c:${thCol(k.thema_id)}"><p class="kfront">${esc(k.text)}</p>${Z.flip?`<p class="kback">${esc(D(k).rueckseite||'')}</p>`:''}</div>
   <div class="row kact">${Z.flip?`<button class="btn hl" type="button" data-act="kok" data-id="${esc(k.id)}" data-test="${esc(t.id)}">Gewusst</button><button class="btn ghost" type="button" data-act="kno" data-id="${esc(k.id)}" data-test="${esc(t.id)}">Nochmal</button>`:`<button class="btn hl" type="button" data-act="kflip">Umdrehen</button>`}</div>
   <div class="lfoot">${askBtn(k.id)}</div>`;
