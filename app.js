@@ -1420,16 +1420,21 @@ let startedFor;
 async function start(force){
   const uid=S.session&&S.session.user?S.session.user.id:null;
   if(!force&&uid===startedFor)return;startedFor=uid;
-  if(!uid){S.me=null;S.loaded=false;renderAuth();return}
-  app.innerHTML='<div class="boot" role="status" aria-label="Lernplan lädt"><svg class="blogo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="25" rx="7" fill="#ec9238"/><rect x="8.5" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><rect x="20" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><path class="bchk" d="M10 20.5l4.2 4.2L22.5 16" fill="none" stroke="#0a0b12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Lernplan</b><span class="bbar"><i></i></span></div>';
+  if(!uid){S.me=null;S.loaded=false;renderAuth();hideBoot();return}
+  showBoot();
   try{S.me=await api.me(uid)}catch(e){S.me=null;toast(errText(e))}
   if(startedFor!==uid)return;
-  if(!S.me){renderNoProfile();return}
-  if(!S.me.approved){renderPending();return}
+  if(!S.me){renderNoProfile();hideBoot();return}
+  if(!S.me.approved){renderPending();hideBoot();return}
   await loadAll().catch(e=>toast(errText(e)));
   if(startedFor!==uid)return;
-  lastView='';route();
+  lastView='';route();hideBoot();
 }
+/* Ladescreen: liegt über der Seite, bleibt mindestens 2,5 Sekunden und blendet dann aus. */
+const BOOT_T=Date.now();
+function showBoot(){if(!$('boot')){const d=document.createElement('div');d.innerHTML='<div class="boot" id="boot" role="status" aria-label="Lernplan lädt"><svg class="blogo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="25" rx="7" fill="#ec9238"/><rect x="8.5" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><rect x="20" y="2" width="3.5" height="7" rx="1.75" fill="#0a0b12"/><path class="bchk" d="M10 20.5l4.2 4.2L22.5 16" fill="none" stroke="#0a0b12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Lernplan</b><span class="bbar"><i></i></span></div>';document.body.appendChild(d.firstChild)}}
+function hideBoot(){const b=$('boot');if(!b||b.dataset.out)return;b.dataset.out=1;setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),450)},Math.max(0,2500-(Date.now()-BOOT_T)))}
+setTimeout(hideBoot,9000);
 
 /* ---------- Mitteilungen (Glocke) ----------
    Werden aus den geladenen Daten gebaut: neue Tests, neues Material, neue Forenbeiträge, Antworten an mich, Tests in den nächsten 3 Tagen.

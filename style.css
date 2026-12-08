@@ -957,3 +957,5 @@ select.kith{min-height:40px;padding:6px 12px;font-size:15px}
   .nfoot{gap:12px}
   .nfoot .btn{min-height:38px;padding:0 16px;font-size:15px}
 }
+.boot{transition:opacity .4s ease}
+.boot.out{opacity:0;pointer-events:none}
