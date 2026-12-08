@@ -994,3 +994,6 @@ body.kifull .kiband{position:fixed;inset:0;z-index:40;background:var(--bg);paddi
 body.kifull .kipage{height:100%;max-width:900px}
 body.kifull .kichat{border-radius:14px}
 body.kifull .kipage{padding-inline:max(12px,env(safe-area-inset-left))}
+/* Ladescreen deckt alles ab, auch unten am iPhone, und die Seite darunter scrollt nicht */
+.boot{z-index:9999;bottom:-200px;padding-bottom:200px;top:-100px;padding-top:100px}
+body:has(#boot:not(.out)){overflow:hidden}
