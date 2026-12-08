@@ -1862,9 +1862,13 @@ document.addEventListener('visibilitychange',()=>{
 /* Auf der Startseite (Lernplan) von oben nach unten ziehen = aktualisieren */
 (()=>{
   let y0=null,x0=0,dy=0,ind=null,busyR=false;
-  const ok=()=>S.loaded&&!busyR&&((location.hash.replace(/^#\/?/,'').split('/')[0])||'start')==='start'&&window.scrollY<=0&&!document.querySelector('.dz, .sheet.open, #boot:not(.out)');
+  // Überall, außer mitten in Spiel oder Testsimulation, und nicht, wenn ein inneres Feld (z. B. KI-Chat) noch scrollen kann.
+  const ok=el=>{if(!S.loaded||busyR||window.scrollY>0||document.querySelector('.dz, .sheet.open, #boot:not(.out)'))return false;
+    const h=location.hash;if(/\/ueben\/spiel\//.test(h)||(/\/sim/.test(h)&&S.sim))return false;
+    for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.matches&&n.matches('textarea,input,select,[data-noptr]'))return false;if(n.scrollTop>0)return false}
+    return true};
   const zeig=()=>{if(!ind){ind=document.createElement('div');ind.className='ptr';ind.innerHTML='<i></i>';document.body.appendChild(ind)}return ind};
-  document.addEventListener('touchstart',e=>{if(e.touches.length!==1||!ok()){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0},{passive:true});
+  document.addEventListener('touchstart',e=>{if(e.touches.length!==1||!ok(e.target)){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0},{passive:true});
   document.addEventListener('touchmove',e=>{if(y0==null)return;const t=e.touches[0];dy=t.clientY-y0;
     if(dy<=0||Math.abs(t.clientX-x0)>dy||window.scrollY>0){if(ind)ind.style.opacity=0;return}
     const el=zeig(),h=Math.min(dy*.5,80);el.style.opacity=Math.min(1,h/50);el.style.transform=`translate(-50%,${h}px) rotate(${h*4}deg)`;el.classList.toggle('bereit',h>=60)},{passive:true});
