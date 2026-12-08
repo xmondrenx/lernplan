@@ -269,7 +269,7 @@ function route(){
   else if(view==='forum')viewForum(v);
   else if(view==='post')viewPost(v,arg);
   else if(view==='einstellungen')viewSettings(v);
-  else if(view==='ki')viewKi(v,arg,arg2);
+  else if(view==='ki'){viewKi(v,arg,arg2);if(S.kiPending){const q=S.kiPending;S.kiPending=null;setTimeout(()=>{const ta=$('kiFrage'),f=$('fKi');if(ta&&f&&!S.kiBusy){ta.value=q;f.requestSubmit()}},50)}}
   else if(view==='dashboard'&&canUp())viewDash(v,arg||'tests',arg2);
   else viewStart(v);
   for(const k in drafts){const el=$(k);if(el&&!el.value)el.value=drafts[k]}
@@ -606,7 +606,7 @@ function naechstes(tid){
 /* "Im Forum fragen": Knopf mit Zähler und Bezugs-Box */
 function askBtn(rid){
   const n=S.posts.filter(p=>p.inhalt_id===rid).length,r=esc(rid);
-  return `<span class="ask">${n?`<button class="askn" type="button" data-act="askn" data-ref="${r}" aria-expanded="false" title="Schon ${n} ${n===1?'Beitrag':'Beiträge'} im Forum">💬 ${n}</button>`:''}<button class="askb" type="button" data-act="ask" data-ref="${r}">Im Forum fragen</button></span>`;
+  return `<span class="ask">${n?`<button class="askn" type="button" data-act="askn" data-ref="${r}" aria-expanded="false" title="Schon ${n} ${n===1?'Beitrag':'Beiträge'} im Forum">💬 ${n}</button>`:''}<button class="askb" type="button" data-act="askki" data-ref="${r}">KI fragen</button><button class="askb" type="button" data-act="ask" data-ref="${r}">Im Forum fragen</button></span>`;
 }
 function askList(rid){
   const ps=S.posts.filter(p=>p.inhalt_id===rid).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
@@ -641,6 +641,16 @@ function bezugBox(b,opt){
   ${changed?`<p class="bzc">Dieser Inhalt wurde seitdem geändert (Version ${esc(b.version)} → ${esc(cur.version)}).</p>`:''}
   <details class="bzq"><summary>Quelle anzeigen</summary><p><b>Quelle:</b> ${esc(q.bezeichnung||'quelle unbekannt')}${q.stelle?', '+esc(q.stelle):''}${ql?` · <a href="${esc(ql)}" target="_blank" rel="noopener noreferrer">${esc(host(ql)||'Link')}</a>`:''}</p>${b.auszug?`<blockquote>${esc(b.auszug)}</blockquote>`:''}<p class="hint">${her} · ID ${esc(b.inhalt_id)} · Version ${esc(b.version)}</p></details>
   ${link&&opt.jump?`<div class="row" style="margin-top:4px"><a class="btn sm ghost" href="${esc(link)}">Zur Stelle springen</a></div>`:''}</div>`;
+}
+/* KI direkt fragen (ohne Forum): öffnet den KI-Reiter mit passendem Test/Thema und schickt die Frage ab */
+function startKi(rid){
+  const b=bezugFor(rid);if(!b){toast('Dieser Inhalt wurde nicht gefunden.');return}
+  const base=String(rid).split('#')[0],src=S.inhalte.find(x=>x.id===base)||allFragen().find(x=>x.id===base)||{};
+  const tx=String(b.text||'').slice(0,500);
+  S.kiPending=b.typ==='karte'?`Erklär mir kurz: „${tx}“ = „${String(b.rueckseite||'').slice(0,200)}“`
+    :b.typ==='frage'?`Erklär mir diese Frage: „${tx}“ Richtige Antwort: ${String(b.richtig||'').slice(0,200)}`
+    :`Erklär mir das einfacher: „${tx}“`;
+  location.hash='#/ki/'+encodeURIComponent(src.test_id||'')+(src.thema_id?'/'+encodeURIComponent(src.thema_id):'');
 }
 function startAsk(rid){
   const b=bezugFor(rid);if(!b){toast('Dieser Inhalt wurde nicht gefunden.');return}
@@ -1659,6 +1669,7 @@ document.addEventListener('click',e=>{
   else if(a==='upl')setProfile(id,{can_upload:b.dataset.v==='1'},b.dataset.v==='1'?'Darf jetzt hochladen.':'Darf nicht mehr hochladen.');
   else if(a==='hqmax'){const w=$('hq-'+id);if(w){const on=!w.classList.contains('max');w.classList.toggle('max',on);document.body.classList.toggle('lock',on);b.textContent=on?'Schließen':'Groß anzeigen';if(on)b.focus()}}
   else if(a==='kineu'){delete S.ki[id];kiSave();route()}
+  else if(a==='askki')startKi(b.dataset.ref);
   else if(a==='kisug'){const ta=$('kiFrage'),f=$('fKi');if(ta&&f&&!S.kiBusy){ta.value=b.dataset.q||'';f.requestSubmit()}}
   else if(a==='kiquiz')kiQuiz(id,b);
   else if(a==='del'){if(b.dataset.armed)doDelete(b.dataset.t,id);else{b.dataset.armed='1';const o=b.textContent;b.textContent='Wirklich löschen?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},4000)}}

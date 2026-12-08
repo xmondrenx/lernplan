@@ -19,6 +19,7 @@ Statische Website für eine Schulklasse: Lernplan (Kalender, wischbar), Tests mi
   - Lernstand pro Benutzer und Test in `lernstand.daten` (JSON), wird mit `LS0()` zusammengeführt. Daraus kommen auch die Flammen (Lerntage in Folge).
   - Spiele (`#/test/<id>/ueben/spiel/<id>`, `viewSpiel`): Inhalte vom Typ `spiel` (Memory, Sortieren, Gleichungen ausgleichen, Atom-Baukasten, Blitzrunde, Schreiben für Vokabeln mit toleranter Prüfung `vCheck`). Bestwerte im Lernstand unter `spiele`. Format: `tests/CLAUDE.md`.
   - Klasse (`#/test/<id>/klasse`, `viewKlasse`): ein Berg, unten Start, oben der Test. Alle stehen links und rechts vom Weg auf der Höhe ihres Fortschritts. Daten: Tabelle `fortschritt` (nur Prozent, Lektionen, Karten, Serie; `zeigen` blendet aus), geschrieben von `syncFort`. Vorschau-Karte auf Start: `kTeaser`.
+  - „KI fragen“ (`startKi`) neben „Im Forum fragen“: öffnet den KI-Reiter mit Test und Thema und schickt eine passende Frage ab.
   - „Im Forum fragen“ (`askBtn`, `bezugFor`, `bezugBox`): hängt eine feste Bezugs-Box an den Beitrag (`posts.bezug`, `posts.inhalt_id`). Ein Trigger verhindert Änderungen.
   - KI im Lernbereich nutzt nur die bestehende Funktion `ki` mit `art: 'frage'`.
   - Kalender: Klick auf einen Tag zoomt hinein (`zoomDay`/`unzoomDay`), erst dort geht es zum Test. Forum-Zahl in der Navigation zählt neue Beiträge seit dem letzten Besuch (`localStorage`).
