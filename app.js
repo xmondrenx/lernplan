@@ -999,7 +999,7 @@ function viewUeben(t,a1,a2){
 }
 function viewKarten(t,th){
   const T='#/test/'+encodeURIComponent(t.id),key=t.id+'|'+th,ls=myLs(t.id);
-  if(!S.kz||S.kz.key!==key)S.kz={key,q:shuffle(dueOf(t.id,th).map(k=>k.id)).concat(newOf(t.id,th).slice(0,20).map(k=>k.id)),i:0,flip:false,ok:0};
+  if(!S.kz||S.kz.key!==key)S.kz={key,q:kSpread(shuffle(dueOf(t.id,th).map(k=>k.id)).concat(shuffle(newOf(t.id,th).slice(0,20).map(k=>k.id)))),i:0,flip:false,ok:0};
   const Z=S.kz,all=inhOf(t.id,'karte',th),back=`<a class="back" href="${th?T+'/themen/'+encodeURIComponent(th):T+'/ueben'}">← ${th?esc((thOf(th)||{}).titel||'Thema'):'Üben'}</a>`;
   if(Z.i>=Z.q.length){
     const nx=all.map(k=>(kState(ls,k.id)||{}).due).filter(Boolean).sort()[0];
@@ -1012,10 +1012,29 @@ function viewKarten(t,th){
   <div class="row kact">${Z.flip?`<button class="btn hl" type="button" data-act="kok" data-id="${esc(k.id)}" data-test="${esc(t.id)}">Gewusst</button><button class="btn ghost" type="button" data-act="kno" data-id="${esc(k.id)}" data-test="${esc(t.id)}">Nochmal</button>`:`<button class="btn hl" type="button" data-act="kflip">Umdrehen</button>`}</div>
   <div class="lfoot">${askBtn(k.id)}</div>`;
 }
+/* Gleiche Vokabel (beide Richtungen, z. B. .k3e und .k3d) nie direkt hintereinander */
+const kBase=id=>String(id).replace(/(\.k\d+)[a-z]$/,'$1');
+function kSpread(q,from){
+  q=q.slice();const st=from||0,nah=(a,b)=>a!=null&&b!=null&&kBase(a)===kBase(b);
+  for(let i=Math.max(st,1);i<q.length;i++){
+    if(nah(q[i-1],q[i])||nah(q[i-2],q[i])){
+      let j=i+1;while(j<q.length&&(nah(q[i-1],q[j])||nah(q[i-2],q[j])))j++;
+      if(j<q.length){const x=q[j];q.splice(j,1);q.splice(i,0,x)}
+    }
+  }
+  return q;
+}
+/* "Nochmal": erst ein paar Karten später wieder zeigen, nicht neben ihrer anderen Richtung */
+function kLater(Z,id){
+  const rest=Z.q.length-(Z.i+1);let pos=Z.i+1+Math.min(rest,Math.max(4,Math.round(rest/2)));
+  const nah=k=>k!=null&&kBase(k)===kBase(id);
+  while(pos<Z.q.length&&(nah(Z.q[pos-1])||nah(Z.q[pos])))pos++;
+  Z.q.splice(pos,0,id);
+}
 function rateCard(tid,id,ok){
   const ls=myLs(tid),s=ls.karten[id]||{box:0},box=ok?Math.min((s.box||0)+1,LEIT.length-1):0;
   ls.karten[id]={box,due:addDays(LEIT[box]),at:ymd(today())};saveLs(tid);
-  const Z=S.kz;if(Z){if(ok)Z.ok++;else if(Z.q.slice(Z.i+1).indexOf(id)<0)Z.q.push(id);Z.i++;Z.flip=false}route();
+  const Z=S.kz;if(Z){if(ok)Z.ok++;else if(Z.q.slice(Z.i+1).indexOf(id)<0)kLater(Z,id);Z.i++;Z.flip=false}route();
 }
 function poolFor(tid,mode){
   if(mode==='fehler')return wrongOf(tid);
