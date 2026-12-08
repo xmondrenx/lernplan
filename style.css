@@ -1017,3 +1017,9 @@ body:has(#boot:not(.out)) #app{visibility:hidden}
 .path li:not(:last-child)::after{top:50%;bottom:0}
 .path li:not(:first-child)::before{content:"";position:absolute;left:21px;top:0;height:50%;width:2px;background:var(--line2)}
 .path li.done+li::before{background:var(--c)}
+/* Karteikarten ruhiger */
+.ktop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ktop .back{margin:0}
+.kcount{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
+.kbar{height:3px;margin:10px 0 18px}
+.kcard{border-top-width:1px;border-top-color:var(--line2)}

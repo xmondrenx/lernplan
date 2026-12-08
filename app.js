@@ -1003,7 +1003,7 @@ function viewKarten(t,th){
   }
   const k=S.inhalte.find(x=>x.id===Z.q[Z.i]);if(!k){Z.i++;return viewKarten(t,th)}
   const s=kState(ls,k.id)||{box:0};
-  return `${back}<div class="kprog"><span>Karte ${Z.i+1} von ${Z.q.length}</span><span>Fach ${(s.box||0)+1} von 6</span></div><div class="track"><i style="width:${Math.round(Z.i/Z.q.length*100)}%"></i></div>
+  return `<div class="ktop">${back}<span class="kcount">${Z.i+1}/${Z.q.length}</span></div><div class="track kbar"><i style="width:${Math.round(Z.i/Z.q.length*100)}%"></i></div>
   <div class="kcard${Z.flip?' flip':''}" style="--c:${thCol(k.thema_id)}"><p class="kfront">${esc(k.text)}</p>${Z.flip?`<p class="kback">${esc(D(k).rueckseite||'')}</p>`:''}</div>
   <div class="row kact">${Z.flip?`<button class="btn hl" type="button" data-act="kok" data-id="${esc(k.id)}" data-test="${esc(t.id)}">Gewusst</button><button class="btn ghost" type="button" data-act="kno" data-id="${esc(k.id)}" data-test="${esc(t.id)}">Nochmal</button>`:`<button class="btn hl" type="button" data-act="kflip">Umdrehen</button>`}</div>
   <div class="lfoot">${askBtn(k.id)}</div>`;
