@@ -942,3 +942,18 @@ select.kith{min-height:40px;padding:6px 12px;font-size:15px}
 .pbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .kichat .kim.me{align-self:flex-end}
 .kichat .kim.ai{align-self:flex-start}
+/* Nächster Test: Tage, Titel, unten Fortschritt und Knopf */
+.next{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center}
+.next .cd{text-align:center}
+.next .cd span{max-width:none;margin:2px 0 0;font-size:14px}
+.nfoot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.nprog{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.ntrack{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.ntrack i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.nprog b{font:800 15px var(--d);white-space:nowrap}
+.nfoot .btn{flex:none}
+@media(max-width:600px){
+  .next .cd span{font-size:12px}
+  .nfoot{gap:12px}
+  .nfoot .btn{min-height:38px;padding:0 16px;font-size:15px}
+}

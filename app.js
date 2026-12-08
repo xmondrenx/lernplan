@@ -333,11 +333,10 @@ function unzoomDay(){
 function nextHtml(){
   const t=upcoming()[0];
   if(!t)return `<div class="cd"><b>0</b><span>Tests eingetragen</span></div><div class="nx"><h3>Gerade steht nichts an</h3><p>${canUp()?'Im Dashboard trägst du den nächsten Test ein.':'Noch nichts eingetragen.'}</p>${canUp()?'<div class="row"><a class="btn hl" href="#/dashboard">Test eintragen</a></div>':''}</div>`;
-  const n=daysTo(t.date),sum=matSummary(t.id),pr=progOf(t.id);
-  return `<div class="cd"><b>${n===0?'Heute':n}</b><span>${n===0?'ist der nächste Test':n===1?'Tag bis zum nächsten Test':'Tage bis zum nächsten Test'}</span></div>
-  <div class="nx"><p class="pill">${dotOf(t.subject)}${esc(t.subject)} · ${esc(t.kind)}</p><h3>${esc(t.title)}</h3><p>${longDate(t.date)}${sum.length?' · '+esc(sum.join(', ')):''}</p>
-  ${pr.total?`<p class="ptxt">${pmini(pr)}Dein Fortschritt: ${pr.pct} %${klasseAvg(t.id)!=null?` · Klasse ${klasseAvg(t.id)} %`:''}</p>`:''}
-  <div class="row"><a class="btn hl" href="${testHref(t.id)}">Jetzt lernen</a></div></div>`;
+  const n=daysTo(t.date),pr=progOf(t.id),ka=klasseAvg(t.id);
+  return `<div class="cd"><b>${n===0?'Heute':n}</b><span>${n===0?'':n===1?'Tag':'Tage'}</span></div>
+  <div class="nx"><p class="pill">${esc(t.subject)} · ${esc(t.kind)}</p><h3>${esc(t.title)}</h3></div>
+  <div class="nfoot">${pr.total?`<div class="nprog" title="${ka!=null?'Klasse '+ka+' %':''}"><span class="ntrack"><i style="width:${pr.pct}%"></i></span><b>${pr.pct} %</b></div>`:'<span></span>'}<a class="btn hl" href="${testHref(t.id)}">Lernen →</a></div>`;
 }
 function testRow(t){
   const n=daysTo(t.date),d=pd(t.date),tops=Array.isArray(t.topics)?t.topics:[],sum=matSummary(t.id),pr=progOf(t.id);
