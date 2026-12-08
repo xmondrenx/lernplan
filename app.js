@@ -79,6 +79,7 @@ function supaApi(){
     updatePassword:async password=>{ok(await sb.auth.updateUser({password}))},
     // Mitteilungen aufs Handy über die Supabase-Funktion "push".
     rpc:async(n,a)=>ok(await sb.rpc(n,a)),
+    lernstand:async(uid,tid)=>{const r=ok(await sb.from('lernstand').select('daten').eq('user_id',uid).eq('test_id',tid).maybeSingle());return r?r.daten:null},
     untis:async()=>{const r=await sb.functions.invoke('untis',{body:{}});if(r.error){let m='';try{const j=await r.error.context.json();m=j&&j.fehler}catch(e){}throw new Error(m||r.error.message)}return r.data},
     push:async body=>{const r=await sb.functions.invoke('push',{body});if(r.error)throw r.error;return r.data},
     ki:async body=>{const r=await Promise.race([sb.functions.invoke('ki',{body}),new Promise((_,no)=>setTimeout(()=>no(new Error('Die KI braucht zu lange. Versuch es nochmal.')),90000))]);if(r.error){let m='';try{const j=await r.error.context.json();m=j&&j.fehler}catch(e){}throw new Error(m||r.error.message)}return r.data}
@@ -484,8 +485,31 @@ function myLs(tid){let r=S.lern.find(x=>x.test_id===tid&&x.user_id===S.me.id);if
 const lsT={};
 function saveLs(tid){
   const ls=myLs(tid),d=ymd(today());if(!ls.tage.includes(d)){ls.tage.push(d);if(ls.tage.length>400)ls.tage=ls.tage.slice(-400);paintFlame()}
-  clearTimeout(lsT[tid]);lsT[tid]=setTimeout(async()=>{try{await api.upsert('lernstand',{user_id:S.me.id,test_id:tid,daten:ls,updated_at:new Date().toISOString()},'user_id,test_id');syncFort(tid)}catch(e){toast('Dein Lernstand konnte gerade nicht gespeichert werden.')}},500);
+  clearTimeout(lsT[tid]);lsT[tid]=setTimeout(()=>lsFlush(tid),500);
 }
+/* Speichern: vorher den Stand vom Konto holen und zusammenführen, damit kein anderes Gerät überschrieben wird */
+async function lsFlush(tid){
+  clearTimeout(lsT[tid]);delete lsT[tid];
+  try{
+    let ls=myLs(tid);
+    if(api.lernstand){const srv=await api.lernstand(S.me.id,tid).catch(()=>null);if(srv){ls=lsMerge(mergeLs(srv),ls);const r=S.lern.find(x=>x.test_id===tid&&x.user_id===S.me.id);if(r){r.daten=ls;r._m=1}}}
+    await api.upsert('lernstand',{user_id:S.me.id,test_id:tid,daten:ls,updated_at:new Date().toISOString()},'user_id,test_id');syncFort(tid);
+  }catch(e){toast('Dein Lernstand konnte gerade nicht gespeichert werden.')}
+}
+function lsMerge(a,b){
+  const o=mergeLs(b),neuer=(x,y)=>String((x&&x.at)||'')>String((y&&y.at)||'');
+  for(const k of ['lektionen','erkl','karten','fragen']){const A=a[k]||{};for(const id in A){if(!has(o[k],id)||neuer(A[id],o[k][id]))o[k][id]=A[id]}}
+  const A=a.spiele||{};for(const id in A){const x=A[id],y=o.spiele[id];if(!y){o.spiele[id]=x;continue}
+    o.spiele[id]=Object.assign({},neuer(x,y)?x:y,{best:Math.max(x.best||0,y.best||0),n:Math.max(x.n||0,y.n||0)})}
+  o.tage=[...new Set((a.tage||[]).concat(o.tage||[]))].sort().slice(-400);
+  const sk=x=>JSON.stringify(x);const seen=new Set(o.sim.map(sk));(a.sim||[]).forEach(x=>{if(!seen.has(sk(x))){o.sim.push(x);seen.add(sk(x))}});
+  o.sim.sort((x,y)=>String(x.at).localeCompare(String(y.at)));
+  return o;
+}
+// Beim Schließen oder Wechseln der App sofort speichern
+const lsAlle=()=>{for(const tid of Object.keys(lsT))lsFlush(tid)};
+window.addEventListener('pagehide',lsAlle);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')lsAlle()});
 function flammen(){
   const set=new Set();S.lern.filter(r=>r.user_id===S.me.id).forEach(r=>{const t=r.daten&&r.daten.tage;if(Array.isArray(t))t.forEach(x=>set.add(x))});
   const d=today(),heute=set.has(ymd(d));if(!heute)d.setDate(d.getDate()-1);let n=0;while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}
