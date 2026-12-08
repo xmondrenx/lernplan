@@ -896,3 +896,18 @@ html{scroll-padding-top:calc(84px + env(safe-area-inset-top))}
 .kichat .kilog{min-height:220px;max-height:min(60vh,560px)}
 .thhead .kibtn{margin-top:12px;display:inline-flex;align-items:center;gap:6px}
 .thhead .kibtn .kico{color:var(--acc)}
+/* Lernplan blättern */
+.pnav{display:flex;align-items:center;gap:6px}
+.pnav .prange{color:var(--mut);font-size:14px;min-width:0;text-align:center}
+.pbtn{min-width:34px;height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:700 18px/1 var(--d);cursor:pointer}
+.pbtn[data-v="0"]{font-size:13px}
+.pbtn:hover{border-color:var(--acc)}
+.pbtn[hidden]{display:none}
+.cal{touch-action:pan-y}
+.cal.sl{animation:calsl .28s ease-out}
+.cal.sr{animation:calsr .28s ease-out}
+@keyframes calsl{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes calsr{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.pnav .prange{font-size:12px}.pbtn{min-width:30px;height:30px}}
+.pbtn{display:inline-grid;place-items:center}
+.pbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}

@@ -3,7 +3,7 @@
 Diese Datei gilt für alle Claude-Sitzungen in diesem Projekt. Antworte auf Deutsch, einfach und klar.
 
 ## Was das ist
-Statische Website für eine Schulklasse: Klausurplan, Tests mit Lernmaterial (Videos, Bilder, Notizen, PDFs), Quiz, KI-Lernhelfer, Forum.
+Statische Website für eine Schulklasse: Lernplan (Kalender, wischbar), Tests mit Lernmaterial (Videos, Bilder, Notizen, PDFs), Quiz, KI-Lernhelfer, Forum.
 - Online: https://xmondrenx.github.io/lernplan/ (GitHub Pages, Branch `main`, ohne Build-Schritt)
 - Repo: `xmondrenx/lernplan`
 

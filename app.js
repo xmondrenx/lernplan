@@ -278,6 +278,7 @@ addEventListener('hashchange',route);
 function calHtml(){
   const t0=today(),start=new Date(t0);start.setDate(start.getDate()-(start.getDay()+6)%7);
   if(t0.getDay()===0||t0.getDay()===6)start.setDate(start.getDate()+7);
+  start.setDate(start.getDate()+(S.calOff||0)*7);
   const by={};S.tests.forEach(t=>{(by[String(t.date)]=by[String(t.date)]||[]).push(t)});
   let h='<div class="ch">KW</div>'+['Mo','Di','Mi','Do','Fr'].map(d=>`<div class="ch">${d}</div>`).join('');
   for(let w=0;w<P.weeks;w++){
@@ -292,8 +293,20 @@ function calHtml(){
     }
   }
   const end=new Date(start);end.setDate(start.getDate()+(P.weeks-1)*7+4);
-  return {html:h,range:`${start.getDate()}. ${MON[start.getMonth()]} bis ${end.getDate()}. ${MON[end.getMonth()]}`};
+  const yr=d=>d.getFullYear()!==t0.getFullYear()?' '+d.getFullYear():'';
+  return {html:h,range:`${start.getDate()}. ${MON[start.getMonth()]}${start.getFullYear()!==end.getFullYear()?yr(start):''} bis ${end.getDate()}. ${MON[end.getMonth()]}${yr(end)}`};
 }
+// Im Lernplan blättern (Pfeile oder Wischen). Schrittweite: so viele Wochen, wie der Plan zeigt.
+function calNav(v){
+  const n=+v;S.calDir=n===0?(S.calOff>0?-1:1):n;S.calOff=n===0?0:(S.calOff||0)+n*P.weeks;
+  const plan=document.querySelector('.plan');if(!plan){route();return}
+  const c=calHtml(),cal=plan.querySelector('.cal'),r=plan.querySelector('.prange'),h=plan.querySelector('[data-v="0"]');
+  if(r)r.textContent=c.range;if(h)h.hidden=!S.calOff;
+  if(cal){cal.innerHTML=c.html;cal.classList.remove('anim','sl','sr');void cal.offsetWidth;if(P.motion)cal.classList.add(S.calDir>0?'sl':'sr')}
+}
+let swX=null,swY=0;
+document.addEventListener('touchstart',e=>{const c=e.target.closest&&e.target.closest('.cal');if(!c||document.querySelector('.dz.open')){swX=null;return}swX=e.touches[0].clientX;swY=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(swX==null)return;const t=e.changedTouches[0],dx=t.clientX-swX,dy=t.clientY-swY;swX=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)calNav(dx<0?1:-1)},{passive:true});
 /* Klick auf einen Tag: in den Tag hineinzoomen, dort geht es zum Test. */
 let calDone=false;
 function zoomDay(cell){
@@ -342,7 +355,7 @@ function viewStart(v){
   const latest=S.posts.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,3);
   v.innerHTML=`<section class="hero band"><div class="hin">
     ${String(S.settings.hinweis||'').trim()?`<p class="notice ttl"><b>Info</b><span>${linkify(String(S.settings.hinweis).trim())}</span></p>`:''}
-    <div class="plan" aria-label="Klausurplan der nächsten ${P.weeks} Wochen"><div class="ph"><h2>Klausurplan</h2><span>${cal.range}</span></div><div class="cal${anim?' anim':''}">${cal.html}</div></div>
+    <div class="plan" aria-label="Lernplan, ${P.weeks} Wochen"><div class="ph"><h2>Lernplan</h2><div class="pnav"><button class="pbtn" type="button" data-act="calnav" data-v="0"${S.calOff?'':' hidden'}>Heute</button><button class="pbtn" type="button" data-act="calnav" data-v="-1" aria-label="Frühere Wochen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="prange">${cal.range}</span><button class="pbtn" type="button" data-act="calnav" data-v="1" aria-label="Spätere Wochen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div><div class="cal${anim?' anim':''}">${cal.html}</div></div>
     <div class="next">${nextHtml()}</div></div></section>
   <section class="band"><div class="wrap"><div class="sh"><div><h2>Anstehende Tests</h2><p>${up.length?`${up.length} ${up.length===1?'Test steht':'Tests stehen'} an`:''}</p></div></div>${ch}
     <ol class="tests">${up.length?up.map(testRow).join(''):`<li class="empty">${S.filter==='Alle'?(canUp()?'Noch kein Test eingetragen. Im Dashboard legst du den ersten an.':'Noch kein Test eingetragen.'):`In ${esc(S.filter)} steht gerade kein Test an.`}</li>`}</ol>
@@ -380,7 +393,7 @@ function viewSettings(v){
   <div class="sgrp"><h3>Darstellung</h3><div class="scard">
     <div class="srow"><span>Akzentfarbe</span><div class="swatches">${Object.entries(ACCENTS).map(([k,[l,c]])=>`<button type="button" class="sw" data-act="pref" data-k="acc" data-v="${k}" aria-pressed="${P.acc===k}" aria-label="${l}" title="${l}" style="--sw:${c}"></button>`).join('')}</div></div>
     <div class="srow"><span>Schriftgröße</span>${seg('size',[['normal','Normal'],['gross','Groß']],'Schriftgröße')}</div>
-    <div class="srow"><span>Klausurplan</span>${seg('weeks',[[5,'5'],[7,'7'],[10,'10']],'Wochen im Klausurplan')}</div>
+    <div class="srow"><span>Lernplan</span>${seg('weeks',[[5,'5'],[7,'7'],[10,'10']],'Wochen im Lernplan')}</div>
     ${tgl('motion','Animationen')}
   </div><p class="hint">Gilt nur auf diesem Gerät.</p></div>
   ${pushGrp()}
@@ -1556,6 +1569,7 @@ document.addEventListener('click',e=>{
   else if(a==='pushon'){b.disabled=true;pushOn().catch(e2=>{toast(errText(e2));route()})}
   else if(a==='pushoff'){b.disabled=true;pushOff().catch(e2=>{toast(errText(e2));route()})}
   else if(a==='day')zoomDay(b);
+  else if(a==='calnav')calNav(b.dataset.v);
   else if(a==='dayback')unzoomDay();
   else if(a==='filter'){S.filter=id;route()}
   else if(a==='pref'){const k=b.dataset.k;savePrefs({[k]:k==='weeks'?+b.dataset.v:b.dataset.v});route()}
