@@ -683,7 +683,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k1d",
@@ -696,7 +699,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k2e",
@@ -709,7 +715,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k2d",
@@ -722,7 +731,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k3e",
@@ -735,7 +747,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-threats.k3d",
@@ -748,7 +763,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-threats.k4e",
@@ -761,7 +779,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-threats.k4d",
@@ -774,7 +795,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-threats.k5e",
@@ -787,7 +811,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k5d",
@@ -800,7 +828,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k6e",
@@ -813,7 +845,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k6d",
@@ -826,7 +862,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k7e",
@@ -839,7 +879,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k7d",
@@ -852,7 +895,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k8e",
@@ -865,7 +911,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k8d",
@@ -878,7 +928,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k9e",
@@ -891,7 +945,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k9d",
@@ -904,7 +962,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k10e",
@@ -917,7 +979,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k10d",
@@ -930,7 +996,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k11e",
@@ -969,7 +1039,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k12d",
@@ -982,7 +1056,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k13e",
@@ -995,7 +1073,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k13d",
@@ -1008,7 +1090,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k14e",
@@ -1073,7 +1159,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k16d",
@@ -1086,7 +1175,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k17e",
@@ -1099,7 +1191,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k17d",
@@ -1112,7 +1207,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k18e",
@@ -1177,7 +1275,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-threats.k20d",
@@ -1190,7 +1291,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-threats.k21e",
@@ -1229,7 +1333,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k22d",
@@ -1242,7 +1350,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k23e",
@@ -1255,7 +1367,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k23d",
@@ -1268,7 +1384,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-threats.k24e",
@@ -1961,7 +2081,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-solutions.k1d",
@@ -1974,7 +2097,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-solutions.k2e",
@@ -1987,7 +2113,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-solutions.k2d",
@@ -2000,7 +2129,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-solutions.k3e",
@@ -2039,7 +2171,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-solutions.k4d",
@@ -2052,7 +2187,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-solutions.k5e",
@@ -2065,7 +2203,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-solutions.k5d",
@@ -2078,7 +2219,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-solutions.k6e",
@@ -2117,7 +2261,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-solutions.k7d",
@@ -2130,7 +2278,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-solutions.k8e",
@@ -2143,7 +2295,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-solutions.k8d",
@@ -2156,7 +2312,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-solutions.k9e",
@@ -2169,7 +2329,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-solutions.k9d",
@@ -2182,7 +2345,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-solutions.k10e",
@@ -2221,7 +2387,11 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-solutions.k11d",
@@ -2234,7 +2404,11 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-solutions.f1",
@@ -2707,7 +2881,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-fff.k8d",
@@ -2720,7 +2897,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-fff.k9e",
@@ -2889,7 +3069,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-fff.k15d",
@@ -2902,7 +3085,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-fff.k16e",
@@ -3045,7 +3231,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-fff.k21d",
@@ -3058,7 +3247,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u3-fff.k22e",
@@ -3071,7 +3263,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-fff.k22d",
@@ -3084,7 +3279,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-fff.k23e",
@@ -3097,7 +3295,11 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-fff.k23d",
@@ -3110,7 +3312,11 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u3-fff.k24e",
@@ -4171,7 +4377,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-school.k8d",
@@ -4184,7 +4393,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-school.k9e",
@@ -4249,7 +4461,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-school.k11d",
@@ -4262,7 +4477,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u3-school.k12e",
@@ -4805,7 +5023,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-types.k3d",
@@ -4818,7 +5040,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-types.k4e",
@@ -4831,7 +5057,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-types.k4d",
@@ -4844,7 +5074,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-types.k5e",
@@ -4857,7 +5091,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-types.k5d",
@@ -4870,7 +5108,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-types.k6e",
@@ -4909,7 +5151,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-types.k7d",
@@ -4922,7 +5167,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-types.k8e",
@@ -4935,7 +5183,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-types.k8d",
@@ -4948,7 +5199,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-types.f1",
@@ -5211,7 +5465,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-reasons.k1d",
@@ -5224,7 +5482,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-reasons.k2e",
@@ -5263,7 +5525,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-reasons.k3d",
@@ -5276,7 +5542,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-reasons.k4e",
@@ -5289,7 +5559,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-reasons.k4d",
@@ -5302,7 +5575,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-reasons.k5e",
@@ -5315,7 +5591,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-reasons.k5d",
@@ -5328,7 +5607,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-reasons.k6e",
@@ -5341,7 +5623,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-reasons.k6d",
@@ -5354,7 +5639,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-reasons.k7e",
@@ -5393,7 +5681,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-reasons.k8d",
@@ -5406,7 +5698,11 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-reasons.k9e",
@@ -5419,7 +5715,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-reasons.k9d",
@@ -5432,7 +5731,10 @@
     "stelle": "S. 1"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-reasons.f1",
@@ -5897,7 +6199,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-prevent.k8d",
@@ -5910,7 +6216,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-prevent.k9e",
@@ -5923,7 +6233,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-prevent.k9d",
@@ -5936,7 +6249,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-prevent.k10e",
@@ -5949,7 +6265,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-prevent.k10d",
@@ -5962,7 +6281,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-prevent.k11e",
@@ -5975,7 +6297,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-prevent.k11d",
@@ -5988,7 +6313,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-prevent.k12e",
@@ -6001,7 +6329,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-prevent.k12d",
@@ -6014,7 +6345,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-prevent.k13e",
@@ -6455,7 +6789,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-risks.k2d",
@@ -6468,7 +6806,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-risks.k3e",
@@ -6481,7 +6823,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-risks.k3d",
@@ -6494,7 +6840,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-risks.k4e",
@@ -6507,7 +6857,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k4d",
@@ -6520,7 +6873,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k5e",
@@ -6533,7 +6889,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k5d",
@@ -6546,7 +6905,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k6e",
@@ -6611,7 +6973,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k8d",
@@ -6624,7 +6989,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k9e",
@@ -6637,7 +7005,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k9d",
@@ -6650,7 +7021,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k10e",
@@ -6663,7 +7037,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k10d",
@@ -6676,7 +7053,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k11e",
@@ -6689,7 +7069,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-risks.k11d",
@@ -6702,7 +7086,11 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-risks.k12e",
@@ -6715,7 +7103,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k12d",
@@ -6728,7 +7119,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k13e",
@@ -6741,7 +7135,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k13d",
@@ -6754,7 +7151,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k14e",
@@ -6793,7 +7193,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k15d",
@@ -6806,7 +7209,10 @@
     "stelle": "S. 2"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k16e",
@@ -6845,7 +7251,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k17d",
@@ -6858,7 +7267,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k18e",
@@ -6923,7 +7335,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k20d",
@@ -6936,7 +7351,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k21e",
@@ -6949,7 +7367,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-risks.k21d",
@@ -6962,7 +7383,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-risks.k22e",
@@ -7027,7 +7451,11 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-risks.k24d",
@@ -7040,7 +7468,11 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-risks.k25e",
@@ -7053,7 +7485,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k25d",
@@ -7066,7 +7501,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k26e",
@@ -7079,7 +7517,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.k26d",
@@ -7092,7 +7533,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-risks.f1",
@@ -7893,7 +8337,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-online.k4d",
@@ -7906,7 +8353,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-online.k5e",
@@ -8023,7 +8473,11 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-online.k9d",
@@ -8036,7 +8490,11 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-online.k10e",
@@ -8127,7 +8585,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-online.k13d",
@@ -8140,7 +8601,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-online.k14e",
@@ -8179,7 +8643,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-online.k15d",
@@ -8192,7 +8659,10 @@
     "stelle": "S. 3"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-online.k16e",
@@ -8231,7 +8701,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-online.k17d",
@@ -8244,7 +8717,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-online.k18e",
@@ -8283,7 +8759,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-online.k19d",
@@ -8296,7 +8775,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-online.k20e",
@@ -8335,7 +8817,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-online.k21d",
@@ -8348,7 +8833,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-online.k22e",
@@ -9079,7 +9567,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-teens.k1d",
@@ -9092,7 +9583,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-teens.k2e",
@@ -9157,7 +9651,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-teens.k4d",
@@ -9170,7 +9667,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-teens.k5e",
@@ -9183,7 +9683,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-teens.k5d",
@@ -9196,7 +9699,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-teens.k6e",
@@ -9209,7 +9715,11 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-teens.k6d",
@@ -9222,7 +9732,11 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-teens.k7e",
@@ -9235,7 +9749,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-teens.k7d",
@@ -9248,7 +9765,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-teens.k8e",
@@ -9261,7 +9781,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-teens.k8d",
@@ -9274,7 +9797,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-teens.k9e",
@@ -9313,7 +9839,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-teens.k10d",
@@ -9326,7 +9855,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-teens.f1",
@@ -9593,7 +10125,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k1d",
@@ -9606,7 +10141,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k2e",
@@ -9645,7 +10183,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k3d",
@@ -9658,7 +10199,10 @@
     "stelle": "S. 4"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k4e",
@@ -9697,7 +10241,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k5d",
@@ -9710,7 +10257,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k6e",
@@ -9723,7 +10273,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k6d",
@@ -9736,7 +10289,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k7e",
@@ -9749,7 +10305,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k7d",
@@ -9762,7 +10321,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k8e",
@@ -9827,7 +10389,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k10d",
@@ -9840,7 +10405,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k11e",
@@ -9853,7 +10421,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k11d",
@@ -9866,7 +10437,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k12e",
@@ -9905,7 +10479,11 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-consum.k13d",
@@ -9918,7 +10496,11 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-consum.k14e",
@@ -10035,7 +10617,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k18d",
@@ -10048,7 +10633,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k19e",
@@ -10139,7 +10727,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k22d",
@@ -10152,7 +10743,10 @@
     "stelle": "S. 5"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-consum.k23e",
@@ -10813,7 +11407,10 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-phrasal.k1d",
@@ -10826,7 +11423,10 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-phrasal.k2e",
@@ -10943,7 +11543,10 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-phrasal.k6d",
@@ -10956,7 +11559,10 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-phrasal.k7e",
@@ -10969,7 +11575,10 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-phrasal.k7d",
@@ -10982,7 +11591,10 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "top50"
+   ]
   },
   {
    "id": "en-u4-phrasal.k8e",
@@ -11021,7 +11633,11 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-phrasal.k9d",
@@ -11034,7 +11650,11 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-phrasal.f1",
@@ -11277,7 +11897,11 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-overcome.k1d",
@@ -11290,7 +11914,11 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer",
+    "top50"
+   ]
   },
   {
    "id": "en-u4-overcome.k2e",
@@ -11303,7 +11931,10 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-overcome.k2d",
@@ -11316,7 +11947,10 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-overcome.k3e",
@@ -11407,7 +12041,10 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-overcome.k6d",
@@ -11420,7 +12057,10 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-overcome.k7e",
@@ -11485,7 +12125,10 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-overcome.k9d",
@@ -11498,7 +12141,10 @@
     "stelle": "S. 6"
    },
    "herkunft": "material",
-   "version": 1
+   "version": 1,
+   "sets": [
+    "schwer"
+   ]
   },
   {
    "id": "en-u4-overcome.k10e",

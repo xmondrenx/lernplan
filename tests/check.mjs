@@ -49,7 +49,7 @@ themen.forEach((t, i) => {
 inhalte.forEach((x, i) => {
   const daten = {};
   if (x.typ === 'frage') { daten.antworten = x.antworten; daten.richtig = x.richtig; if (x.erklaerung) daten.erklaerung = x.erklaerung; if (x.lektion) daten.lektion = x.lektion; }
-  if (x.typ === 'karte') daten.rueckseite = x.rueckseite;
+  if (x.typ === 'karte') { daten.rueckseite = x.rueckseite; if (Array.isArray(x.sets) && x.sets.length) daten.sets = x.sets; }
   if ((x.typ === 'lektion' || x.typ === 'video') && x.video) daten.video = x.video;
   if (x.typ === 'spiel') Object.assign(daten, x.daten);
   const quelle = x.quelle && x.quelle.bezeichnung ? { bezeichnung: x.quelle.bezeichnung, stelle: x.quelle.stelle || x.quelle.seite || '', link: /^https:\/\//.test(x.quelle.link || '') ? x.quelle.link : '' } : null;

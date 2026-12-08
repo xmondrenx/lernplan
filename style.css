@@ -1055,3 +1055,17 @@ body:has(#boot:not(.out)) #app{visibility:hidden}
 @media(max-width:600px){.fern{font-size:9px}}
 .fern .fk{display:none}
 @media(max-width:600px){.fern .fl{display:none}.fern .fk{display:inline}.fern{font-size:10px}}
+/* Vokabel-Sets oben bei Üben */
+.setrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.setc{display:grid;gap:3px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.setc b{font:700 16px var(--d)}
+.setc span{font-size:13px;color:var(--mut)}
+.setc:hover{border-color:var(--acc)}
+/* Zum Aktualisieren ziehen */
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 56px);z-index:60;width:36px;height:36px;margin-top:-36px;border-radius:50%;background:var(--card);border:1px solid var(--line2);display:grid;place-items:center;opacity:0;transform:translate(-50%,0);transition:opacity .15s;pointer-events:none}
+.ptr i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mut);border-top-color:transparent}
+.ptr.bereit i{border-color:var(--acc);border-top-color:transparent}
+.ptr.laeuft{transition:transform .2s,opacity .2s}
+.ptr.laeuft i{animation:ptrdreh .7s linear infinite}
+@keyframes ptrdreh{to{transform:rotate(360deg)}}
+.ptr{top:calc(env(safe-area-inset-top) + 96px)}

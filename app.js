@@ -1019,6 +1019,11 @@ function qBlock(q,picked,act,ctx){
 function answer(tid,qid,ok){const ls=myLs(tid);ls.fragen[qid]={ok,at:ymd(today())};saveLs(tid)}
 
 /* Üben: Karteikarten (Leitner) und Quiz */
+/* Vokabel-Sets (daten.sets an Karten): eine Richtung (Deutsch -> Englisch), schwer gewusste zuerst */
+const SETS={top50:'Top 50',schwer:'Schwer & kurz'};
+function setCards(tid,name){const all=inhOf(tid,'karte').filter(k=>(D(k).sets||[]).includes(name)),de=all.filter(k=>/\.k\d+d$/.test(k.id));return de.length?de:all}
+function setQueue(tid,name){const ls=myLs(tid),C=setCards(tid,name).map(k=>k.id),box=id=>((kState(ls,id)||{}).box||0);
+  return kSpread(shuffle(C.filter(id=>box(id)<2)).concat(shuffle(C.filter(id=>box(id)>=2))))}
 function viewUeben(t,a1,a2){
   const T='#/test/'+encodeURIComponent(t.id);
   if(a1==='karten')return viewKarten(t,a2||'');
@@ -1026,7 +1031,10 @@ function viewUeben(t,a1,a2){
   if(a1==='spiel')return viewSpiel(t,a2);
   const K=inhOf(t.id,'karte'),due=dueOf(t.id).length,neu=newOf(t.id).length,F=fragenOf(t.id),fe=wrongOf(t.id).length,ths=themenOf(t.id).filter(th=>fragenOf(t.id,th.id).length),qz=quizzesOf(t.id).filter(q=>validQs(q).length);
   const main=due||(!F.length)?'karten':'mix';
-  return `${K.length?`<div class="card ucard"><div><h3>Karteikarten</h3><p class="hint">${K.length} Karten · ${[due&&due+' fällig',neu&&neu+' neu'].filter(Boolean).join(' · ')||'nichts fällig'}</p></div><a class="btn${main==='karten'?' hl':''}" href="${T}/ueben/karten">${due?'Wiederholen':neu?'Neue Karten lernen':'Alle Karten üben'}</a></div>`:''}
+  const sets=Object.keys(SETS).filter(n=>setCards(t.id,n).length);
+  const setH=sets.length?`<div class="setrow">${sets.map(n=>{const C=setCards(t.id,n),ls=myLs(t.id),ok=C.filter(k=>((kState(ls,k.id)||{}).box||0)>=2).length;
+    return `<a class="card setc" href="${T}/ueben/karten/set:${n}"><b>${SETS[n]}</b><span>${C.length} Vokabeln · ${ok} sicher</span></a>`}).join('')}</div>`:'';
+  return `${setH}${K.length?`<div class="card ucard"><div><h3>Karteikarten</h3><p class="hint">${K.length} Karten · ${[due&&due+' fällig',neu&&neu+' neu'].filter(Boolean).join(' · ')||'nichts fällig'}</p></div><a class="btn${main==='karten'?' hl':''}" href="${T}/ueben/karten">${due?'Wiederholen':neu?'Neue Karten lernen':'Alle Karten üben'}</a></div>`:''}
   ${F.length?`<div class="card ucard"><div><h3>Quiz</h3><p class="hint">${F.length} Fragen</p></div><div class="row" style="margin-top:0"><a class="btn${main==='mix'?' hl':''}" href="${T}/ueben/quiz/mix">Gemischt</a>${fe?`<a class="btn ghost" href="${T}/ueben/quiz/fehler">Nur Fehler (${fe})</a>`:''}</div>
     ${ths.length>1?`<div class="chips" aria-label="Nach Thema">${ths.map(th=>`<a class="chip" href="${T}/ueben/quiz/thema:${encodeURIComponent(th.id)}"><i class="dot" style="background:${thCol(th.id)}"></i>${esc(th.titel)}</a>`).join('')}</div>`:''}
     ${qz.length?`<p class="hint">Quiz: ${qz.map(q=>`<a href="${T}/ueben/quiz/alt:${encodeURIComponent(q.id)}">${esc(q.title)}</a>`).join(' · ')}</p>`:''}</div>`:''}
@@ -1035,8 +1043,10 @@ function viewUeben(t,a1,a2){
 }
 function viewKarten(t,th){
   const T='#/test/'+encodeURIComponent(t.id),key=t.id+'|'+th,ls=myLs(t.id);
+  const isSet=String(th).startsWith('set:'),sn=isSet?th.slice(4):'';
+  if(isSet&&(!S.kz||S.kz.key!==key))S.kz={key,q:setQueue(t.id,sn),i:0,flip:false,ok:0};
   if(!S.kz||S.kz.key!==key)S.kz={key,q:kSpread(shuffle(dueOf(t.id,th).map(k=>k.id)).concat(shuffle(newOf(t.id,th).slice(0,20).map(k=>k.id)))),i:0,flip:false,ok:0};
-  const Z=S.kz,all=inhOf(t.id,'karte',th),back=`<a class="back" href="${th?T+'/themen/'+encodeURIComponent(th):T+'/ueben'}">← ${th?esc((thOf(th)||{}).titel||'Thema'):'Üben'}</a>`;
+  const Z=S.kz,all=isSet?setCards(t.id,sn):inhOf(t.id,'karte',th),back=`<a class="back" href="${th&&!isSet?T+'/themen/'+encodeURIComponent(th):T+'/ueben'}">← ${th&&!isSet?esc((thOf(th)||{}).titel||'Thema'):'Üben'}</a>`;
   if(Z.i>=Z.q.length){
     const nx=all.map(k=>(kState(ls,k.id)||{}).due).filter(Boolean).sort()[0];
     return `${back}<div class="card kdone"><h2>${Z.q.length?'Fertig für heute!':'Nichts fällig'}</h2><p class="hint">${Z.q.length?`${Z.ok} von ${Z.q.length} gewusst.`:''}${nx?` Nächste Wiederholung: ${shortDate(nx)}.`:''}</p><div class="row"><button class="btn hl" type="button" data-act="kall" data-id="${esc(th)}" data-test="${esc(t.id)}">Alle Karten nochmal</button></div></div>`;
@@ -1647,7 +1657,7 @@ document.addEventListener('click',e=>{
   else if(a==='spick'){const tid=b.dataset.ctx,q=fragenOf(tid).find(x=>x.id===b.dataset.q);if(q){S.spick[q.id]=+id;answer(tid,q.id,+id===q.c);route()}}
   else if(a==='kflip'&&S.kz){S.kz.flip=true;route()}
   else if(a==='kok'||a==='kno')rateCard(b.dataset.test,id,a==='kok');
-  else if(a==='kall'){const tid=b.dataset.test;S.kz={key:tid+'|'+(id||''),q:shuffle(inhOf(tid,'karte',id||'').map(k=>k.id)),i:0,flip:false,ok:0};route()}
+  else if(a==='kall'){const tid=b.dataset.test;S.kz={key:tid+'|'+(id||''),q:String(id||'').startsWith('set:')?kSpread(shuffle(setCards(tid,id.slice(4)).map(k=>k.id))):kSpread(shuffle(inhOf(tid,'karte',id||'').map(k=>k.id))),i:0,flip:false,ok:0};route()}
   else if(a==='simgo')startSim(b.dataset.test);
   else if(a==='simpick'&&S.sim){S.sim.ans[S.sim.i]=+id;route()}
   else if(a==='simnext'&&S.sim){if(S.sim.i+1<S.sim.ids.length){S.sim.i++;route()}else finishSim()}
@@ -1835,6 +1845,21 @@ document.addEventListener('visibilitychange',()=>{
   if(typing)return;
   if((['start','forum','post'].includes(view)&&age>60000)||(view==='test'&&age>5*3600000))reload();
 });
+
+/* Auf der Startseite (Lernplan) von oben nach unten ziehen = aktualisieren */
+(()=>{
+  let y0=null,x0=0,dy=0,ind=null,busyR=false;
+  const ok=()=>S.loaded&&!busyR&&((location.hash.replace(/^#\/?/,'').split('/')[0])||'start')==='start'&&window.scrollY<=0&&!document.querySelector('.dz, .sheet.open, #boot:not(.out)');
+  const zeig=()=>{if(!ind){ind=document.createElement('div');ind.className='ptr';ind.innerHTML='<i></i>';document.body.appendChild(ind)}return ind};
+  document.addEventListener('touchstart',e=>{if(e.touches.length!==1||!ok()){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0},{passive:true});
+  document.addEventListener('touchmove',e=>{if(y0==null)return;const t=e.touches[0];dy=t.clientY-y0;
+    if(dy<=0||Math.abs(t.clientX-x0)>dy||window.scrollY>0){if(ind)ind.style.opacity=0;return}
+    const el=zeig(),h=Math.min(dy*.5,80);el.style.opacity=Math.min(1,h/50);el.style.transform=`translate(-50%,${h}px) rotate(${h*4}deg)`;el.classList.toggle('bereit',h>=60)},{passive:true});
+  document.addEventListener('touchend',async()=>{if(y0==null)return;y0=null;const el=ind;if(!el)return;
+    if(Math.min(dy*.5,80)>=60){busyR=true;el.classList.add('laeuft');el.style.transform='translate(-50%,60px)';
+      try{await reload()}finally{busyR=false;el.classList.remove('laeuft','bereit');el.style.opacity=0;el.style.transform='translate(-50%,0)'}}
+    else{el.style.opacity=0;el.style.transform='translate(-50%,0)'}},{passive:true});
+})();
 
 /* ---------- Start ---------- */
 (async()=>{

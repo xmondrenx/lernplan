@@ -17,6 +17,8 @@ Statische Website für eine Schulklasse: Lernplan (Kalender, wischbar), Tests mi
     Testsimulation: bis 20 Fragen, 1 Minute pro Frage, österreichische Note 1 bis 5.
   - Lerninhalte in den Tabellen `themen` und `inhalte` (feste Text-IDs). Alte Quiz-Fragen zählen mit (ID `<quiz-id>.<index>` oder `id` in der Frage).
   - Lernstand pro Benutzer und Test in `lernstand.daten` (JSON), wird mit `LS0()` zusammengeführt. Beim Speichern (`lsFlush`) erst den Stand vom Konto holen und mit `lsMerge` zusammenführen (mehrere Geräte); beim Schließen sofort speichern. Daraus kommen auch die Flammen (Lerntage in Folge).
+  - Vokabel-Sets: Karten mit `daten.sets` (`top50`, `schwer`) erscheinen bei Üben als eigene Reiter (`SETS`, `setCards`, Route `ueben/karten/set:<name>`), nur Deutsch→Englisch, unsichere zuerst.
+  - Startseite: von oben nach unten ziehen lädt neu (Pull to refresh, `.ptr`).
   - Spiele (`#/test/<id>/ueben/spiel/<id>`, `viewSpiel`): Inhalte vom Typ `spiel` (Memory, Sortieren, Gleichungen ausgleichen, Atom-Baukasten, Blitzrunde, Schreiben für Vokabeln mit toleranter Prüfung `vCheck`). Bestwerte im Lernstand unter `spiele`. Format: `tests/CLAUDE.md`.
   - Klasse (`#/test/<id>/klasse`, `viewKlasse`): ein Berg, unten Start, oben der Test. Alle stehen links und rechts vom Weg auf der Höhe ihres Fortschritts. Daten: Tabelle `fortschritt` (nur Prozent, Lektionen, Karten, Serie; `zeigen` blendet aus), geschrieben von `syncFort`. Vorschau-Karte auf Start: `kTeaser`.
   - „KI fragen“ (`startKi`) neben „Im Forum fragen“: öffnet den KI-Reiter mit Test und Thema und schickt eine passende Frage ab.
