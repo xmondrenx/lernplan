@@ -520,3 +520,60 @@ drop policy if exists gelesen_schreiben on public.gelesen;
 create policy gelesen_schreiben on public.gelesen for insert to authenticated with check (user_id = auth.uid());
 drop policy if exists gelesen_aendern on public.gelesen;
 create policy gelesen_aendern on public.gelesen for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- ---------- WebUntis: Tests, Schularbeiten und Hausaufgaben automatisch eintragen ----------
+-- Zugangsdaten (Server, Schule, Benutzer, Schlüssel) liegen NUR im Vault als "lernplan_untis".
+-- Ein Admin trägt sie im Dashboard ein (untis_setzen); der Schlüssel wird nie zurückgegeben.
+alter table public.tests add column if not exists untis_id text;
+create unique index if not exists tests_untis_id on public.tests (untis_id);
+
+create table if not exists public.untis_status (
+  id        int primary key default 1 check (id = 1),
+  admin_id  uuid references public.profiles(id) on delete set null,
+  server    text, schule text, benutzer text,
+  letzter   timestamptz,
+  ergebnis  text
+);
+alter table public.untis_status enable row level security;
+drop policy if exists untis_status_lesen on public.untis_status;
+create policy untis_status_lesen on public.untis_status for select to authenticated using (public.is_admin());
+
+create or replace function public.untis_setzen(p_server text, p_schule text, p_benutzer text, p_schluessel text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare s text; sid uuid;
+begin
+  if not public.is_admin() then raise exception 'Nur für Admins.'; end if;
+  p_server := lower(trim(regexp_replace(coalesce(p_server, ''), '^https?://|/.*$', '', 'g')));
+  if p_server !~ '^[a-z0-9.-]+\.webuntis\.com$' then raise exception 'Server muss auf .webuntis.com enden.'; end if;
+  if coalesce(trim(p_schule), '') = '' or coalesce(trim(p_benutzer), '') = '' then raise exception 'Schule und Benutzer fehlen.'; end if;
+  select id into sid from vault.secrets where name = 'lernplan_untis';
+  if coalesce(trim(p_schluessel), '') = '' then
+    if sid is null then raise exception 'Der Schlüssel fehlt.'; end if;
+    select (decrypted_secret::jsonb ->> 'schluessel') into p_schluessel from vault.decrypted_secrets where id = sid;
+  end if;
+  s := jsonb_build_object('server', p_server, 'schule', trim(p_schule), 'benutzer', trim(p_benutzer),
+    'schluessel', upper(regexp_replace(p_schluessel, '\s', '', 'g')))::text;
+  if sid is null then perform vault.create_secret(s, 'lernplan_untis'); else perform vault.update_secret(sid, s); end if;
+  insert into public.untis_status (id, admin_id, server, schule, benutzer) values (1, auth.uid(), p_server, trim(p_schule), trim(p_benutzer))
+    on conflict (id) do update set admin_id = excluded.admin_id, server = excluded.server, schule = excluded.schule, benutzer = excluded.benutzer;
+end;
+$$;
+revoke all on function public.untis_setzen(text, text, text, text) from public, anon;
+grant execute on function public.untis_setzen(text, text, text, text) to authenticated;
+
+create or replace function public.untis_loeschen() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then raise exception 'Nur für Admins.'; end if;
+  delete from vault.secrets where name = 'lernplan_untis';
+  delete from public.untis_status;
+end;
+$$;
+revoke all on function public.untis_loeschen() from public, anon;
+grant execute on function public.untis_loeschen() to authenticated;
+-- Abruf alle 3 Stunden (nur wenn Untis eingerichtet ist):
+--   select cron.schedule('lernplan-untis', '17 */3 * * *', $$ select net.http_post(
+--     url := 'https://<projekt-ref>.supabase.co/functions/v1/untis',
+--     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret',
+--       (select decrypted_secret from vault.decrypted_secrets where name = 'lernplan_cron')),
+--     body := '{}'::jsonb, timeout_milliseconds := 60000) where exists (select 1 from vault.secrets where name = 'lernplan_untis') $$);

@@ -192,3 +192,8 @@ Bei jedem Inhalt gibt es „Im Forum fragen“. Der Beitrag zeigt dann den Inhal
 - **Abgelehnte Konten**: „Ablehnen“ entfernt das Profil, der Benutzername bleibt aber belegt.
   Soll er wieder frei werden, das Konto zusätzlich unter **Authentication → Users** löschen.
 - **Dein Admin-Passwort** steht in keiner Datei. Gib es niemandem und schreib es nicht in `config.js`.
+
+## WebUntis verbinden
+Dashboard → Klasse → **WebUntis**: Server (z. B. `schule.webuntis.com`), Schule, Benutzer und Schlüssel eintragen.
+Den Schlüssel gibt es in Untis unter Profil → Freigaben → „Anzeigen“. Er wird nur verschlüsselt in Supabase gespeichert und nie wieder angezeigt.
+Danach werden Tests, Schularbeiten und Hausaufgaben alle 3 Stunden automatisch eingetragen. „Jetzt abrufen“ holt sofort. „Trennen“ löscht die Zugangsdaten.

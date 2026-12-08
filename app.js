@@ -6,7 +6,7 @@ const CFG = window.LERNPLAN_CONFIG || {};
 /* ---------- Grundlagen ---------- */
 const SUBJ={Mathe:'#7a9cf0',Deutsch:'#ef7f90',Englisch:'#efc86a',Biologie:'#6fcf97',Geschichte:'#e0a26c',Physik:'#a991ef',Chemie:'#6cc6d3',Erdkunde:'#b2cf6c','Französisch':'#ec8cc4',Latein:'#c9a07f',Informatik:'#a3b3cc',Kunst:'#ef9a6c',Allgemein:'#9aa0b8'};
 const ABBR={Mathe:'M',Deutsch:'D',Englisch:'E',Biologie:'Bio',Geschichte:'G',Physik:'Ph',Chemie:'Ch',Erdkunde:'Ek','Französisch':'F',Latein:'L',Informatik:'Inf',Kunst:'Ku',Allgemein:'All'};
-const KINDS={Klassenarbeit:'KA',Test:'Test',Vokabeltest:'Voka',Referat:'Ref',Abgabe:'Abg'};
+const KINDS={Schularbeit:'SA',Klassenarbeit:'KA',Test:'Test',Vokabeltest:'Voka',Hausaufgabe:'HÜ',Referat:'Ref',Abgabe:'Abg'};
 const MON=['Jan','Feb','März','Apr','Mai','Juni','Juli','Aug','Sep','Okt','Nov','Dez'];
 const MONL=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
@@ -78,6 +78,8 @@ function supaApi(){
     // KI läuft über die Supabase-Funktion "ki". Der OpenRouter-Schlüssel liegt nur dort, nie im Browser.
     updatePassword:async password=>{ok(await sb.auth.updateUser({password}))},
     // Mitteilungen aufs Handy über die Supabase-Funktion "push".
+    rpc:async(n,a)=>ok(await sb.rpc(n,a)),
+    untis:async()=>{const r=await sb.functions.invoke('untis',{body:{}});if(r.error){let m='';try{const j=await r.error.context.json();m=j&&j.fehler}catch(e){}throw new Error(m||r.error.message)}return r.data},
     push:async body=>{const r=await sb.functions.invoke('push',{body});if(r.error)throw r.error;return r.data},
     ki:async body=>{const r=await Promise.race([sb.functions.invoke('ki',{body}),new Promise((_,no)=>setTimeout(()=>no(new Error('Die KI braucht zu lange. Versuch es nochmal.')),90000))]);if(r.error){let m='';try{const j=await r.error.context.json();m=j&&j.fehler}catch(e){}throw new Error(m||r.error.message)}return r.data}
   };
@@ -1354,6 +1356,17 @@ function dashKonten(){
   <div><h3>Mitglieder (${mem.length})</h3><ul class="klist">${mem.map(row).join('')}</ul></div>
   ${pend.length?'':''}</div>`;
 }
+function untisCard(){
+  const u=S.untis;
+  return `<form id="fUntis" class="card g1" autocomplete="off"><h3>WebUntis</h3>
+    ${u?`<p class="hint">${u.letzter?`Zuletzt: ${esc(ago(u.letzter))} · ${esc(u.ergebnis||'')}`:'Noch nicht abgerufen.'}</p>`:'<p class="hint">Trägt Tests, Schularbeiten und Hausaufgaben automatisch ein (alle 3 Stunden).</p>'}
+    <label class="fld" for="uServer">Server<input id="uServer" type="text" maxlength="80" value="${esc(u?u.server:'')}" placeholder="schule.webuntis.com" required></label>
+    <div class="g2"><label class="fld" for="uSchule">Schule<input id="uSchule" type="text" maxlength="80" value="${esc(u?u.schule:'')}" required></label>
+    <label class="fld" for="uUser">Benutzer<input id="uUser" type="text" maxlength="80" value="${esc(u?u.benutzer:'')}" required></label></div>
+    <label class="fld" for="uKey">Schlüssel <span class="hint">Untis: Profil → Freigaben → Anzeigen</span><input id="uKey" type="password" maxlength="64" autocomplete="off" placeholder="${u?'gespeichert (leer lassen)':''}"${u?'':' required'}></label>
+    <div class="row" style="margin-top:0"><button class="btn pri">Speichern</button>${u?`<button class="btn" type="button" data-act="untisjetzt">Jetzt abrufen</button><button class="btn ghost del" type="button" data-act="untisweg">Trennen</button>`:''}</div></form>`;
+}
+async function untisJetzt(b){if(b)b.disabled=true;try{const r=await api.untis();toast(r.ergebnis||'Fertig.');await reload()}catch(e){toast(errText(e));await reload()}finally{if(b&&b.isConnected)b.disabled=false}}
 function dashKlasse(){
   const n={k:S.profiles.filter(p=>p.approved).length,t:S.tests.length,m:S.materials.length,q:S.quizzes.length,p:S.posts.length};
   return `<div class="adm-grid"><form id="fKlasse" class="card g1" autocomplete="off"><h3>Klasse und Startseite</h3>
@@ -1361,6 +1374,7 @@ function dashKlasse(){
     <label class="fld" for="kSub">Text unter der Überschrift<input id="kSub" type="text" maxlength="160" value="${esc(S.settings.untertitel||'')}" placeholder="Klick auf einen Test: Dort warten Videos, Bilder, Notizen und Quiz zum Üben."></label>
     <label class="fld" for="kNote">Mitteilung an die Klasse<textarea id="kNote" rows="3" maxlength="400" placeholder="z. B. Am Freitag fällt Mathe aus.">${esc(S.settings.hinweis||'')}</textarea></label>
     <div class="row" style="margin-top:0"><button class="btn pri">Speichern</button></div></form>
+  ${untisCard()}
   <div class="card"><h3>Speicher</h3><p>${n.t} Tests, ${n.m} Lernmaterialien, ${n.q} Quiz.</p>
     <p class="hint">1 GB, max. 50 MB pro Datei</p></div></div>`;
 }
@@ -1417,11 +1431,11 @@ function lernListe(id){
 
 /* ---------- Laden ---------- */
 async function loadAll(){
-  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos'],['fortschritt','updated_at'],['gelesen','updated_at']];
+  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos'],['fortschritt','updated_at'],['gelesen','updated_at'],['untis_status','id']];
   const r=await Promise.all(T.map(([t,o])=>api.all(t,o).catch(e=>{console.warn('Laden fehlgeschlagen:',t,e);return []})));
   [S.profiles,S.tests,S.materials,S.quizzes,S.results,S.posts,S.comments,S.votes]=r;
   S.settings=Object.fromEntries((r[8]||[]).map(x=>[x.key,x.value]));
-  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];S.fort=r[14]||[];S.gel=(r[15]||[]).find(x=>x.user_id===(S.me&&S.me.id))||{};await pushInit();
+  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];S.fort=r[14]||[];S.gel=(r[15]||[]).find(x=>x.user_id===(S.me&&S.me.id))||{};S.untis=(r[16]||[])[0]||null;await pushInit();
   const me=S.profiles.find(p=>p.id===(S.me&&S.me.id));if(me)S.me=me;
   const paths=S.materials.map(x=>x.storage_path).filter(Boolean);
   S.urls=paths.length?await api.urls(paths).catch(()=>({})):{};
@@ -1593,6 +1607,8 @@ document.addEventListener('click',e=>{
   else if(a==='pushgo'){const bp2=b.closest('.bpan');if(bp2)bp2.hidden=true;if(pushState()==='aus')pushOn().catch(e2=>toast(errText(e2)));else{const go=()=>{const g=$('mitteilungen');if(g)g.scrollIntoView({behavior:smooth(),block:'start'})};if(location.hash==='#/einstellungen')go();else{location.hash='#/einstellungen';setTimeout(go,80)}}}
   else if(a==='install')install();
   else if(a==='sheetx'){const d=$('sheet');if(d)d.hidden=true}
+  else if(a==='untisjetzt')untisJetzt(b);
+  else if(a==='untisweg'){if(b.dataset.armed){api.rpc('untis_loeschen',{}).then(()=>{toast('Untis getrennt.');return reload()}).catch(e=>toast(errText(e)))}else{b.dataset.armed='1';b.textContent='Wirklich trennen?'}}
   else if(a==='pushprobe'){b.disabled=true;pushProbe().finally(()=>{if(b.isConnected)b.disabled=false})}
   else if(a==='pushon'){b.disabled=true;pushOn().catch(e2=>{toast(errText(e2));route()})}
   else if(a==='pushoff'){b.disabled=true;pushOff().catch(e2=>{toast(errText(e2));route()})}
@@ -1731,6 +1747,9 @@ document.addEventListener('submit',async e=>{
         if(r&&typeof r.rest==='number'&&r.rest>=0&&r.rest<=3)toast(r.rest?`Du hast heute noch ${r.rest} KI-${r.rest===1?'Frage':'Fragen'}.`:'Das war deine letzte KI-Frage für heute.');
       }catch(err){log.pop();if(!ta.value)ta.value=frage;throw err}
       finally{S.kiBusy=false;paintKi(key);kiSave()}
+    }else if(f.id==='fUntis'){
+      busy(true);await api.rpc('untis_setzen',{p_server:$('uServer').value,p_schule:$('uSchule').value,p_benutzer:$('uUser').value,p_schluessel:$('uKey').value});
+      $('uKey').value='';toast('Gespeichert. Hole Daten …');busy(false);await untisJetzt(null);
     }else if(f.id==='fKlasse'){
       busy(true);await api.setSetting('klasse',$('kName').value.trim());await api.setSetting('untertitel',$('kSub').value.trim());await api.setSetting('hinweis',$('kNote').value.trim());toast('Gespeichert.');await reload();
     }else if(f.id==='fPw'){
