@@ -577,3 +577,15 @@ grant execute on function public.untis_loeschen() to authenticated;
 --     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret',
 --       (select decrypted_secret from vault.decrypted_secrets where name = 'lernplan_cron')),
 --     body := '{}'::jsonb, timeout_milliseconds := 60000) where exists (select 1 from vault.secrets where name = 'lernplan_untis') $$);
+
+-- Ferien und Feiertage aus WebUntis (nur die Funktion "untis" schreibt, alle Freigeschalteten lesen)
+create table if not exists public.ferien (
+  id       uuid primary key default gen_random_uuid(),
+  untis_id text unique,
+  name     text not null,
+  von      date not null,
+  bis      date not null
+);
+alter table public.ferien enable row level security;
+drop policy if exists ferien_lesen on public.ferien;
+create policy ferien_lesen on public.ferien for select to authenticated using (public.is_approved());

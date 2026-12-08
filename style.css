@@ -1049,3 +1049,9 @@ body:has(#boot:not(.out)) #app{visibility:hidden}
   .ddate b{font-size:17px}
   .dhead .dt{font-size:22px}
 }
+/* Ferien und Feiertage im Kalender */
+.day.fer{background:transparent;border-style:dashed;opacity:.75}
+.fern{display:block;font-size:11px;line-height:1.2;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+@media(max-width:600px){.fern{font-size:9px}}
+.fern .fk{display:none}
+@media(max-width:600px){.fern .fl{display:none}.fern .fk{display:inline}.fern{font-size:10px}}

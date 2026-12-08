@@ -279,6 +279,7 @@ function route(){
 addEventListener('hashchange',route);
 
 /* ---------- Start: anstehende Tests ---------- */
+const ferOf=d=>(S.ferien||[]).find(f=>String(f.von)<=d&&String(f.bis)>=d)||null;
 function calHtml(){
   const t0=today(),start=new Date(t0);start.setDate(start.getDate()-(start.getDay()+6)%7);
   if(t0.getDay()===0||t0.getDay()===6)start.setDate(start.getDate()+7);
@@ -292,8 +293,9 @@ function calHtml(){
       const d=new Date(mon);d.setDate(mon.getDate()+i);
       const lab=(d.getDate()===1||(w===0&&i===0))?`${d.getDate()}. ${MON[d.getMonth()]}`:d.getDate();
       const list=by[ymd(d)]||[],ts=list.map(t=>{const c=col(t.subject);return `<span class="tc" style="background:${c};color:${fgOn(c)}"><b>${esc(ab(t.subject))}</b><span>${esc(has(KINDS,t.kind)?KINDS[t.kind]:'')}</span></span>`}).join('');
-      const lbl=`${WDL[d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()]}`+(list.length?': '+list.map(t=>t.subject+' '+t.kind).join(', '):'');
-      h+=`<div class="day${list.length?' has':''}${d<t0?' past':''}${+d===+t0?' today':''}" style="--i:${w*5+i}" role="button" tabindex="0" data-act="day" data-d="${ymd(d)}" aria-label="${esc(lbl)}"><span class="dn">${lab}</span>${ts}</div>`;
+      const fe=ferOf(ymd(d));
+      const lbl=`${WDL[d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()]}`+(fe?': '+fe.name:'')+(list.length?': '+list.map(t=>t.subject+' '+t.kind).join(', '):'');
+      h+=`<div class="day${list.length?' has':''}${fe?' fer':''}${d<t0?' past':''}${+d===+t0?' today':''}" style="--i:${w*5+i}" role="button" tabindex="0" data-act="day" data-d="${ymd(d)}" aria-label="${esc(lbl)}"><span class="dn">${lab}</span>${fe&&!list.length?`<span class="fern"><span class="fl">${esc(fe.name)}</span><span class="fk">${/ferien/i.test(fe.name)?'Ferien':'frei'}</span></span>`:''}${ts}</div>`;
     }
   }
   const end=new Date(start);end.setDate(start.getDate()+(P.weeks-1)*7+4);
@@ -1450,11 +1452,11 @@ function lernListe(id){
 
 /* ---------- Laden ---------- */
 async function loadAll(){
-  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos'],['fortschritt','updated_at'],['gelesen','updated_at'],['untis_status','id']];
+  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos'],['fortschritt','updated_at'],['gelesen','updated_at'],['untis_status','id'],['ferien','von']];
   const r=await Promise.all(T.map(([t,o])=>api.all(t,o).catch(e=>{console.warn('Laden fehlgeschlagen:',t,e);return []})));
   [S.profiles,S.tests,S.materials,S.quizzes,S.results,S.posts,S.comments,S.votes]=r;
   S.settings=Object.fromEntries((r[8]||[]).map(x=>[x.key,x.value]));
-  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];S.fort=r[14]||[];S.gel=(r[15]||[]).find(x=>x.user_id===(S.me&&S.me.id))||{};S.untis=(r[16]||[])[0]||null;await pushInit();
+  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];S.fort=r[14]||[];S.gel=(r[15]||[]).find(x=>x.user_id===(S.me&&S.me.id))||{};S.untis=(r[16]||[])[0]||null;S.ferien=r[17]||[];await pushInit();
   const me=S.profiles.find(p=>p.id===(S.me&&S.me.id));if(me)S.me=me;
   const paths=S.materials.map(x=>x.storage_path).filter(Boolean);
   S.urls=paths.length?await api.urls(paths).catch(()=>({})):{};

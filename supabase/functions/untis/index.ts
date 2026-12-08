@@ -145,6 +145,13 @@ Deno.serve(async (req) => {
         title: text.split('\n')[0].slice(0, 120), topics: text.length > 120 || text.includes('\n') ? [text.slice(0, 600)] : [] });
     }
 
+    // Ferien und Feiertage
+    let ferien = 0;
+    const hol = (md.holidays || []).map((h: { id: number; name?: string; longName?: string; startDate: unknown; endDate: unknown }) =>
+      ({ untis_id: `hol:${h.id}`, name: String(h.longName || h.name || 'Ferien').slice(0, 80), von: tag(h.startDate), bis: tag(h.endDate) || tag(h.startDate) }))
+      .filter((h: { von: string; bis: string }) => h.von && h.bis >= plus(-30));
+    if (hol.length) { const { error } = await db.from('ferien').upsert(hol, { onConflict: 'untis_id' }); if (!error) ferien = hol.length; }
+
     // Eintragen: neue anlegen, bei bekannten nur Datum, Art und Fach nachziehen (Titel und Inhalte bleiben).
     const ids = neu.map((x) => x.untis_id as string);
     const { data: alt } = ids.length ? await db.from('tests').select('id,untis_id,date,kind,subject').in('untis_id', ids) : { data: [] };
@@ -152,6 +159,11 @@ Deno.serve(async (req) => {
     let angelegt = 0, geaendert = 0, verknuepft = 0;
     for (const n of neu) {
       const a = da.get(n.untis_id as string) as { id: string; date: string; kind: string; subject: string } | undefined;
+      if (!a) {
+        // Gleiches Fach am gleichen Tag gibt es schon (z. B. Hausaufgabe am Tag des Tests)? Dann nichts Doppeltes anlegen.
+        const { data: gleich } = await db.from('tests').select('id').eq('date', n.date).eq('subject', n.subject).limit(1);
+        if ((gleich || []).length && n.kind === 'Hausaufgabe') continue;
+      }
       if (!a && n.kind !== 'Hausaufgabe') {
         // Schon von Hand eingetragen (gleicher Tag, ohne Untis-Bezug)? Dann verknüpfen statt doppelt anlegen.
         const { data: hand } = await db.from('tests').select('id,subject,kind').eq('date', n.date).is('untis_id', null).neq('kind', 'Hausaufgabe');
@@ -166,7 +178,7 @@ Deno.serve(async (req) => {
         if (!error) geaendert++;
       }
     }
-    const txt = `${angelegt} neu, ${geaendert} geändert${verknuepft ? `, ${verknuepft} verknüpft` : ''} (${neu.length} in Untis)`;
+    const txt = `${angelegt} neu, ${geaendert} geändert${verknuepft ? `, ${verknuepft} verknüpft` : ''} (${neu.length} in Untis)${ferien ? `, ${ferien} Ferien und Feiertage` : ''}`;
     await status(txt);
     return json(200, { ok: true, angelegt, geaendert, gefunden: neu.length, ergebnis: txt });
   } catch (e) {
