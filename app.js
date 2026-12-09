@@ -1536,7 +1536,7 @@ function shAuto(){
 function shPool(){
   // Zuerst die hochgeladenen Lernvideos (Art "shorty", nach Titel), danach die automatischen Clips.
   const key=S.materials.length+':'+Object.keys(S.urls||{}).length+':'+S.inhalte.length+':'+ymd(today());if(shC.key===key)return shC.p;
-  const out=[];S.tests.slice().sort(byDate).forEach(t=>shortsOf(t.id).forEach(m=>{const u=m.storage_path&&(S.urls||{})[m.storage_path];if(u)out.push({sid:'v:'+m.id,typ:'video',tid:t.id,titel:m.title||'',url:u})}));
+  const out=[];S.tests.slice().sort(byDate).forEach(t=>shortsOf(t.id).forEach(m=>{const u=m.storage_path&&(S.urls||{})[m.storage_path];if(u)out.push({sid:'v:'+m.id,typ:'video',tid:t.id,titel:m.title||'',url:u,path:m.storage_path})}));
   out.push(...shAuto());
   shC.key=key;shC.p=out;return out;
 }
@@ -1558,7 +1558,7 @@ function shSlide(x,i){
   if(x.typ==='karte')body=`<button type="button" class="shcard" data-act="shflip" aria-label="Karte umdrehen"><span class="shf"><small>Vorderseite</small><b>${fx(x.f)}</b><em>Antippen zum Umdrehen</em></span><span class="shb"><small>Rückseite</small><b>${fx(x.b)}</b></span></button>`;
   else if(x.typ==='quiz'){const q=x.q,ord=shRnd(shSeed(x.sid))  ,opts=q.a.map((a,k)=>({a,k})).sort(()=>ord()-.5);
     body=`<div class="shquiz" data-sid="${esc(x.sid)}" data-c="${q.c}"><p class="shqf">${fx(q.text)}</p><div class="shopts">${opts.map(o=>`<button type="button" class="shopt" data-act="shq" data-k="${o.k}">${fx(o.a)}</button>`).join('')}</div><p class="shx" hidden>${q.x?fx(q.x):''}</p></div>`}
-  else if(x.typ==='video')body=`<video class="shvid" src="${esc(x.url)}" playsinline loop preload="${i<2?'auto':'metadata'}"${S.shMute!==false?' muted':''}></video><button type="button" class="shton" data-act="shton" aria-label="Ton an oder aus">${shTonIco()}</button>${x.titel?`<p class="shvt">${esc(x.titel)}</p>`:''}`;
+  else if(x.typ==='video')body=`<video class="shvid" data-src="${esc(x.url)}" data-path="${esc(x.path||'')}" playsinline loop muted preload="none"></video><span class="shlad" aria-hidden="true"></span><span class="shpause" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><button type="button" class="shton" data-act="shton" aria-label="Ton an oder aus">${shTonIco()}</button>${x.titel?`<p class="shvt">${esc(x.titel)}</p>`:''}`;
   else body=`<div class="shfakt">${x.titel?`<small>${esc(x.titel)}</small>`:''}<p>${fx(x.text)}</p></div>`;
   return `<article class="shz sh-${x.typ}" data-sid="${esc(x.sid)}" data-tid="${esc(x.tid)}" style="--c:${c}">
     <div class="shprog"><i></i></div>
@@ -1598,11 +1598,28 @@ function viewShorties(v,f,sid){
 }
 let shIO=null,shFlipT=0;
 // Nur das sichtbare Video läuft. Ton geht erst nach einem Tippen (iPhone erlaubt sonst kein Abspielen).
-function shPlay(feed,el){feed.querySelectorAll('video.shvid').forEach(v=>{if(!el.contains(v)){v.pause()}});
-  const v=el.querySelector('video.shvid');if(!v)return;v.preload='auto';v.muted=S.shMute!==false;
-  const bar=el.querySelector('.shprog i');v.ontimeupdate=()=>{if(bar&&v.duration)bar.style.width=(v.currentTime/v.duration*100)+'%'};
-  const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;S.shMute=true;shTonAll();v.play().catch(()=>{})});
-  const nx=el.nextElementSibling&&el.nextElementSibling.querySelector('video.shvid');if(nx)nx.preload='auto'}
+/* Videos laden: Nur um das sichtbare Video herum wird geladen (eins zurück, zwei bzw. bei langsamem Netz eins voraus).
+   Weiter entfernte Videos geben ihren Speicher frei (das iPhone schafft nur wenige Videos gleichzeitig).
+   Abgelaufene Links werden einmal neu geholt. Nur das sichtbare Video läuft. */
+const shNetz=()=>{const c=navigator.connection;return c&&(c.saveData||/(^|-)2g|3g/.test(c.effectiveType||''))?'langsam':'gut'};
+function shVid(v){if(v._init)return;v._init=1;const el=v.closest('.shz');
+  v.addEventListener('waiting',()=>el.classList.add('lad'));
+  ['playing','canplay','pause'].forEach(ev=>v.addEventListener(ev,()=>el.classList.remove('lad')));
+  v.addEventListener('playing',()=>el.classList.remove('pausiert'));
+  const bar=el.querySelector('.shprog i');v.addEventListener('timeupdate',()=>{if(bar&&v.duration)bar.style.width=(v.currentTime/v.duration*100)+'%'});
+  v.addEventListener('error',async()=>{if(!v.getAttribute('src')||v.dataset.neu||!v.dataset.path)return;v.dataset.neu=1;
+    try{const u=(await api.urls([v.dataset.path]))[v.dataset.path];if(!u)return;S.urls[v.dataset.path]=u;v.dataset.src=u;const t=v.currentTime;v.src=u;v.currentTime=t||0;if(el.classList.contains('on')&&!el.classList.contains('pausiert'))v.play().catch(()=>{})}catch(e){}})}
+function shFenster(feed,el){const K=[...feed.children],idx=K.indexOf(el),vor=shNetz()==='langsam'?1:2;
+  K.forEach((c,k)=>{const v=c.querySelector&&c.querySelector('video.shvid');if(!v)return;const d=k-idx;
+    if(d>=-1&&d<=vor){shVid(v);if(!v.getAttribute('src')){v.src=v.dataset.src;}v.preload=d===0||d===1?'auto':'metadata'}
+    else if(Math.abs(d)>=4&&v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load();c.classList.remove('lad')}})}
+function shPlay(feed,el){feed.querySelectorAll('video.shvid').forEach(v=>{if(!el.contains(v)&&!v.paused)v.pause()});
+  shFenster(feed,el);
+  const v=el.querySelector('video.shvid');if(!v)return;el.classList.remove('pausiert');v.muted=S.shMute!==false;
+  if(v.readyState<3)el.classList.add('lad');
+  const p=v.play();if(p&&p.catch)p.catch(()=>{if(!v.muted){v.muted=true;S.shMute=true;shTonAll();v.play().catch(()=>{})}})}
+function shPause(el){const v=el.querySelector('video.shvid');if(!v)return;
+  if(v.paused){el.classList.remove('pausiert');v.play().catch(()=>{})}else{v.pause();el.classList.add('pausiert')}}
 function shTonAll(){document.querySelectorAll('.shton').forEach(b=>b.innerHTML=shTonIco())}
 function shObserve(){
   const feed=$('shFeed');if(!feed)return;if(shIO)shIO.disconnect();
@@ -1633,12 +1650,12 @@ function shSheet(sid){
 let shTap=null;
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.shz');if(!el||e.target.closest('.shacts,.shopt,.shsheet,a,input,textarea')){shTap=null;return}
   const now=Date.now();
-  if(shTap&&shTap.el===el&&now-shTap.t<350&&Math.hypot(e.clientX-shTap.x,e.clientY-shTap.y)<60){shTap=null;
+  if(shTap&&shTap.el===el&&now-shTap.t<350&&Math.hypot(e.clientX-shTap.x,e.clientY-shTap.y)<60){clearTimeout(shTap.tm);shTap=null;
     if(!shHas(el.dataset.sid,'like'))shReact(el,'like');
     const r=el.getBoundingClientRect(),h=document.createElement('div');h.className='shheart';h.style.left=(e.clientX-r.left)+'px';h.style.top=(e.clientY-r.top)+'px';
     h.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.5 1.1 5.2 3 1.7-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>';
     el.appendChild(h);setTimeout(()=>h.remove(),900)}
-  else shTap={el,t:now,x:e.clientX,y:e.clientY}},true);
+  else{shTap={el,t:now,x:e.clientX,y:e.clientY};if(el.classList.contains('sh-video')&&!e.target.closest('.shton'))shTap.tm=setTimeout(()=>shPause(el),280)}},true);
 function shAct(a,b){
   const el=b.closest('.shz');
   if(a==='shflip'&&el){el.classList.toggle('flip');clearTimeout(shFlipT)}
