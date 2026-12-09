@@ -1118,3 +1118,12 @@ body{min-height:100vh;min-height:100lvh}
 @media(min-width:1000px){.top{padding-left:max(3vw,20px);padding-right:max(3vw,20px)}.band{padding-left:max(3vw,20px);padding-right:max(3vw,20px)}}
 .tin,.hin{max-width:1320px}
 .dtests{max-width:none}
+/* Laptop: Testbereich so breit wie die Kopfleiste */
+.lhead>.narrow,.lbody>.narrow{max-width:1320px}
+@media(min-width:1000px){.lhead{padding-left:max(3vw,20px);padding-right:max(3vw,20px)}}
+.thgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.thgrid h3,.thgrid b{overflow-wrap:anywhere}
+/* Lesen und Karteikarten: angenehme Zeilenlänge auch am breiten Bildschirm */
+.lesson,.kwrap{max-width:900px;margin-left:auto;margin-right:auto}
+.thgrid h3,.thgrid b{overflow-wrap:normal;hyphens:auto}
+.ktop,.kbar,.kcard,.row.kact{max-width:900px;margin-left:auto;margin-right:auto}
