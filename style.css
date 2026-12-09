@@ -1451,3 +1451,27 @@ body:has(.shband){overflow:hidden}
 /* Shorties im Test */
 .shband.inl{position:relative;top:auto;left:auto;right:auto;bottom:auto;z-index:1}
 .shband.inl .shz{max-width:520px}
+/* Handy: untere Leiste mit 5 Punkten, Simulation liegt unter Üben */
+.mosim{display:none}
+@media(max-width:700px){
+  .lnav a[data-k=sim]{display:none}
+  .mosim{display:flex}
+  /* Shorties ruhiger */
+  .shtop{padding:6px 12px}
+  .shtop .chips{gap:2px;padding:0;background:#0b0d17b3;border-radius:99px}
+  .shtop .chip{background:none;border:0;min-height:34px;padding:0 14px;font-size:14px;color:#ffffffa6}
+  .shtop .chip[aria-pressed=true]{background:#ffffff1f;color:#fff}
+  .shz{padding:48px 60px 18px 14px}
+  .shmeta{flex-wrap:nowrap;font-size:12px;min-width:0}
+  .shmeta>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .shtyp{font-size:11px;padding:3px 8px;flex:none}
+  .shacts{right:6px;bottom:18px;gap:8px}
+  .shacts button{width:46px;font-size:11px}
+  .shacts svg{width:40px;height:40px;padding:9px}
+  .shacts [data-act=shki] span{display:none}
+  .shcard{min-height:220px}
+  .shcard>span{padding:20px 14px;border-radius:16px}
+  .shopt{padding:11px 13px;font-size:14px;border-radius:12px}
+  .shqf{margin-bottom:12px}
+  .shhint{bottom:4px}
+}

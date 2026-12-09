@@ -708,7 +708,7 @@ function lnav(tid,cur){
   const T='#/test/'+encodeURIComponent(tid),hasTh=themenOf(tid).length||matsOf(tid).length,hasU=inhOf(tid,'karte').length||fragenOf(tid).length||spOf(tid).length,hasS=fragenOf(tid).length>=3;
   const I={start:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',themen:'<path d="M4 5h16M4 12h16M4 19h10"/>',ueben:'<rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a1 1 0 0 1 1 1v12"/>',sim:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',klasse:'<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M9 10V4l4 2-4 2"/>',shorties:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9v6l4.5-3z"/>'};
   const L=[['start','Start',T],hasTh&&['themen','Themen',T+'/themen'],hasU&&['ueben','Üben',T+'/ueben'],shPool().some(x=>x.tid===tid)&&['shorties','Shorties',T+'/shorties'],hasS&&['sim','Testsimulation',T+'/sim'],(progOf(tid).total||klasseOf(tid).length>1)&&['klasse','Klasse',T+'/klasse']].filter(Boolean);
-  return `<nav class="lnav" aria-label="Lernbereich">${L.map(([k,l,h])=>`<a href="${h}"${cur===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${k==='sim'?'<span class="lg">Testsimulation</span><span class="mo">Simulation</span>':l}</span></a>`).join('')}</nav>`;
+  return `<nav class="lnav" aria-label="Lernbereich">${L.map(([k,l,h])=>`<a href="${h}" data-k="${k}"${cur===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${k==='sim'?'<span class="lg">Testsimulation</span><span class="mo">Simulation</span>':l}</span></a>`).join('')}</nav>`;
 }
 function viewTest(v,id,tab,a1,a2){
   const t=S.tests.find(x=>x.id===id);
@@ -1223,6 +1223,7 @@ function viewUeben(t,a1,a2){
   ${F.length?`<div class="card ucard"><div><h3>Quiz</h3><p class="hint">${F.length} Fragen</p></div><div class="row" style="margin-top:0"><a class="btn${main==='mix'?' hl':''}" href="${T}/ueben/quiz/mix">Gemischt</a>${fe?`<a class="btn ghost" href="${T}/ueben/quiz/fehler">Nur Fehler (${fe})</a>`:''}</div>
     ${ths.length>1?`<div class="chips" aria-label="Nach Thema">${ths.map(th=>`<a class="chip" href="${T}/ueben/quiz/thema:${encodeURIComponent(th.id)}"><i class="dot" style="background:${thCol(th.id)}"></i>${esc(th.titel)}</a>`).join('')}</div>`:''}
     ${qz.length?`<p class="hint">Quiz: ${qz.map(q=>`<a href="${T}/ueben/quiz/alt:${encodeURIComponent(q.id)}">${esc(q.title)}</a>`).join(' · ')}</p>`:''}</div>`:''}
+  ${F.length>=3?`<div class="card ucard mosim"><div><h3>Testsimulation</h3><p class="hint">Bis 20 Fragen, 1 Minute pro Frage, mit Note</p></div><a class="btn" href="${T}/sim">Starten</a></div>`:''}
   ${spOf(t.id).length?`<h2 class="lh2">Spiele</h2>${spGruppen(t)}`:''}
   ${!K.length&&!F.length&&!spOf(t.id).length?'<p class="empty">Noch nichts zum Üben.</p>':''}`;
 }
