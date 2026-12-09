@@ -1568,3 +1568,30 @@ body:has(.shband){overflow:hidden}
   .ncompose{padding:10px}.nrow select{max-width:150px;font-size:13px}.nwi{font-size:12px}}
 .ntools .mo{display:none}
 @media(max-width:700px){.ntools .lg{display:none}.ntools .mo{display:inline}}
+/* Notizen am Laptop: links Schreiben und Filter (bleibt stehen), rechts die Notizen in Spalten */
+.nside{display:grid;gap:14px;align-content:start}
+@media(min-width:1000px){
+  .nwrap{max-width:1320px;grid-template-columns:340px 1fr;gap:28px;align-items:start}
+  .nside{position:sticky;top:calc(var(--toph,69px) + 70px);max-height:calc(100vh - var(--toph,69px) - 90px);overflow:auto;scrollbar-width:thin;padding-bottom:6px}
+  .ncompose textarea{min-height:110px}
+  .nrow select{max-width:none;flex:1 1 100%}
+  .nrow .btn{margin-left:auto}
+  .ntools{flex-wrap:wrap}.ntools input{flex:1 1 100%}.ntools .btn{flex:1}
+  .nchips{flex-direction:column;flex-wrap:nowrap;overflow:visible;gap:4px;align-items:stretch}
+  .nchips .chip{justify-content:space-between;display:flex;border-radius:10px;border-color:transparent;background:none;padding:8px 12px;white-space:normal;text-align:left}
+  .nchips .chip[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--ink)}
+  .nchips .chip:hover{background:#ffffff0d}
+  .nmain{display:grid;gap:22px;min-width:0}
+  .ngrp{display:block;columns:2 300px;column-gap:14px}
+  .ngrp>h3{column-span:all;margin:0 0 12px}
+  .note{break-inside:avoid;margin-bottom:14px;transition:border-color .15s}
+  .note:hover{border-color:#ffffff26}
+  .nacts{opacity:.35;transition:opacity .15s}.note:hover .nacts,.note:focus-within .nacts{opacity:1}
+  .nleer{max-width:560px}
+}
+/* Laptop: weniger Rand außen, überall */
+.wrap,.tin,.hin,.lhead>.narrow,.lbody>.narrow{max-width:1680px}
+.narrow{max-width:1400px}
+@media(min-width:1000px){.top,.band,.lhead{padding-left:24px;padding-right:24px}}
+@media(min-width:1000px){.lesson,.kwrap,.ktop,.kbar,.kcard,.row.kact{max-width:1100px}}
+.nwrap{max-width:none}

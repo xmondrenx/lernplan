@@ -761,14 +761,14 @@ function viewNotizen(t,filt){
   ths.forEach(th=>{if(byT.has(th.id))groups.push([th.titel,byT.get(th.id)])});if(byT.has(''))groups.push(['Allgemein',byT.get('')]);
   groups.forEach(g=>g[1].sort((a,b)=>(b.wichtig?1:0)-(a.wichtig?1:0)));
   const selTh=filt&&filt!=='alle'&&filt!=='wichtig'&&filt!=='allgemein'?filt:'';
-  return `<div class="nwrap">
+  return `<div class="nwrap"><aside class="nside">
   <form id="fNote" class="ncompose" autocomplete="off" data-test="${esc(t.id)}">
     <label class="sr" for="noteIn">Neue Notiz</label><textarea id="noteIn" rows="2" maxlength="8000" placeholder="Notiz schreiben … (**fett** geht auch)"></textarea>
     <div class="nrow">${ths.length?`<label class="sr" for="noteTh">Thema</label><select id="noteTh"><option value="">Ohne Thema</option>${ths.map(th=>`<option value="${esc(th.id)}"${selTh===th.id?' selected':''}>${esc(th.titel)}</option>`).join('')}</select>`:''}<label class="nwi"><input type="checkbox" id="noteWi"${filt==='wichtig'?' checked':''}> ★ Wichtig</label><button class="btn hl sm">Speichern</button></div>
   </form>
   ${all.length?`<div class="ntools"><label class="sr" for="noteQ">Notizen durchsuchen</label><input id="noteQ" type="search" placeholder="Suchen …" autocomplete="off"><button type="button" class="btn sm ghost" data-act="ncopyall" data-id="${esc(t.id)}" title="Alle Notizen kopieren">⧉ <span class="lg">Alle kopieren</span><span class="mo">Kopieren</span></button><button type="button" class="btn sm ghost" data-act="nki" data-id="${esc(t.id)}" title="Mit KI zusammenfassen">${KI_ICO} <span class="lg">Zusammenfassen</span><span class="mo">KI</span></button></div>
-  <div class="chips nchips">${chips}</div>`:''}
-  <div id="noteList">${groups.length?groups.map(([h,ns])=>`<section class="ngrp"><h3>${esc(h)} <small>${ns.length}</small></h3>${ns.map(noteCard).join('')}</section>`).join(''):`<div class="nleer"><p><b>${all.length?'Hier ist nichts.':'Noch keine Notizen.'}</b></p>${all.length?'':`<p>So kommt etwas hinein:</p><ul><li>Oben eine eigene Notiz schreiben.</li><li>In einer Lektion Text <b>markieren</b> und auf <b>+ Notiz</b> tippen.</li><li>Bei Karteikarten, Fragen und Absätzen auf <b>Notiz</b> tippen.</li><li>Unter einer KI-Antwort auf <b>Zu Notizen</b> tippen.</li></ul>`}</div>`}</div>
+  <div class="chips nchips">${chips}</div>`:''}</aside>
+  <div id="noteList" class="nmain">${groups.length?groups.map(([h,ns])=>`<section class="ngrp"><h3>${esc(h)} <small>${ns.length}</small></h3>${ns.map(noteCard).join('')}</section>`).join(''):`<div class="nleer"><p><b>${all.length?'Hier ist nichts.':'Noch keine Notizen.'}</b></p>${all.length?'':`<p>So kommt etwas hinein:</p><ul><li>Oben eine eigene Notiz schreiben.</li><li>In einer Lektion Text <b>markieren</b> und auf <b>+ Notiz</b> tippen.</li><li>Bei Karteikarten, Fragen und Absätzen auf <b>Notiz</b> tippen.</li><li>Unter einer KI-Antwort auf <b>Zu Notizen</b> tippen.</li></ul>`}</div>`}</div>
   </div>`;
 }
 function noteText(n){return String(n.text||'').replace(/\*\*([^*]+)\*\*/g,'$1')}
