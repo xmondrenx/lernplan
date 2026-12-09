@@ -894,8 +894,8 @@ function viewThema(t,thid){
   ${L.length?`<ol class="path" style="--c:${c}">${L.map((l,i)=>{const d=!!ls.lektionen[l.id],nx=l===nl;return `<li class="${d?'done':nx?'nx':''}"><a href="${T}/lektion/${encodeURIComponent(l.id)}"><span class="pn">${d?'✓':i+1}</span><span class="pt"><b>${esc(l.titel||'Lektion '+(i+1))}</b><small>${d?'erledigt':nx?'als Nächstes':'offen'}</small></span></a></li>`}).join('')}</ol>`:''}
   ${nl?`<div class="row"><a class="btn hl" href="${T}/lektion/${encodeURIComponent(nl.id)}">${L.indexOf(nl)?'Weiter: ':'Starten: '}${esc(nl.titel||'Lektion')} →</a></div>`:''}
   ${K.length||F.length?`<h3 class="lh3">Üben zu ${esc(th.titel)}</h3><div class="tiles">
-    ${F.length?`<a class="tile" href="${T}/ueben/quiz/thema:${encodeURIComponent(thid)}"><b>Quiz</b><span>${F.length} ${F.length===1?'Frage':'Fragen'}${fe?` · ${fe} falsch`:''}</span></a>`:''}
-    ${K.length?`<a class="tile" href="${T}/ueben/karten/${encodeURIComponent(thid)}"><b>Karteikarten</b><span>${K.length} Karten${due?` · ${due} fällig`:''}</span></a>`:''}</div>`:''}
+    ${F.length?`<a class="tile art-t" href="${T}/ueben/quiz/thema:${encodeURIComponent(thid)}">${artSvg('quiz')}<b>Quiz</b><span>${F.length} ${F.length===1?'Frage':'Fragen'}${fe?` · ${fe} falsch`:''}</span></a>`:''}
+    ${K.length?`<a class="tile art-t" href="${T}/ueben/karten/${encodeURIComponent(thid)}">${artSvg('karten')}<b>Karteikarten</b><span>${K.length} Karten${due?` · ${due} fällig`:''}</span></a>`:''}</div>`:''}
   ${spOf(t.id,thid).length?`<h3 class="lh3">Spiele zu ${esc(th.titel)}</h3>${spTiles(t,thid)}`:''}`;
 }
 
@@ -904,6 +904,47 @@ function viewThema(t,thid){
    Inhalte vom Typ "spiel" (Tabelle inhalte), daten.art bestimmt das Spiel:
    paare (Memory), sortieren, gleichung (Reaktionsgleichungen ausgleichen), atom (Atom-Baukasten), blitz (Richtig/Falsch auf Zeit).
    Bestwerte liegen im Lernstand unter spiele[id]. */
+/* Titelbilder für Spiele, Quiz und Karteikarten (eigene SVG-Illustrationen, je Art eigene Farben) */
+const ART_BG={sortieren:['#7c3aed','#db2777'],paare:['#0ea5e9','#6366f1'],gleichung:['#059669','#0ea5e9'],atom:['#2563eb','#7c3aed'],blitz:['#f59e0b','#ef4444'],tippen:['#14b8a6','#3b82f6'],meteor:['#1e1b4b','#7c2d12'],boss:['#4c1d95','#be123c'],quiz:['#f97316','#db2777'],karten:['#0891b2','#4f46e5']};
+const ART={
+sortieren:`<g opacity=".25"><circle cx="30" cy="20" r="3" fill="#fff"/><circle cx="170" cy="30" r="2" fill="#fff"/></g>
+  <g transform="translate(0 4)"><rect x="34" y="58" width="36" height="30" rx="5" fill="#fde047"/><rect x="82" y="58" width="36" height="30" rx="5" fill="#67e8f9"/><rect x="130" y="58" width="36" height="30" rx="5" fill="#86efac"/>
+  <rect x="30" y="54" width="44" height="7" rx="3" fill="#facc15"/><rect x="78" y="54" width="44" height="7" rx="3" fill="#22d3ee"/><rect x="126" y="54" width="44" height="7" rx="3" fill="#4ade80"/></g>
+  <g class="af"><rect x="44" y="18" width="18" height="18" rx="4" fill="#fff" transform="rotate(-12 53 27)"/><circle cx="100" cy="30" r="10" fill="#fff"/><path d="M148 16l11 20h-22z" fill="#fff"/></g>
+  <path d="M53 40v8M100 43v6M148 40v8" stroke="#fff" stroke-width="2.5" stroke-dasharray="2 3" stroke-linecap="round" opacity=".8"/>`,
+paare:`<g transform="rotate(-6 100 50)"><rect x="28" y="18" width="30" height="40" rx="6" fill="#ffffff2e"/><rect x="64" y="14" width="30" height="40" rx="6" fill="#fff"/><text x="79" y="41" font-size="18" text-anchor="middle" font-weight="800" fill="#6366f1" font-family="system-ui">Fe</text>
+  <rect x="100" y="20" width="30" height="40" rx="6" fill="#fff"/><text x="115" y="44" font-size="10" text-anchor="middle" font-weight="800" fill="#0ea5e9" font-family="system-ui">Eisen</text>
+  <rect x="136" y="16" width="30" height="40" rx="6" fill="#ffffff2e"/><rect x="46" y="62" width="30" height="40" rx="6" fill="#ffffff2e"/><rect x="118" y="64" width="30" height="40" rx="6" fill="#ffffff2e"/></g>
+  <path class="af" d="M96 70l5-5 5 5 5-5" stroke="#fde047" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="160" cy="76" r="9" fill="#fde047"/><path d="M155 76l4 4 7-8" stroke="#6366f1" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+gleichung:`<path d="M100 22v58M70 86h60" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="aw" d="M40 34h120" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 34l-16 28h32zM160 34l-16 28h32z" fill="#ffffff40" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="34" cy="56" r="6" fill="#fde047"/><circle cx="46" cy="56" r="6" fill="#fde047"/><circle cx="154" cy="56" r="6" fill="#f472b6"/><circle cx="166" cy="56" r="6" fill="#f472b6"/>
+  <circle cx="100" cy="22" r="7" fill="#fff"/><text x="100" y="98" font-size="11" text-anchor="middle" font-weight="800" fill="#fff" opacity=".85" font-family="system-ui">2H₂ + O₂ → 2H₂O</text>`,
+atom:`<g class="ar" style="transform-origin:100px 50px"><ellipse cx="100" cy="50" rx="62" ry="20" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9"/><ellipse cx="100" cy="50" rx="62" ry="20" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9" transform="rotate(60 100 50)"/><ellipse cx="100" cy="50" rx="62" ry="20" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9" transform="rotate(-60 100 50)"/>
+  <circle cx="162" cy="50" r="5" fill="#67e8f9"/><circle cx="69" cy="23" r="5" fill="#67e8f9"/><circle cx="69" cy="77" r="5" fill="#67e8f9"/></g>
+  <circle cx="95" cy="47" r="8" fill="#f87171"/><circle cx="105" cy="47" r="8" fill="#e5e7eb"/><circle cx="100" cy="56" r="8" fill="#f87171"/><circle cx="100" cy="42" r="7" fill="#e5e7eb"/>`,
+blitz:`<circle cx="100" cy="52" r="34" fill="#ffffff26"/><circle cx="100" cy="52" r="34" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="160 214" stroke-linecap="round" transform="rotate(-90 100 52)"/>
+  <path class="af" d="M106 20L82 56h16l-6 28 26-38h-17z" fill="#fde047" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M36 30h18M30 44h22M38 58h14M148 30h18M150 44h22M148 58h14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>`,
+tippen:`<rect x="30" y="16" width="140" height="28" rx="8" fill="#fff"/><text x="44" y="36" font-size="15" font-weight="800" fill="#0f766e" font-family="system-ui">H₂O = Wass</text><rect class="ab" x="134" y="22" width="3" height="16" fill="#0f766e"/>
+  ${[0,1,2,3,4,5,6].map(i=>`<rect x="${32+i*20}" y="54" width="16" height="14" rx="3" fill="#ffffff${i===3?'':'55'}"/>`).join('')}${[0,1,2,3,4,5].map(i=>`<rect x="${42+i*20}" y="72" width="16" height="14" rx="3" fill="#ffffff55"/>`).join('')}`,
+meteor:`<g opacity=".7"><circle cx="20" cy="14" r="1.5" fill="#fff"/><circle cx="60" cy="8" r="1" fill="#fff"/><circle cx="150" cy="12" r="1.5" fill="#fff"/><circle cx="185" cy="30" r="1" fill="#fff"/></g>
+  <g class="am"><path d="M64 10L92 40" stroke="#fb923c" stroke-width="7" stroke-linecap="round" opacity=".55"/><circle cx="94" cy="42" r="10" fill="#f97316"/><circle cx="91" cy="39" r="3" fill="#fdba74"/></g>
+  <path d="M130 6l18 20" stroke="#fb923c" stroke-width="5" stroke-linecap="round" opacity=".5"/><circle cx="150" cy="28" r="7" fill="#f97316"/>
+  <path d="M0 100V78h14V66h12v12h10V58h16v20h10V70h14v30zM96 100V74h12V62h14v14h10V68h16v12h12V60h18v40h22V100z" fill="#0b0d17"/><g fill="#fde047" opacity=".8"><rect x="40" y="64" width="3" height="3"/><rect x="110" y="68" width="3" height="3"/><rect x="170" y="66" width="3" height="3"/><rect x="18" y="82" width="3" height="3"/></g>`,
+boss:`<rect x="40" y="10" width="120" height="8" rx="4" fill="#00000055"/><rect x="40" y="10" width="78" height="8" rx="4" fill="#4ade80"/>
+  <g class="af"><path d="M62 92c0-34 16-62 38-62s38 28 38 62z" fill="#a3e635"/><circle cx="86" cy="56" r="10" fill="#fff"/><circle cx="114" cy="56" r="10" fill="#fff"/><circle cx="88" cy="58" r="4.5" fill="#111"/><circle cx="112" cy="58" r="4.5" fill="#111"/>
+  <path d="M76 44l18 6M124 44l-18 6" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M84 76q16 10 32 0" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M92 78l3 6 3-6M104 78l3 6 3-6" fill="#fff"/></g>
+  <path d="M150 40l14-8-4 14 14 2-14 8" fill="#fde047"/>`,
+quiz:`<rect x="26" y="16" width="96" height="44" rx="12" fill="#fff"/><path d="M50 60l-4 14 16-14" fill="#fff"/><text x="74" y="48" font-size="30" text-anchor="middle" font-weight="900" fill="#ea580c" font-family="system-ui">?</text>
+  <g font-family="system-ui" font-weight="800" font-size="11"><rect x="118" y="38" width="58" height="16" rx="8" fill="#ffffff40"/><text x="128" y="50" fill="#fff">A</text><rect x="118" y="58" width="58" height="16" rx="8" fill="#4ade80"/><text x="128" y="70" fill="#14532d">B ✓</text><rect x="118" y="78" width="58" height="16" rx="8" fill="#ffffff40"/><text x="128" y="90" fill="#fff">C</text></g>`,
+karten:`<rect x="58" y="26" width="92" height="58" rx="10" fill="#ffffff40" transform="rotate(8 104 55)"/><rect x="52" y="22" width="92" height="58" rx="10" fill="#ffffff70" transform="rotate(-4 98 51)"/>
+  <g class="af"><rect x="54" y="18" width="92" height="58" rx="10" fill="#fff"/><text x="100" y="45" font-size="13" text-anchor="middle" font-weight="800" fill="#4f46e5" font-family="system-ui">Fe</text><path d="M70 56h60" stroke="#c7d2fe" stroke-width="2"/><text x="100" y="69" font-size="10" text-anchor="middle" font-weight="700" fill="#0891b2" font-family="system-ui">= Eisen</text></g>
+  <path d="M160 28a14 14 0 1 1-4-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M158 12l-2 7 7 1" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`
+};
+function artSvg(k){const a=ART[k]?k:'blitz',[c1,c2]=ART_BG[a],id='ag'+a;
+  return `<svg class="art" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="200" height="100" fill="url(#${id})"/><circle cx="180" cy="-10" r="50" fill="#ffffff14"/><circle cx="10" cy="110" r="40" fill="#ffffff10"/>${ART[a]}</svg>`}
+
 const SPIELE={paare:'Memory',sortieren:'Sortieren',gleichung:'Ausgleichen',atom:'Atom-Baukasten',blitz:'Blitzrunde',tippen:'Schreiben',meteor:'Arcade',boss:'Arcade'};
 const SPIC={
   paare:'<rect x="3" y="4" width="8" height="11" rx="2"/><rect x="13" y="9" width="8" height="11" rx="2"/>',
@@ -922,7 +963,7 @@ function spSave(tid,id,score,max){
   const o=ls.spiele[id]||{best:0,n:0},neu=score>(o.best||0);o.n=(o.n||0)+1;o.at=ymd(today());o.max=max;if(neu)o.best=score;ls.spiele[id]=o;saveLs(tid);return neu;
 }
 let spT=0;function stopSp(){if(spT){clearInterval(spT);clearTimeout(spT);spT=0}if(typeof mtRaf!=='undefined'&&mtRaf){cancelAnimationFrame(mtRaf);mtRaf=0}}
-function spTile(t,g){const d=D(g),r=spRec(t.id,g.id);return `<a class="sptile" href="#/test/${encodeURIComponent(t.id)}/ueben/spiel/${encodeURIComponent(g.id)}" style="--c:${thCol(g.thema_id)}"><span class="spi">${spIcon(d.art)}</span><span class="spt"><small>${SPIELE[d.art]}</small><b>${esc(g.titel||SPIELE[d.art])}</b><span>${r?`Bestwert ${r.best}${r.max?' von '+r.max:''}`:'Noch nicht gespielt'}</span></span></a>`}
+function spTile(t,g){const d=D(g),r=spRec(t.id,g.id);return `<a class="sptile" href="#/test/${encodeURIComponent(t.id)}/ueben/spiel/${encodeURIComponent(g.id)}" style="--c:${thCol(g.thema_id)}">${artSvg(d.art)}<span class="spt"><small>${SPIELE[d.art]}</small><b>${esc(g.titel||SPIELE[d.art])}</b><span>${r?`Bestwert ${r.best}${r.max?' von '+r.max:''}`:'Noch nicht gespielt'}</span></span></a>`}
 // Üben-Seite: Spiele ohne Thema zuerst (z. B. Blitzrunde), dann nach Thema gruppiert.
 function spGruppen(t){const G=spOf(t.id),frei=G.filter(g=>!g.thema_id);return (frei.length?`<div class="sptiles">${frei.map(g=>spTile(t,g)).join('')}</div>`:'')+themenOf(t.id).filter(th=>G.some(g=>g.thema_id===th.id)).map(th=>`<h3 class="spgh"><i class="dot" style="background:${thCol(th.id)}"></i>${esc(th.titel)}</h3>${spTiles(t,th.id)}`).join('')}
 function spTiles(t,th){const G=spOf(t.id,th);return G.length?`<div class="sptiles">${G.map(g=>spTile(t,g)).join('')}</div>`:''}
@@ -1334,11 +1375,11 @@ function viewUeben(t,a1,a2){
   const K=inhOf(t.id,'karte'),due=dueOf(t.id).length,neu=newOf(t.id).length,F=fragenOf(t.id),fe=wrongOf(t.id).length,ths=themenOf(t.id).filter(th=>fragenOf(t.id,th.id).length),qz=quizzesOf(t.id).filter(q=>validQs(q).length);
   const main=due||(!F.length)?'karten':'mix';
   const setH=setRow(t);
-  return `${setH}${K.length?`<div class="card ucard"><div><h3>Karteikarten</h3><p class="hint">${K.length} Karten · ${[due&&due+' fällig',neu&&neu+' neu'].filter(Boolean).join(' · ')||'nichts fällig'}</p></div><a class="btn${main==='karten'?' hl':''}" href="${T}/ueben/karten">${due?'Wiederholen':neu?'Neue Karten lernen':'Alle Karten üben'}</a></div>`:''}
-  ${F.length?`<div class="card ucard"><div><h3>Quiz</h3><p class="hint">${F.length} Fragen</p></div><div class="row" style="margin-top:0"><a class="btn${main==='mix'?' hl':''}" href="${T}/ueben/quiz/mix">Gemischt</a>${fe?`<a class="btn ghost" href="${T}/ueben/quiz/fehler">Nur Fehler (${fe})</a>`:''}</div>
+  return `${setH}${K.length?`<div class="card ucard">${artSvg('karten')}<div><h3>Karteikarten</h3><p class="hint">${K.length} Karten · ${[due&&due+' fällig',neu&&neu+' neu'].filter(Boolean).join(' · ')||'nichts fällig'}</p></div><a class="btn${main==='karten'?' hl':''}" href="${T}/ueben/karten">${due?'Wiederholen':neu?'Neue Karten lernen':'Alle Karten üben'}</a></div>`:''}
+  ${F.length?`<div class="card ucard">${artSvg('quiz')}<div><h3>Quiz</h3><p class="hint">${F.length} Fragen</p></div><div class="row" style="margin-top:0"><a class="btn${main==='mix'?' hl':''}" href="${T}/ueben/quiz/mix">Gemischt</a>${fe?`<a class="btn ghost" href="${T}/ueben/quiz/fehler">Nur Fehler (${fe})</a>`:''}</div>
     ${ths.length>1?`<div class="chips" aria-label="Nach Thema">${ths.map(th=>`<a class="chip" href="${T}/ueben/quiz/thema:${encodeURIComponent(th.id)}"><i class="dot" style="background:${thCol(th.id)}"></i>${esc(th.titel)}</a>`).join('')}</div>`:''}
     ${qz.length?`<p class="hint">Quiz: ${qz.map(q=>`<a href="${T}/ueben/quiz/alt:${encodeURIComponent(q.id)}">${esc(q.title)}</a>`).join(' · ')}</p>`:''}</div>`:''}
-  ${F.length>=3?`<div class="card ucard mosim"><div><h3>Testsimulation</h3><p class="hint">Bis 20 Fragen, 1 Minute pro Frage, mit Note</p></div><a class="btn" href="${T}/sim">Starten</a></div>`:''}
+  ${F.length>=3?`<div class="card ucard mosim">${artSvg('blitz')}<div><h3>Testsimulation</h3><p class="hint">Bis 20 Fragen, 1 Minute pro Frage, mit Note</p></div><a class="btn" href="${T}/sim">Starten</a></div>`:''}
   ${spOf(t.id).length?`<h2 class="lh2">Spiele</h2>${spGruppen(t)}`:''}
   ${!K.length&&!F.length&&!spOf(t.id).length?'<p class="empty">Noch nichts zum Üben.</p>':''}`;
 }
