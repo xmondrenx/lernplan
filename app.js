@@ -1722,7 +1722,7 @@ document.addEventListener('click',e=>{
   else if(a==='askki')startKi(b.dataset.ref);
   else if(a==='kisug'){const ta=$('kiFrage'),f=$('fKi');if(ta&&f&&!S.kiBusy){ta.value=b.dataset.q||'';f.requestSubmit()}}
   else if(a==='kiquiz')kiQuiz(id,b);
-  else if(a==='del'){if(b.dataset.armed)doDelete(b.dataset.t,id);else{b.dataset.armed='1';const o=b.textContent;b.textContent='Wirklich löschen?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},4000)}}
+  else if(a==='del'){if(b.dataset.armed)doDelete(b.dataset.t,id);else{b.dataset.armed='1';const o=b.innerHTML,ico=b.classList.contains('ibtn')||b.classList.contains('pdel');b.textContent=ico?'Löschen?':'Wirklich löschen?';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.innerHTML=o}},4000)}}
   else if(a==='eq'){const q=S.quizzes.find(x=>x.id===id),f=$('fQuiz');if(q&&f){const dt=f.closest('details');if(dt)dt.open=true;f.dataset.id=q.id;$('qTitle').value=q.title;$('qText').value=serQ(q.questions||[]);$('fQuizH').textContent='Quiz ändern';f.scrollIntoView({behavior:smooth(),block:'start'})}}
 });
 // Höhe der HTML-Quiz-Rahmen: nur Zahlen von den eigenen Rahmen annehmen.
