@@ -347,7 +347,7 @@ function nextHtml(){
 }
 // Laptop: unter dem nächsten Test die folgenden Tests und neue Beiträge, damit links nichts leer bleibt.
 function danachHtml(){
-  const ts=upcoming().slice(1,5),ps=S.posts.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,ts.length>=3?2:3);
+  const ts=upcoming().slice(1,5),ps=S.posts.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,ts.length>=3?1:2);
   if(!ts.length&&!ps.length)return '';
   const tl=ts.map(t=>{const n=daysTo(t.date),d=pd(t.date);return `<a class="dn" href="${testHref(t.id)}" style="--c:${col(t.subject)}"><span class="dnd"><b>${d.getDate()}</b>${esc(MON[d.getMonth()]||'')}</span><span class="dnt"><small>${esc(t.subject)} · ${esc(t.kind)}</small><b>${esc(t.title)}</b></span><em>${n===1?'morgen':'in '+n+' Tagen'}</em></a>`}).join('');
   const pl=ps.map(x=>`<a class="dn dp" href="#/post/${encodeURIComponent(x.id)}"><span class="dnt"><small>${esc(x.subject||'Forum')} · ${esc(ago(x.created_at))}</small><b>${esc(x.title||'')}</b></span></a>`).join('');

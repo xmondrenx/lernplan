@@ -1154,3 +1154,5 @@ body:has(.kiband){overflow:hidden}
 .dp .dnt{padding-left:4px}
 @media(max-width:900px){.danach{display:none}}
 .ncol>.next{align-self:stretch}
+/* Linke Spalte nie höher als der Kalender: Danach füllt nur den Rest */
+.danach{contain:size;min-height:0;overflow:hidden}
