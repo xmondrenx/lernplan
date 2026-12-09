@@ -1506,3 +1506,18 @@ body:has(.shband){overflow:hidden}
 .shpause svg{width:42px;height:42px;fill:#fff;margin-left:4px}
 .shz.pausiert .shpause{opacity:1;transform:scale(1)}
 .shz.pausiert .shlad{opacity:0}
+/* Shorties-Video randlos und ruhig: Video füllt alles, Verläufe oben/unten, Knöpfe nur als Symbole */
+.shz.sh-video{max-width:none;width:100%}
+.shvid{object-fit:cover}
+@media(min-width:701px){.shz.sh-video{max-width:min(520px,100%)}}
+.shz.sh-video::before,.shz.sh-video::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}
+.shz.sh-video::before{top:0;height:120px;background:linear-gradient(#000a,#0000)}
+.shz.sh-video::after{bottom:0;height:200px;background:linear-gradient(#0000,#000b)}
+.shz.sh-video .shacts{right:8px;bottom:70px;gap:16px}
+.shz.sh-video .shacts button,.shz.sh-video .shacts svg,.shacts button,.shacts svg{background:transparent!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0}
+.shz.sh-video .shacts svg{width:40px;height:40px;padding:4px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.shton{right:10px;width:36px;height:36px}
+.shvt{bottom:20px;right:70px;font-size:16px}
+.shband .shtop .chip{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media(max-width:700px){.shtop .chips{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.shtop .chip{background:transparent}.shtop .chip[aria-pressed=true]{background:rgba(255,255,255,.18)}}
+@media(max-width:700px){.shtop .chips .chip{background:transparent!important;border-color:transparent!important;color:#fff}.shtop .chips .chip[aria-pressed=true]{background:rgba(255,255,255,.2)!important}}
