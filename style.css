@@ -1636,3 +1636,4 @@ body:has(.shband){overflow:hidden}
 @media(orientation:portrait) and (pointer:coarse) and (min-width:601px) and (max-width:1100px){.sptiles,.tiles{grid-template-columns:repeat(3,1fr)}}
 .selnote.unten{left:50%!important;transform:translateX(-50%);top:auto;padding:13px 22px;font-size:16px;animation:selein .18s ease-out}
 @keyframes selein{from{opacity:0;transform:translate(-50%,10px)}}
+.kcard[data-act]{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}

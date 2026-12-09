@@ -1400,7 +1400,7 @@ function viewKarten(t,th){
   const s=kState(ls,k.id)||{box:0};
   const gl=isSet?setGelernt(t.id,sn):0,tot=isSet?all.length:Z.q.length;
   return `<div class="ktop">${back}<span class="kcount">${isSet?`${gl}/${tot} gelernt`:`${Z.i+1}/${Z.q.length}`}</span></div><div class="track kbar"><i style="width:${Math.round((isSet?gl/tot:Z.i/Z.q.length)*100)}%"></i></div>
-  <div class="kcard${Z.flip?' flip':''}" style="--c:${thCol(k.thema_id)}"><p class="kfront">${esc(k.text)}</p>${Z.flip?`<p class="kback">${esc(D(k).rueckseite||'')}</p>`:''}</div>
+  <div class="kcard${Z.flip?' flip':''}" style="--c:${thCol(k.thema_id)}" data-act="kflip" role="button" tabindex="0" aria-label="Karte umdrehen"><p class="kfront">${esc(k.text)}</p>${Z.flip?`<p class="kback">${esc(D(k).rueckseite||'')}</p>`:''}</div>
   <div class="row kact">${Z.flip?`<button class="btn hl" type="button" data-act="kok" data-id="${esc(k.id)}" data-test="${esc(t.id)}">Gewusst</button><button class="btn ghost" type="button" data-act="kno" data-id="${esc(k.id)}" data-test="${esc(t.id)}">Nochmal</button>`:`<button class="btn hl" type="button" data-act="kflip">Umdrehen</button>`}</div>
   <div class="lfoot">${askBtn(k.id)}</div>`;
 }
@@ -2298,7 +2298,7 @@ document.addEventListener('click',e=>{
   else if(a==='pqnext'&&S.pq){S.pq.i++;S.pq.picked=null;route()}
   else if(a==='pqagain'){S.pq=null;route()}
   else if(a==='spick'){const tid=b.dataset.ctx,q=fragenOf(tid).find(x=>x.id===b.dataset.q);if(q){S.spick[q.id]=+id;answer(tid,q.id,+id===q.c);route()}}
-  else if(a==='kflip'&&S.kz){S.kz.flip=true;route()}
+  else if(a==='kflip'&&S.kz){if(getSelection&&String(getSelection()).trim())return;S.kz.flip=!S.kz.flip;route()}
   else if(a==='kok'||a==='kno')rateCard(b.dataset.test,id,a==='kok');
   else if(a==='kall'){const tid=b.dataset.test;S.kz={key:tid+'|'+(id||''),q:String(id||'').startsWith('set:')?kSpread(shuffle(setCards(tid,id.slice(4)).map(k=>k.id))):kSpread(shuffle(inhOf(tid,'karte',id||'').map(k=>k.id))),i:0,flip:false,ok:0};route()}
   else if(a==='simgo')startSim(b.dataset.test);
