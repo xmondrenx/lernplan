@@ -58,6 +58,7 @@ Kleine Spiele zum Üben, `daten.art` bestimmt das Spiel. Erscheinen unter Üben,
 - `atom` (Atom-Baukasten): `{"art":"atom","aufgaben":[{"z":8,"a":17,"l":-2}]}` (Ordnungszahl, Massenzahl, Ladung).
 - `tippen` (Schreiben, für Vokabeln): `{"art":"tippen","richtung":"beide"|"de-en"|"en-de","runde":10,"paare":[["to go cold turkey","einen kalten Entzug machen"], …]}`. Prüfung tolerant: Groß/Klein, „to“, Klammern, „a / b“ als Alternativen, kleine Tippfehler. Falsche kommen am Ende der Runde nochmal.
 - `blitz` (60 Sekunden Richtig/Falsch): `{"art":"blitz","aussagen":[["Aussage",1,"Erklärung"], …]}` (1 = stimmt, 0 = stimmt nicht).
+Automatisch (ohne Eintrag): **Meteoritenhagel** (`meteor`) und **Bosskampf** (`boss`) erscheinen bei jedem Test mit mindestens 8 passenden Karten oder Fragen (`autoSp`, `spPool`). Kurze Antworten (bis 40 Zeichen) für Meteore, bis 90 für den Bosskampf.
 `text` ist die kurze Anleitung, `titel` der Name. Ohne `thema` steht das Spiel ganz oben bei Üben.
 
 `farbe` ist optional (sonst automatisch). Weitere Typen: `aussage` (einzelner Merksatz), `video` (eigenständiges Video mit `text` als Beschreibung).

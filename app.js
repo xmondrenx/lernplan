@@ -781,15 +781,16 @@ function viewThema(t,thid){
    Inhalte vom Typ "spiel" (Tabelle inhalte), daten.art bestimmt das Spiel:
    paare (Memory), sortieren, gleichung (Reaktionsgleichungen ausgleichen), atom (Atom-Baukasten), blitz (Richtig/Falsch auf Zeit).
    Bestwerte liegen im Lernstand unter spiele[id]. */
-const SPIELE={paare:'Memory',sortieren:'Sortieren',gleichung:'Ausgleichen',atom:'Atom-Baukasten',blitz:'Blitzrunde',tippen:'Schreiben'};
+const SPIELE={paare:'Memory',sortieren:'Sortieren',gleichung:'Ausgleichen',atom:'Atom-Baukasten',blitz:'Blitzrunde',tippen:'Schreiben',meteor:'Arcade',boss:'Arcade'};
 const SPIC={
   paare:'<rect x="3" y="4" width="8" height="11" rx="2"/><rect x="13" y="9" width="8" height="11" rx="2"/>',
   sortieren:'<path d="M4 6h7M4 12h7M4 18h7M15 4v16M15 20l-3-3M15 20l3-3"/>',
   gleichung:'<path d="M3 12h4M5 10v4M10 12h5M13 9l3 3-3 3M18 10h3M18 14h3"/>',
   atom:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
-  blitz:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',tippen:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'};
+  blitz:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',tippen:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  meteor:'<circle cx="15" cy="15" r="5"/><path d="M11 11 3 3M14 9 9 4M9 14 4 9"/>',boss:'<path d="M5 20v-8a7 7 0 0 1 14 0v8l-2.5-2-2.5 2-2-2-2 2-2.5-2z"/><path d="M9 11h.01M15 11h.01"/>'};
 const spIcon=a=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SPIC[a]||SPIC.blitz}</svg>`;
-const spOf=(tid,th)=>inhOf(tid,'spiel',th).filter(x=>SPIELE[D(x).art]);
+const spOf=(tid,th)=>(th?[]:autoSp(tid)).concat(inhOf(tid,'spiel',th).filter(x=>SPIELE[D(x).art]));
 // Zahlen in Formeln tief stellen: H2O, C6H12O6, LD50. Text wird vorher escaped.
 const fx=s=>esc(s).replace(/([A-Za-z\)])(\d+)/g,'$1<sub>$2</sub>');
 function spRec(tid,id){const ls=myLs(tid);return (ls.spiele&&ls.spiele[id])||null}
@@ -797,7 +798,7 @@ function spSave(tid,id,score,max){
   const ls=myLs(tid);if(!ls.spiele||typeof ls.spiele!=='object')ls.spiele={};
   const o=ls.spiele[id]||{best:0,n:0},neu=score>(o.best||0);o.n=(o.n||0)+1;o.at=ymd(today());o.max=max;if(neu)o.best=score;ls.spiele[id]=o;saveLs(tid);return neu;
 }
-let spT=0;function stopSp(){if(spT){clearInterval(spT);spT=0}}
+let spT=0;function stopSp(){if(spT){clearInterval(spT);clearTimeout(spT);spT=0}if(typeof mtRaf!=='undefined'&&mtRaf){cancelAnimationFrame(mtRaf);mtRaf=0}}
 function spTile(t,g){const d=D(g),r=spRec(t.id,g.id);return `<a class="sptile" href="#/test/${encodeURIComponent(t.id)}/ueben/spiel/${encodeURIComponent(g.id)}" style="--c:${thCol(g.thema_id)}"><span class="spi">${spIcon(d.art)}</span><span class="spt"><small>${SPIELE[d.art]}</small><b>${esc(g.titel||SPIELE[d.art])}</b><span>${r?`Bestwert ${r.best}${r.max?' von '+r.max:''}`:'Noch nicht gespielt'}</span></span></a>`}
 // Üben-Seite: Spiele ohne Thema zuerst (z. B. Blitzrunde), dann nach Thema gruppiert.
 function spGruppen(t){const G=spOf(t.id),frei=G.filter(g=>!g.thema_id);return (frei.length?`<div class="sptiles">${frei.map(g=>spTile(t,g)).join('')}</div>`:'')+themenOf(t.id).filter(th=>G.some(g=>g.thema_id===th.id)).map(th=>`<h3 class="spgh"><i class="dot" style="background:${thCol(th.id)}"></i>${esc(th.titel)}</h3>${spTiles(t,th.id)}`).join('')}
@@ -805,7 +806,9 @@ function spTiles(t,th){const G=spOf(t.id,th);return G.length?`<div class="sptile
 
 // Neue Runde vorbereiten
 function spNew(g){
-  const d=D(g),art=d.art,o={id:g.id,art,i:0,ok:0,fehler:[],done:false,t0:Date.now()};
+  const d=D(g),art=d.art,o={id:g.id,tid:g.test_id,art,i:0,ok:0,fehler:[],done:false,t0:Date.now()};
+  if(art==='meteor')mtNew(o,g.test_id);
+  if(art==='boss')bsNew(o,g.test_id);
   if(art==='paare'){const P=shuffle((d.paare||[]).filter(p=>Array.isArray(p)&&p.length>1).slice()).slice(0,6);o.cards=shuffle(P.flatMap((p,k)=>[{k,t:String(p[0])},{k,t:String(p[1])}]));o.open=[];o.found=[];o.zuege=0;o.n=P.length}
   if(art==='sortieren')o.q=shuffle((d.items||[]).slice()).slice(0,12);
   if(art==='gleichung'){o.q=shuffle((d.aufgaben||[]).slice()).slice(0,6);o.k=null;o.tipp=0}
@@ -815,7 +818,7 @@ function spNew(g){
   S.sp=o;return o;
 }
 function viewSpiel(t,id){
-  const T='#/test/'+encodeURIComponent(t.id),g=S.inhalte.find(x=>x.id===id&&x.typ==='spiel'&&x.test_id===t.id);
+  const T='#/test/'+encodeURIComponent(t.id),g=spOf(t.id).find(x=>x.id===id)||S.inhalte.find(x=>x.id===id&&x.typ==='spiel'&&x.test_id===t.id);
   if(!g)return `<a class="back" href="${T}/ueben">← Üben</a><p class="empty">Dieses Spiel gibt es nicht mehr.</p>`;
   const d=D(g),o=S.sp&&S.sp.id===id?S.sp:spNew(g),r=spRec(t.id,id);
   const head=`<a class="back" href="${T}/ueben">← Üben</a><div class="sphead" style="--c:${thCol(g.thema_id)}"><span class="spi">${spIcon(o.art)}</span><div><p class="eyebrow">${SPIELE[o.art]}${r?` · Bestwert ${r.best}${r.max?' von '+r.max:''}`:''}</p><h2>${esc(g.titel||SPIELE[o.art])}</h2></div></div>`;
@@ -827,16 +830,18 @@ function viewSpiel(t,id){
   else if(o.art==='atom')body=spAtom(o);
   else if(o.art==='blitz')body=spBlitz(o);
   else if(o.art==='tippen')body=spTip(o);
-  return head+`<div class="spbody">${body}</div><div class="lfoot">${askBtn(g.id)}</div>`;
+  else if(o.art==='meteor')body=spMeteor(o);
+  else if(o.art==='boss')body=spBoss(o);
+  return head+`<div class="spbody">${body}</div>${g.auto?'':`<div class="lfoot">${askBtn(g.id)}</div>`}`;
 }
 function spEnde(t,g,o){
   const T='#/test/'+encodeURIComponent(t.id),max=o.max,r=spRec(t.id,g.id);
   const lob=max&&o.score/max>=.9?'Stark!':max&&o.score/max>=.6?'Gut gemacht!':'Weiter üben, das wird!';
-  return `<div class="card spend"><p class="eyebrow">${o.neu?'Neuer Bestwert!':'Fertig'}</p><h2>${lob}</h2><p class="spscore"><b>${o.score}</b>${max?` von ${max}`:''} ${esc(o.einheit||'Punkte')}</p>${r&&!o.neu?`<p class="hint">Dein Bestwert: ${r.best}</p>`:''}
+  return `<div class="card spend"><p class="eyebrow">${o.neu?'Neuer Bestwert!':'Fertig'}</p><h2>${esc(o.titel||lob)}</h2><p class="spscore"><b>${o.score}</b>${max?` von ${max}`:''} ${esc(o.einheit||'Punkte')}</p>${r&&!o.neu?`<p class="hint">Dein Bestwert: ${r.best}</p>`:''}
   ${o.fehler.length?`<h3 class="lh3">Das nochmal anschauen</h3><ul class="spfehler">${o.fehler.map(f=>`<li><b>${fx(f.t)}</b><span>${fx(f.x)}</span></li>`).join('')}</ul>`:''}
   <div class="row"><button class="btn hl" type="button" data-act="sp" data-k="neu">Nochmal spielen</button><a class="btn ghost" href="${T}/ueben">Andere Spiele</a></div></div>`;
 }
-function spFertig(o,score,max,einheit){const tid=(S.inhalte.find(x=>x.id===o.id)||{}).test_id;o.done=true;o.score=score;o.max=max;o.einheit=einheit;o.neu=tid?spSave(tid,o.id,score,max):false;stopSp()}
+function spFertig(o,score,max,einheit){const tid=o.tid||(S.inhalte.find(x=>x.id===o.id)||{}).test_id;o.done=true;o.score=score;o.max=max;o.einheit=einheit;o.neu=tid?spSave(tid,o.id,score,max):false;stopSp()}
 
 /* Memory */
 function spPaare(o){
@@ -949,11 +954,155 @@ function spBlitzPick(o,v){
   o.i++;if(o.i%o.q.length===0)o.q=shuffle(o.q.slice());
 }
 function tickSp(){
-  stopSp();const o=S.sp;if(!o||o.art!=='blitz'||o.done)return;
+  stopSp();const o=S.sp;if(!o||o.done)return;
+  if(o.art==='meteor'){if(o.run&&$('mtSky'))mtMount(o);return}
+  if(o.art==='boss'){bsTick(o);return}
+  if(o.art!=='blitz')return;
   spT=setInterval(()=>{const left=Math.max(0,Math.ceil((o.end-Date.now())/1000)),el=$('blTime'),bar=$('blBar');
     if(el)el.textContent=left+' s';if(bar)bar.style.width=(left/60*100)+'%';
     if(!el||!document.contains(el)){stopSp();return}
     if(left<=0){spFertig(o,o.ok,0,'richtig in 60 Sekunden');route()}},250);
+}
+/* ---------- Automatische Spiele aus Karten und Fragen: Meteoritenhagel und Bosskampf ---------- */
+const spPoolC={};
+function spPool(tid){
+  const key=tid+':'+S.inhalte.length;if(spPoolC[tid]&&spPoolC[tid].key===key)return spPoolC[tid].p;
+  const out=[];
+  fragenOf(tid).forEach(q=>{const a=q.a[q.c];if(a)out.push({f:String(q.text),a:String(a),opts:q.a.filter((_,i)=>i!==q.c).map(String),x:q.x||''})});
+  const ks=inhOf(tid,'karte').map(k=>{const m=/\.k\d+([a-z])$/.exec(k.id);return {f:String(k.text||'').trim(),a:String(D(k).rueckseite||'').trim(),g:m?m[1]:''}}).filter(k=>k.f&&k.a);
+  ks.forEach(k=>out.push({f:k.f,a:k.a,pool:ks.filter(x=>x.g===k.g&&x.a!==k.a)}));
+  spPoolC[tid]={key,p:out};return out;
+}
+// Falsche Antworten: bei Fragen die echten, bei Karten ähnlich lange Rückseiten anderer Karten.
+function spOpts(it,n,max){
+  let o=it.opts?shuffle(it.opts.slice()):shuffle((it.pool||[]).map(x=>x.a).sort((a,b)=>Math.abs(a.length-it.a.length)-Math.abs(b.length-it.a.length)).slice(0,10));
+  o=o.filter((x,i,A)=>x!==it.a&&A.indexOf(x)===i&&(!max||x.length<=max));return o.slice(0,n);
+}
+const mtOk=it=>it.a.length<=40&&it.f.length<=110&&spOpts(it,2,40).length>=2;
+const bsOk=it=>it.a.length<=90&&it.f.length<=220&&spOpts(it,3,90).length>=2;
+function autoSp(tid){
+  const P=spPool(tid),G=[];
+  if(P.filter(mtOk).length>=8)G.push({id:tid+'.auto.meteor',test_id:tid,typ:'spiel',auto:1,titel:'Meteoritenhagel',text:'Schieß die richtige Antwort ab, bevor sie einschlägt.',daten:{art:'meteor'}});
+  if(P.filter(bsOk).length>=8)G.push({id:tid+'.auto.boss',test_id:tid,typ:'spiel',auto:1,titel:'Bosskampf',text:'Besiege drei Bosse mit richtigen Antworten.',daten:{art:'boss'}});
+  return G;
+}
+
+/* Meteoritenhagel */
+const MT_AUA=['Autsch! Das war das Rathaus.','Tschüss, Schulbuffet.','Der Turnsaal ist weg. Manche freuen sich.','Knapp daneben ist auch vorbei.','Die Bibliothek brennt. Niemand merkt es.','Das Lehrerzimmer hat jetzt ein Dachfenster.'];
+const MT_COMBO={3:'Combo x3!',5:'Heiß gelaufen!',8:'Meteoritenflüsterer!',12:'Die Stadt baut dir ein Denkmal!',18:'Bist du eigentlich ein Satellit?'};
+let mtRaf=0;
+function mtNew(o,tid){o.items=shuffle(spPool(tid).filter(mtOk).slice());o.lives=3;o.score=0;o.combo=0;o.best=0;o.round=0;o.mets=[];o.run=false;o.n=0}
+function spMeteor(o){
+  const st=Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;top:${(i*53)%78+6}%"></i>`).join('');
+  return `<div class="spbar mtbar"><span id="mtScore">${o.score} Punkte</span><span id="mtCombo" class="mtcombo">${o.combo>1?'x'+Math.min(o.combo,5):''}</span><span id="mtLives" class="mtlives">${mtHearts(o.lives)}</span></div>
+  <div class="mt" id="mt"><div class="mtstars">${st}</div><div class="mtq" id="mtQ">${o.cur?fx(o.cur.f):''}</div><div class="mtsky" id="mtSky"></div>
+  <svg class="mtcity" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V38h22V22h18v16h14V30h26v30zM80 60V14h30v46zM110 60V34h20V26h22v34zM152 60V40h16V18h28v42zM196 60V28h34v32zM230 60V36h18V10h24v50zM272 60V32h30v28zM302 60V20h26v40zM328 60V38h22V26h24v34zM374 60V30h26v30z"/><g class="win"><rect x="86" y="20" width="4" height="5"/><rect x="98" y="30" width="4" height="5"/><rect x="176" y="26" width="4" height="5"/><rect x="206" y="36" width="4" height="5"/><rect x="250" y="18" width="4" height="5"/><rect x="258" y="34" width="4" height="5"/><rect x="310" y="28" width="4" height="5"/><rect x="318" y="44" width="4" height="5"/><rect x="384" y="40" width="4" height="5"/></g></svg>
+  <div class="mtfl" id="mtFl"></div>
+  ${o.run?'':`<div class="mtstart"><h3>Meteoritenhagel</h3><p>Oben steht eine Frage. Tippe den Meteor mit der richtigen Antwort, bevor er die Stadt trifft. Falsch tippen kostet ein Leben.</p><button class="btn hl" type="button" data-act="sp" data-k="start">Los!</button></div>`}</div>`;
+}
+const mtHearts=n=>[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'':'off'}" aria-hidden="true"><path d="M12 21s-7-4.6-9.3-9.1C1 8.4 3.3 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.7 0 6 3.9 4.3 7.4C19 16.4 12 21 12 21z"/></svg>`).join('')+`<span class="sr">${n} Leben</span>`;
+function mtRound(o){
+  const sky=$('mtSky');if(!sky)return;
+  const it=o.items[o.round%o.items.length];o.round++;o.cur=it;o.lock=false;
+  const wide=sky.clientWidth>620,n=wide?4:3,opts=shuffle([it.a].concat(spOpts(it,n-1,40)));
+  const lanes=shuffle([...Array(opts.length).keys()]);o.nl=opts.length;o.wide=wide;
+  // Schmal: breite Meteore, schräg versetzt und nacheinander, damit nichts überlappt.
+  o.mets=opts.map((t,i)=>({t,ok:t===it.a,lane:lanes[i],y:wide?-70-Math.random()*90:-80-i*105,dead:false}));
+  o.dur=Math.max(3.4,(wide?8:9.5)-o.round*.22);
+  $('mtQ').innerHTML=fx(it.f);mtMount(o);
+}
+function mtMount(o){
+  const sky=$('mtSky');if(!sky)return;sky.innerHTML='';
+  o.mets.forEach((m,i)=>{if(m.dead)return;const b=document.createElement('button');b.type='button';b.className='met';b.dataset.act='sp';b.dataset.k='met';b.dataset.v=i;
+    if(o.wide){b.style.width=`min(calc(${100/o.nl}% - 16px),230px)`;b.style.left=`calc(${(m.lane+.5)*100/o.nl}% - min(calc(${50/o.nl}% - 8px),115px))`}else{b.style.left=`calc(${m.lane*19}% + 8px)`;b.style.width='calc(62% - 16px)'}b.innerHTML=`<span>${fx(m.t)}</span>`;b.style.transform=`translateY(${m.y}px)`;sky.appendChild(b);m.el=b});
+  if($('mtQ'))$('mtQ').innerHTML=o.cur?fx(o.cur.f):'';
+  mtLoop(o);
+}
+function mtLoop(o){
+  cancelAnimationFrame(mtRaf);let last=performance.now();
+  const step=now=>{
+    const sky=$('mtSky');if(!sky||S.sp!==o||o.done||!o.run){mtRaf=0;return}
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    const H=sky.clientHeight,ground=H-64,v=(ground+120)/o.dur;
+    for(const m of o.mets){if(m.dead||!m.el)continue;m.y+=v*dt;m.el.style.transform=`translateY(${m.y}px)`;
+      if(m.y+m.el.offsetHeight>=ground){m.dead=true;
+        if(m.ok&&!o.lock){m.el.classList.add('crash');mtLose(o,m,true)}else m.el.classList.add('gone');}}
+    mtRaf=requestAnimationFrame(step)};
+  mtRaf=requestAnimationFrame(step);
+}
+function mtFloat(o,m,txt,cls){const fl=$('mtFl'),sky=$('mtSky');if(!fl||!m.el)return;const r=m.el.getBoundingClientRect(),R=sky.getBoundingClientRect();const s=document.createElement('span');s.className='mtf '+(cls||'');s.textContent=txt;s.style.left=(r.left-R.left+r.width/2)+'px';s.style.top=(r.top-R.top)+'px';fl.appendChild(s);setTimeout(()=>s.remove(),1300)}
+function mtPaint(o){const a=$('mtScore'),c=$('mtCombo'),l=$('mtLives');if(a)a.textContent=o.score+' Punkte';if(c){c.textContent=o.combo>1?'x'+Math.min(o.combo,5):'';c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}if(l)l.innerHTML=mtHearts(o.lives)}
+function mtLose(o,m,crash){
+  o.lives--;o.combo=0;const mt=$('mt');if(mt){mt.classList.remove('shake');void mt.offsetWidth;mt.classList.add('shake')}
+  if(crash){o.lock=true;o.fehler.push({t:o.cur.f,x:o.cur.a});mtFloat(o,m,MT_AUA[Math.floor(Math.random()*MT_AUA.length)],'bad');o.mets.forEach(x=>{if(!x.dead&&x.el){x.dead=true;x.el.classList.add('gone')}})}
+  else mtFloat(o,m,'Daneben!','bad');
+  mtPaint(o);
+  if(o.lives<=0){o.lock=true;setTimeout(()=>{if(S.sp!==o)return;o.run=false;o.titel=o.score>=400?'Die Stadt ist gerettet. Fast.':o.score>=150?'Nicht schlecht, Weltraumheld!':'Die Stadt ist platt. Nochmal?';spFertig(o,o.score,0,'Punkte');route()},1100);return}
+  if(crash)setTimeout(()=>{if(S.sp===o&&o.run)mtRound(o)},1300);
+}
+function mtAct(o,k,v){
+  if(k==='start'){o.run=true;const s=document.querySelector('.mtstart');if(s)s.remove();mtRound(o);return}
+  if(k!=='met'||o.lock)return;const m=o.mets[+v];if(!m||m.dead)return;
+  if(!m.ok){m.dead=true;m.el.classList.add('no');if(!o.fehler.some(f=>f.t===o.cur.f))o.fehler.push({t:o.cur.f,x:o.cur.a});mtLose(o,m,false);return}
+  o.lock=true;m.dead=true;o.combo++;o.n++;o.best=Math.max(o.best,o.combo);
+  const sky=$('mtSky'),hoch=sky?Math.max(0,Math.round((1-m.y/sky.clientHeight)*10)):0,pts=10*Math.min(o.combo,5)+hoch;o.score+=pts;
+  m.el.classList.add('boom');mtFloat(o,m,'+'+pts,'good');if(MT_COMBO[o.combo])setTimeout(()=>mtFloat(o,m,MT_COMBO[o.combo],'combo'),150);
+  o.mets.forEach(x=>{if(!x.dead&&x.el){x.dead=true;x.el.classList.add('gone')}});
+  mtPaint(o);setTimeout(()=>{if(S.sp===o&&o.run)mtRound(o)},550);
+}
+
+/* Bosskampf */
+const BOSSE=[
+  {n:'Schleimi, der Schludrige',hp:60,c:'#7fb069',sp:['Blubb! Das war wohl nix.','Ich bin glitschig, aber deine Antwort ist glitschiger.','Schleim schlägt Wissen!'],au:['Igitt, das hat gesessen!','Blubb… aua.','Mein schöner Schleim!']},
+  {n:'Professor Pudding',hp:90,c:'#c99bd6',sp:['Wackel, wackel: falsch!','Hast du in der Stunde gepennt?','Ich bin weich, deine Antwort auch.'],au:['Hey, ich bin ein Dessert!','Nicht auf die Sahne!','Das gibt einen Fünfer… für mich.']},
+  {n:'Kaiser Karteikarte',hp:130,c:'#e07a5f',sp:['Ab in Fach 1 mit dir!','Ich habe 400 Karten, du hast keine Ahnung.','Knie nieder vor dem Stapel!'],au:['Meine Krone!','Unmöglich! Wer hat dir das beigebracht?','Na warte, ich mische mich neu!']}];
+const BS_T=12000;
+function bsNew(o,tid){o.items=shuffle(spPool(tid).filter(bsOk).slice());o.b=0;o.bhp=BOSSE[0].hp;o.php=100;o.combo=0;o.score=0;o.idx=0;o.phase='start';o.fb=null}
+function bsNext(o){const it=o.items[o.idx%o.items.length];o.idx++;o.q={f:it.f,a:it.a,x:it.x||'',opts:shuffle([it.a].concat(spOpts(it,3,90)))};o.phase='frage';o.qt=Date.now();o.fb=null;o.anim=''}
+function bsSvg(i){
+  const eyes=(y,d)=>`<g class="eyes"><circle cx="${60-d}" cy="${y}" r="9" fill="#fff"/><circle cx="${60+d}" cy="${y}" r="9" fill="#fff"/><circle cx="${62-d}" cy="${y+1}" r="4" fill="#111"/><circle cx="${62+d}" cy="${y+1}" r="4" fill="#111"/></g>`;
+  if(i===0)return `<svg viewBox="0 0 120 110"><path d="M14 96Q12 36 60 28q48 8 46 68-8 8-16 0-8 9-16 0-7 9-15 0-7 9-15 0-8 8-16 0z" fill="var(--bc)"/><path d="M36 40q8-10 18-8" stroke="#ffffff55" stroke-width="5" fill="none" stroke-linecap="round"/>${eyes(58,16)}<path d="M46 78q14 10 28 0" stroke="#1b1b1b" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+  if(i===1)return `<svg viewBox="0 0 120 110"><path d="M22 100 32 44h56l10 56z" fill="var(--bc)"/><path d="M28 50q4-20 32-20t32 20q-4 8-8 2-5 10-10 1-5 10-10 1-5 10-10 0-5 9-10 0-5 6-8-4z" fill="#f4efe6"/><circle cx="60" cy="24" r="7" fill="#d9473f"/><path d="M60 18q4-8 10-8" stroke="#3d6b35" stroke-width="3" fill="none"/>${eyes(68,15)}<path d="M50 88h20" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 120 110"><rect x="24" y="34" width="72" height="70" rx="8" fill="#f4efe6"/><path d="M24 48h72" stroke="var(--bc)" stroke-width="4"/><path d="M30 34 34 12l14 12 12-16 12 16 14-12 4 22z" fill="#f2c94c"/><circle cx="60" cy="16" r="3" fill="#d9473f"/>${eyes(66,15)}<path d="M40 86q10-8 20 0 10-8 20 0" stroke="#3a2c24" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+}
+function spBoss(o){
+  const B=BOSSE[o.b],bp=Math.max(0,o.bhp)/B.hp*100,f=o.fb;
+  const arena=`<div class="barena${f&&!f.ok?' ouch':''}" style="--bc:${B.c}">
+    <div class="bhp"><span>${esc(B.n)}</span><div class="hpbar"><i style="width:${bp}%"></i></div></div>
+    ${f?`<p class="bsay">${esc(f.say)}</p>`:''}
+    <div class="boss${o.anim?' '+o.anim:''}${o.phase==='sieg'||o.phase==='ende'&&o.bhp<=0?' down':''}">${bsSvg(o.b)}${f&&f.ok?`<b class="dmg${f.krit?' krit':''}">-${f.d}${f.krit?' KRITISCH!':''}</b>`:''}</div>
+    <div class="bme"><span>Du</span><div class="hpbar me"><i style="width:${Math.max(0,o.php)}%"></i></div><b>${Math.max(0,o.php)}</b></div></div>`;
+  if(o.phase==='start')return arena+`<div class="card bq"><h3>Bosskampf</h3><p>Drei Bosse, eine Frage nach der anderen. Richtig und schnell trifft hart, mehrere richtige hintereinander treffen noch härter. Falsch oder zu langsam: Der Boss schlägt zurück.</p><button class="btn hl" type="button" data-act="sp" data-k="los">Kampf starten</button></div>`;
+  if(o.phase==='sieg')return arena+`<div class="card bq"><h3>${esc(B.n)} ist besiegt!</h3><p>Nächster Gegner: <b>${esc(BOSSE[o.b+1].n)}</b>. Du bekommst 25 Leben zurück.</p><button class="btn hl" type="button" data-act="sp" data-k="naechster">Weiter kämpfen</button></div>`;
+  const q=o.q;
+  return arena+`<div class="card bq"><div class="btime">${o.phase==='frage'?`<i style="animation-duration:${BS_T}ms"></i>`:''}</div><p class="bqf">${fx(q.f)}</p>
+  <div class="bans">${q.opts.map((t,i)=>{const cls=o.phase==='fb'?(t===q.a?' ok':f&&f.pick===i?' no':' dim'):'';return `<button type="button" class="btn ghost${cls}" data-act="sp" data-k="ans" data-v="${i}"${o.phase!=='frage'?' disabled':''}>${fx(t)}</button>`}).join('')}</div>
+  ${o.phase==='fb'&&!f.ok?`<p class="hint">${f.zeit?'Zu langsam! ':''}Richtig ist: <b>${fx(q.a)}</b>${q.x?' · '+fx(q.x):''}</p><button class="btn hl" type="button" id="spNext" data-act="sp" data-k="weiter">Weiter</button>`:''}</div>`;
+}
+function bsAns(o,i){
+  if(o.phase!=='frage')return;stopSp();
+  const B=BOSSE[o.b],q=o.q,ok=i>=0&&q.opts[i]===q.a,zeit=Date.now()-o.qt;
+  if(ok){o.combo++;let d=10+5*Math.min(o.combo-1,4);if(zeit<4000)d+=5;const krit=Math.random()<.15;if(krit)d*=2;o.bhp-=d;o.score+=d;
+    o.fb={ok:true,d,krit,pick:i,say:o.bhp<=0?'Neiiin! Ich komme wieder… vielleicht.':B.au[Math.floor(Math.random()*B.au.length)]};o.anim='hit';o.phase='fb';
+    setTimeout(()=>{if(S.sp!==o||o.phase!=='fb')return;bsWeiter(o);route();tickSp()},1300)}
+  else{o.combo=0;const d=15+Math.floor(Math.random()*11);o.php-=d;o.fehler.push({t:q.f,x:q.a});
+    o.fb={ok:false,d,pick:i,zeit:i<0,say:B.sp[Math.floor(Math.random()*B.sp.length)]+` (-${d})`};o.anim='atk';o.phase='fb'}
+}
+function bsWeiter(o){
+  if(o.php<=0){o.titel=BOSSE[o.b].n+' hat gewonnen. Revanche?';spFertig(o,o.score,0,'Schaden ausgeteilt');return}
+  if(o.bhp<=0){o.score+=50;if(o.b>=BOSSE.length-1){o.score+=Math.max(0,o.php);o.titel='Alle drei Bosse besiegt. Legende!';spFertig(o,o.score,0,'Punkte');return}o.phase='sieg';o.anim='';o.fb=null;return}
+  bsNext(o);
+}
+function bsAct(o,k,v){
+  if(k==='los')bsNext(o);
+  else if(k==='naechster'){o.b++;o.bhp=BOSSE[o.b].hp;o.php=Math.min(100,o.php+25);bsNext(o)}
+  else if(k==='ans')bsAns(o,+v);
+  else if(k==='weiter'&&o.phase==='fb')bsWeiter(o);
+  route();tickSp();
+}
+function bsTick(o){
+  if(o.phase!=='frage')return;const left=BS_T-(Date.now()-o.qt);
+  spT=setTimeout(()=>{spT=0;if(S.sp===o&&o.phase==='frage'){bsAns(o,-1);route()}},Math.max(0,left));
 }
 /* Schreiben: Vokabel sehen, Übersetzung tippen (aktives Erinnern). Falsche kommen am Ende nochmal. */
 const vN=s=>String(s).toLowerCase().normalize('NFC').replace(/[’‘`´']/g,'').replace(/\b(sb|so)\b/g,'someone').replace(/\bsth\b/g,'something').replace(/[()]/g,'').replace(/[-–]/g,' ').replace(/[.,!?;:"]/g,' ').replace(/\s+/g,' ').trim().replace(/^to /,'');
@@ -983,8 +1132,10 @@ function spTipAct(o,k,v){
 }
 function spAct(k,v){
   const o=S.sp;if(!o)return;
-  if(k==='neu'){const g=S.inhalte.find(x=>x.id===o.id);if(g)spNew(g);route();tickSp();return}
+  if(k==='neu'){const g=(o.tid?spOf(o.tid):[]).find(x=>x.id===o.id)||S.inhalte.find(x=>x.id===o.id);if(g)spNew(g);route();tickSp();return}
   if(o.done)return;
+  if(o.art==='meteor'){mtAct(o,k,v);return}
+  if(o.art==='boss'){bsAct(o,k,v);return}
   if(o.art==='paare'&&k==='flip')spFlip(o,+v);
   else if(o.art==='sortieren'){if(k==='sort')spSortPick(o,v);else if(k==='weiter'){o.last=null;if(o.i>=o.q.length)spFertig(o,o.ok,o.q.length,'richtig')}}
   else if(o.art==='gleichung')spGlAct(o,k,v);
