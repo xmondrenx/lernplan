@@ -243,7 +243,7 @@ function renderNoProfile(){
 let lastView='';
 function shell(view){
   const pend=isAdmin()?S.profiles.filter(p=>!p.approved).length:0;
-  const nav=[['start','#/','Tests'],['forum','#/forum','Forum'],['shorties','#/shorties','Shorties'],['ki','#/ki','KI']];
+  const nav=[['start','#/','Tests'],['forum','#/forum','Forum'],['ki','#/ki','KI']];
   if(isAdmin())nav.push(['dashboard','#/dashboard','Dashboard']);
   else if(canUp())nav.push(['dashboard','#/dashboard','Hochladen']);
   const cur=view==='post'?'forum':view==='test'?'start':view;
@@ -706,8 +706,8 @@ function startAsk(rid){
 /* Ansicht */
 function lnav(tid,cur){
   const T='#/test/'+encodeURIComponent(tid),hasTh=themenOf(tid).length||matsOf(tid).length,hasU=inhOf(tid,'karte').length||fragenOf(tid).length||spOf(tid).length,hasS=fragenOf(tid).length>=3;
-  const I={start:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',themen:'<path d="M4 5h16M4 12h16M4 19h10"/>',ueben:'<rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a1 1 0 0 1 1 1v12"/>',sim:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',klasse:'<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M9 10V4l4 2-4 2"/>'};
-  const L=[['start','Start',T],hasTh&&['themen','Themen',T+'/themen'],hasU&&['ueben','Üben',T+'/ueben'],hasS&&['sim','Testsimulation',T+'/sim'],(progOf(tid).total||klasseOf(tid).length>1)&&['klasse','Klasse',T+'/klasse']].filter(Boolean);
+  const I={start:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',themen:'<path d="M4 5h16M4 12h16M4 19h10"/>',ueben:'<rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a1 1 0 0 1 1 1v12"/>',sim:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',klasse:'<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M9 10V4l4 2-4 2"/>',shorties:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9v6l4.5-3z"/>'};
+  const L=[['start','Start',T],hasTh&&['themen','Themen',T+'/themen'],hasU&&['ueben','Üben',T+'/ueben'],shPool().some(x=>x.tid===tid)&&['shorties','Shorties',T+'/shorties'],hasS&&['sim','Testsimulation',T+'/sim'],(progOf(tid).total||klasseOf(tid).length>1)&&['klasse','Klasse',T+'/klasse']].filter(Boolean);
   return `<nav class="lnav" aria-label="Lernbereich">${L.map(([k,l,h])=>`<a href="${h}"${cur===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${k==='sim'?'<span class="lg">Testsimulation</span><span class="mo">Simulation</span>':l}</span></a>`).join('')}</nav>`;
 }
 function viewTest(v,id,tab,a1,a2){
@@ -720,6 +720,13 @@ function viewTest(v,id,tab,a1,a2){
     <div class="lht"><div><h1>${esc(t.title)}</h1>
     <p class="tmeta"><span>${esc(t.subject)} · ${esc(t.kind)}</span><span class="left${n>=0&&n<=3?' soon':''}">${n>=0?leftTxt(n):'vorbei'}</span>${p.total?`<span>${p.pct} %</span>`:''}</p></div>
 </div>${lnav(id,cur)}</div></section>`;
+  if(tab==='shorties'){
+    const g=a1==='gemerkt';let L=shList(g?'gemerkt':id);if(g)L=L.filter(x=>x.tid===id);
+    if(a1&&!g){const i=L.findIndex(x=>x.sid===a1);if(i>0){L=L.slice();const [x]=L.splice(i,1);L.unshift(x)}}
+    const T='#/test/'+encodeURIComponent(id);
+    v.innerHTML=`<section class="lhead slim"><div class="wrap narrow">${lnav(id,'shorties')}</div></section>`+shSection(L,`<a class="chip" href="${T}/shorties" aria-pressed="${!g}">Alle</a><a class="chip" href="${T}/shorties/gemerkt" aria-pressed="${g}">Gemerkt</a>`,g?'Du hast in diesem Test noch nichts gemerkt.':'Für diesen Test gibt es noch keine Shorties.',true);
+    shFit();shObserve();syncFort(id);return;
+  }
   let body='';
   if(tab==='lektion')body=viewLesson(t,a1,a2);
   else if(tab==='themen')body=a1?viewThema(t,a1):viewThemen(t);
@@ -1560,16 +1567,21 @@ function shList(f){
   else if(f&&f!=='s')L=L.filter(x=>x.tid===f);
   return L;
 }
-function viewShorties(v,f,sid){
-  let L=shList(f==='s'?'':f);
-  if(f==='s'&&sid){const i=L.findIndex(x=>x.sid===sid);if(i>0){L=L.slice();const [x]=L.splice(i,1);L.unshift(x)}}
+function shSection(L,chips,leer,inl){
   S.shL=L;S.shN=Math.min(L.length,20);
-  const t0=ymd(today()),ups=S.tests.filter(t=>String(t.date)>=t0&&shPool().some(x=>x.tid===t.id)).sort(byDate);
-  const cur=f==='s'?'':f||'';
-  v.innerHTML=`<section class="shband" data-noptr><div class="shtop"><div class="chips"><a class="chip" href="#/shorties" aria-pressed="${!cur}">Für dich</a>${ups.map(t=>`<a class="chip" href="#/shorties/${encodeURIComponent(t.id)}" aria-pressed="${cur===t.id}">${esc(t.subject)}</a>`).join('')}<a class="chip" href="#/shorties/gemerkt" aria-pressed="${cur==='gemerkt'}">Gemerkt</a></div></div>
-  <div class="shfeed" id="shFeed">${L.length?L.slice(0,S.shN).map(shSlide).join(''):`<div class="shleer"><p>${cur==='gemerkt'?'Du hast noch nichts gemerkt. Tipp bei einem Shortie auf das Lesezeichen.':'Noch keine Shorties. Sobald ein Test Karten, Fragen oder Lektionen hat, gibt es hier Clips.'}</p></div>`}</div>
+  return `<section class="shband${inl?' inl':''}" data-noptr><div class="shtop"><div class="chips">${chips}</div></div>
+  <div class="shfeed" id="shFeed">${L.length?L.slice(0,S.shN).map(shSlide).join(''):`<div class="shleer"><p>${leer}</p></div>`}</div>
   <div class="shsheet" id="shSheet" hidden></div></section>`;
-  kiFit();shObserve();
+}
+// Im Test: Höhe so, dass der Feed genau zwischen Unternavigation und unterer Leiste passt.
+function shFit(){const el=document.querySelector('.shband.inl');if(!el)return;const ln=document.querySelector('.lnav'),fx_=ln&&getComputedStyle(ln).position==='fixed'?ln.getBoundingClientRect().height:0;el.style.height=Math.max(320,innerHeight-el.getBoundingClientRect().top-fx_)+'px'}
+addEventListener('resize',()=>shFit());
+function viewShorties(v,f,sid){
+  // Alte Links (#/shorties/s/<sid>) führen in den passenden Test.
+  const x=f==='s'&&sid?shPool().find(y=>y.sid===sid):null,t0=ymd(today());
+  if(x){location.replace('#/test/'+encodeURIComponent(x.tid)+'/shorties/'+encodeURIComponent(sid));return}
+  const u=S.tests.filter(t=>String(t.date)>=t0&&shPool().some(y=>y.tid===t.id)).sort(byDate)[0];
+  location.replace(u?'#/test/'+encodeURIComponent(u.id)+'/shorties':'#/');
 }
 let shIO=null,shFlipT=0;
 function shObserve(){
@@ -1609,7 +1621,7 @@ function shAct(a,b){
   else if(a==='shkom'&&el)shSheet(el.dataset.sid);
   else if(a==='shzu'){const s=$('shSheet');if(s){s.hidden=true;s.innerHTML=''}}
   else if(a==='shki'&&el)startKi(el.dataset.sid);
-  else if(a==='shteil'&&el){const url=location.origin+location.pathname+'#/shorties/s/'+encodeURIComponent(el.dataset.sid);
+  else if(a==='shteil'&&el){const url=location.origin+location.pathname+'#/test/'+encodeURIComponent(el.dataset.tid)+'/shorties/'+encodeURIComponent(el.dataset.sid);
     if(navigator.share)navigator.share({title:'Lernplan Shortie',url}).catch(()=>{});else navigator.clipboard.writeText(url).then(()=>toast('Link kopiert.')).catch(()=>toast(url))}
   else if(a==='shkdel'){const id=b.dataset.id,s=$('shSheet');if(!b.dataset.armed){b.dataset.armed='1';b.innerHTML='Löschen?';setTimeout(()=>{if(document.contains(b)){delete b.dataset.armed;b.innerHTML=TRASH}},4000);return}
     api.remove('shorty_kommentare',id).then(()=>{S.shk=S.shk.filter(k=>k.id!==id);if(s&&s.dataset.sid){shSheet(s.dataset.sid);const sl=document.querySelector(`.shz[data-sid="${CSS.escape(s.dataset.sid)}"]`);if(sl)shPaint(sl)}}).catch(e=>toast(errText(e)))}
