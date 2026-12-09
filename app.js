@@ -1516,10 +1516,28 @@ async function vote(k,id,val){
 function shRnd(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const shSeed=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const shC={};
+// Automatische Lern-Clips aus Karten, Fragen und Lektionen: kommen nach den Videos.
+const shA={};
+function shAuto(){
+  const key=S.inhalte.length+':'+S.tests.length+':'+ymd(today());if(shA.key===key)return shA.p;
+  const t0=ymd(today()),up=S.tests.filter(t=>String(t.date)>=t0).sort(byDate),tests=up.length?up:S.tests.slice();
+  const R=shRnd(shSeed(ymd(today())+(S.me&&S.me.id))),out=[];
+  tests.forEach((t,ti)=>{const w=ti*.35,add=o=>out.push(Object.assign(o,{tid:t.id,o:R()+w}));
+    inhOf(t.id,'karte').forEach(k=>{if(/\.k\d+d$/.test(k.id))return;const b=String(D(k).rueckseite||'').trim();if(k.text&&b)add({sid:k.id,typ:'karte',th:k.thema_id,f:String(k.text),b})});
+    fragenOf(t.id).forEach(q=>{if(q.text.length<=220&&q.a.every(a=>String(a).length<=120))add({sid:q.id,typ:'quiz',th:q.thema_id,q})});
+    inhOf(t.id,'lektion').forEach(l=>parasOf(l.text).forEach((p,i)=>{if(p.length>=50&&p.length<=280)add({sid:l.id+'#p'+i,typ:'fakt',th:l.thema_id,titel:l.titel||'',text:p})}));
+    inhOf(t.id,'aussage').forEach(a=>{if(a.text&&a.text.length<=280)add({sid:a.id,typ:'fakt',th:a.thema_id,titel:a.titel||'',text:String(a.text)})});
+  });
+  out.sort((a,b)=>a.o-b.o);
+  // Nicht dreimal hintereinander dieselbe Art.
+  for(let i=2;i<out.length;i++)if(out[i].typ===out[i-1].typ&&out[i].typ===out[i-2].typ){const j=out.findIndex((x,k)=>k>i&&x.typ!==out[i].typ);if(j>0){const [x]=out.splice(j,1);out.splice(i,0,x)}}
+  shA.key=key;shA.p=out;return out;
+}
 function shPool(){
-  // Shorties sind hochgeladene Lernvideos (Lernmaterial der Art "shorty"), Reihenfolge nach Titel.
-  const key=S.materials.length+':'+Object.keys(S.urls||{}).length;if(shC.key===key)return shC.p;
+  // Zuerst die hochgeladenen Lernvideos (Art "shorty", nach Titel), danach die automatischen Clips.
+  const key=S.materials.length+':'+Object.keys(S.urls||{}).length+':'+S.inhalte.length+':'+ymd(today());if(shC.key===key)return shC.p;
   const out=[];S.tests.slice().sort(byDate).forEach(t=>shortsOf(t.id).forEach(m=>{const u=m.storage_path&&(S.urls||{})[m.storage_path];if(u)out.push({sid:'v:'+m.id,typ:'video',tid:t.id,titel:m.title||'',url:u})}));
+  out.push(...shAuto());
   shC.key=key;shC.p=out;return out;
 }
 const shLikes=sid=>(S.shr||[]).filter(r=>r.sid===sid&&r.art==='like').length;
