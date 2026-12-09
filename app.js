@@ -345,6 +345,14 @@ function nextHtml(){
   <div class="nx"><p class="pill">${esc(t.subject)} · ${esc(t.kind)}</p><h3>${esc(t.title)}</h3></div>
   <div class="nfoot">${pr.total?`<div class="nprog" title="${ka!=null?'Klasse '+ka+' %':''}"><span class="ntrack"><i style="width:${pr.pct}%"></i></span><b>${pr.pct} %</b></div>`:'<span></span>'}<a class="btn hl" href="${testHref(t.id)}">Lernen →</a></div>`;
 }
+// Laptop: unter dem nächsten Test die folgenden Tests und neue Beiträge, damit links nichts leer bleibt.
+function danachHtml(){
+  const ts=upcoming().slice(1,5),ps=S.posts.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,ts.length>=3?2:3);
+  if(!ts.length&&!ps.length)return '';
+  const tl=ts.map(t=>{const n=daysTo(t.date),d=pd(t.date);return `<a class="dn" href="${testHref(t.id)}" style="--c:${col(t.subject)}"><span class="dnd"><b>${d.getDate()}</b>${esc(MON[d.getMonth()]||'')}</span><span class="dnt"><small>${esc(t.subject)} · ${esc(t.kind)}</small><b>${esc(t.title)}</b></span><em>${n===1?'morgen':'in '+n+' Tagen'}</em></a>`}).join('');
+  const pl=ps.map(x=>`<a class="dn dp" href="#/post/${encodeURIComponent(x.id)}"><span class="dnt"><small>${esc(x.subject||'Forum')} · ${esc(ago(x.created_at))}</small><b>${esc(x.title||'')}</b></span></a>`).join('');
+  return `<div class="danach">${tl?`<h3>Danach</h3>${tl}`:''}${pl?`<h3>Neu im Forum</h3>${pl}`:''}</div>`;
+}
 function testRow(t){
   const n=daysTo(t.date),d=pd(t.date),tops=Array.isArray(t.topics)?t.topics:[],sum=matSummary(t.id),pr=progOf(t.id);
   return `<li class="test" id="t-${esc(t.id)}" style="--c:${col(t.subject)}">
@@ -362,7 +370,7 @@ function viewStart(v){
   v.innerHTML=`<section class="hero band"><div class="hin">
     ${String(S.settings.hinweis||'').trim()?`<p class="notice ttl"><b>Info</b><span>${linkify(String(S.settings.hinweis).trim())}</span></p>`:''}
     <div class="plan" aria-label="Lernplan, ${P.weeks} Wochen"><div class="ph"><h2>Lernplan</h2><div class="pnav"><button class="pbtn" type="button" data-act="calnav" data-v="0"${S.calOff?'':' hidden'}>Heute</button><button class="pbtn" type="button" data-act="calnav" data-v="-1" aria-label="Frühere Wochen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="prange">${cal.range}</span><button class="pbtn" type="button" data-act="calnav" data-v="1" aria-label="Spätere Wochen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div><div class="cal${anim?' anim':''}">${cal.html}</div></div>
-    <div class="next">${nextHtml()}</div></div></section>
+    <div class="ncol"><div class="next">${nextHtml()}</div>${danachHtml()}</div></div></section>
   <section class="band"><div class="wrap"><div class="sh"><div><h2>Anstehende Tests</h2></div></div>${ch}
     <ol class="tests">${up.length?up.map(testRow).join(''):`<li class="empty">${S.filter==='Alle'?(canUp()?'Noch kein Test.':'Noch kein Test eingetragen.'):`In ${esc(S.filter)} steht gerade kein Test an.`}</li>`}</ol>
     ${P.past&&past.length?`<details><summary>Vergangene Tests (${past.length})</summary><ol class="tests">${past.map(testRow).join('')}</ol></details>`:''}</div></section>
