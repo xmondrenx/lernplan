@@ -1189,11 +1189,14 @@ function viewLesson(t,lid,anchor){
     <div class="row lnext">${last?`<button class="btn hl" type="button" data-act="ldone" data-id="${esc(lid)}" data-next="${nextL?esc(nextL.id):''}"${allAns?'':' disabled'}>Abschließen &amp; weiter →</button>${allAns?'':'<span class="hint">Erst alle Fragen beantworten.</span>'}`:`<button class="btn hl" type="button" data-act="lstep" data-id="${esc(lid)}" data-v="${si+1}">Weiter →</button>`}</div>
   </div>`;
 }
+// Antworten gemischt anzeigen: pro Frage feste Reihenfolge, die bei jedem Öffnen der App neu gewürfelt wird.
+const Q_SALT=String(Math.random());
+function qOrd(id,n,salt){const r=shRnd(shSeed(id+'|'+(salt||Q_SALT))),o=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
 // Eine Frage mit sofortiger Begründung (Mini-Check, Üben, Stelle)
 function qBlock(q,picked,act,ctx){
   const on=picked!=null;
   return `<div class="qb" id="q-${esc(q.id)}"><h3 class="qq">${esc(q.text)}</h3>
-  <div class="opts">${q.a.map((o,k)=>`<button class="opt${!on?'':k===q.c?' ok':k===picked?' no':''}" type="button" data-act="${act}" data-q="${esc(q.id)}" data-id="${k}" data-ctx="${esc(ctx||'')}"${on?' disabled':''}><b>${'ABCDEFGH'[k]||k+1}</b><span>${esc(o)}</span></button>`).join('')}</div>
+  <div class="opts">${qOrd(q.id,q.a.length).map((k,n)=>`<button class="opt${!on?'':k===q.c?' ok':k===picked?' no':''}" type="button" data-act="${act}" data-q="${esc(q.id)}" data-id="${k}" data-ctx="${esc(ctx||'')}"${on?' disabled':''}><b>${'ABCDEFGH'[n]||n+1}</b><span>${esc(q.a[k])}</span></button>`).join('')}</div>
   ${on?`<div class="fb"><p>${picked===q.c?'<b class="g">Richtig!</b>':`<b class="x">Leider falsch.</b> Richtig ist: ${esc(q.a[q.c])}`}</p>${q.x?`<p>${esc(q.x)}</p>`:''}</div>`:''}
   <div class="lfoot">${askBtn(q.id)}</div></div>`;
 }
@@ -1308,7 +1311,7 @@ function viewSim(t){
   }
   const q=F.find(x=>x.id===R.ids[R.i]);
   return `<div class="kprog"><span>Frage ${R.i+1} von ${R.ids.length}</span><span class="simt" id="simt"></span></div><div class="track"><i style="width:${Math.round(R.i/R.ids.length*100)}%"></i></div>
-  <div class="qb"><h3 class="qq">${esc(q.text)}</h3><div class="opts">${q.a.map((o,k)=>`<button class="opt${R.ans[R.i]===k?' sel':''}" type="button" data-act="simpick" data-id="${k}"><b>${'ABCDEFGH'[k]||k+1}</b><span>${esc(o)}</span></button>`).join('')}</div></div>
+  <div class="qb"><h3 class="qq">${esc(q.text)}</h3><div class="opts">${qOrd(q.id,q.a.length,'sim'+(R.t0||R.start||'')).map((k,n)=>`<button class="opt${R.ans[R.i]===k?' sel':''}" type="button" data-act="simpick" data-id="${k}"><b>${'ABCDEFGH'[n]||n+1}</b><span>${esc(q.a[k])}</span></button>`).join('')}</div></div>
   <div class="row"><button class="btn hl" type="button" data-act="simnext"${R.ans[R.i]==null?' disabled':''}>${R.i+1<R.ids.length?'Weiter':'Abgeben'}</button></div>`;
 }
 function startSim(tid){const F=shuffle(fragenOf(tid).slice()).slice(0,SIM_N);S.sim={tid,ids:F.map(q=>q.id),i:0,ans:[],end:Date.now()+F.length*SIM_SEK*1000,start:Date.now(),done:false};route()}
@@ -1556,7 +1559,7 @@ function shSlide(x,i){
   const lab={karte:'Karteikarte',quiz:'Quiz',fakt:'Wusstest du?',video:'Video'}[x.typ];
   let body='';
   if(x.typ==='karte')body=`<button type="button" class="shcard" data-act="shflip" aria-label="Karte umdrehen"><span class="shf"><small>Vorderseite</small><b>${fx(x.f)}</b><em>Antippen zum Umdrehen</em></span><span class="shb"><small>Rückseite</small><b>${fx(x.b)}</b></span></button>`;
-  else if(x.typ==='quiz'){const q=x.q,ord=shRnd(shSeed(x.sid))  ,opts=q.a.map((a,k)=>({a,k})).sort(()=>ord()-.5);
+  else if(x.typ==='quiz'){const q=x.q,opts=qOrd(x.sid,q.a.length).map(k=>({a:q.a[k],k}));
     body=`<div class="shquiz" data-sid="${esc(x.sid)}" data-c="${q.c}"><p class="shqf">${fx(q.text)}</p><div class="shopts">${opts.map(o=>`<button type="button" class="shopt" data-act="shq" data-k="${o.k}">${fx(o.a)}</button>`).join('')}</div><p class="shx" hidden>${q.x?fx(q.x):''}</p></div>`}
   else if(x.typ==='video')body=`<video class="shvid" data-src="${esc(x.url)}" data-path="${esc(x.path||'')}" playsinline loop muted preload="none"></video><span class="shlad" aria-hidden="true"></span><span class="shpause" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><button type="button" class="shton" data-act="shton" aria-label="Ton an oder aus">${shTonIco()}</button>${x.titel?`<p class="shvt">${esc(x.titel.replace(/^\s*\d+\s*[-–.:]\s*/,''))}</p>`:''}`;
   else body=`<div class="shfakt">${x.titel?`<small>${esc(x.titel)}</small>`:''}<p>${fx(x.text)}</p></div>`;
