@@ -70,6 +70,7 @@ function supaApi(){
     insert:async(t,row)=>ok(await sb.from(t).insert(row).select().single()),
     update:async(t,id,patch)=>ok(await sb.from(t).update(patch).eq('id',id).select().single()),
     upsert:async(t,rows,onConflict)=>ok(await sb.from(t).upsert(rows,onConflict?{onConflict}:{}).select()),
+    unreact:async(sid,art)=>ok(await sb.from('shorty_reaktion').delete().match({sid,art,user_id:(await sb.auth.getUser()).data.user.id})),
     remove:async(t,id)=>{const d=ok(await sb.from(t).delete().eq('id',id).select('id'));if(!d||!d.length)throw new Error('permission denied')},
     setSetting:async(key,value)=>{ok(await sb.from('settings').upsert({key,value}))},
     upload:async(file,type)=>{const id=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);const path=id+'.'+EXT[type];ok(await sb.storage.from(B).upload(path,file,{contentType:type,upsert:false}));return path},
@@ -242,7 +243,7 @@ function renderNoProfile(){
 let lastView='';
 function shell(view){
   const pend=isAdmin()?S.profiles.filter(p=>!p.approved).length:0;
-  const nav=[['start','#/','Tests'],['forum','#/forum','Forum'],['ki','#/ki','KI']];
+  const nav=[['start','#/','Tests'],['forum','#/forum','Forum'],['shorties','#/shorties','Shorties'],['ki','#/ki','KI']];
   if(isAdmin())nav.push(['dashboard','#/dashboard','Dashboard']);
   else if(canUp())nav.push(['dashboard','#/dashboard','Hochladen']);
   const cur=view==='post'?'forum':view==='test'?'start':view;
@@ -253,7 +254,7 @@ function shell(view){
   const fnew=S.posts.concat(S.comments).filter(x=>x.author_id!==S.me.id&&String(x.created_at)>seen).length;
   const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   app.innerHTML=`<header class="top"><div class="tin"><a class="brand" href="#/">${LOGO}<span>Lernplan</span></a>
-  <nav class="nav" aria-label="Bereiche">${nav.map(([k,h,l])=>`<a href="${h}"${cur===k?' aria-current="page"':''}${k==='dashboard'?` aria-label="${l}"`:''}>${k==='dashboard'?`<svg class="nico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="nl">${l}</span>`:l}${k==='dashboard'&&pend?`<span class="badge" title="Konten warten auf Freischaltung">${pend}</span>`:''}${k==='forum'&&fnew?`<span class="badge" title="Neu im Forum">${fnew>99?'99+':fnew}</span>`:''}</a>`).join('')}</nav>
+  <nav class="nav" aria-label="Bereiche">${nav.map(([k,h,l])=>`<a href="${h}"${cur===k?' aria-current="page"':''}${k==='dashboard'||k==='shorties'?` aria-label="${l}"`:''}>${k==='shorties'?`<svg class="nico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9v6l4.5-3z"/></svg><span class="nl">${l}</span>`:k==='dashboard'?`<svg class="nico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="nl">${l}</span>`:l}${k==='dashboard'&&pend?`<span class="badge" title="Konten warten auf Freischaltung">${pend}</span>`:''}${k==='forum'&&fnew?`<span class="badge" title="Neu im Forum">${fnew>99?'99+':fnew}</span>`:''}</a>`).join('')}</nav>
   <div class="who">${flameHtml()}<b>${esc(nameOf(S.me))}</b><span class="role${isAdmin()?' adm':canUp()?' upl':''}">${roleOf(S.me)}</span><a class="btn sm ghost ico" href="#/einstellungen" aria-label="Einstellungen"${cur==='einstellungen'?' aria-current="page"':''}>${GEAR}<span class="lbl">Einstellungen</span></a><button class="btn sm ghost out" type="button" data-act="logout">Abmelden</button>
   ${bellHtml()}<div class="pm"><button class="av" type="button" data-act="pmenu" aria-expanded="false" aria-haspopup="true" aria-label="Profil"><span class="avi">${esc(nameOf(S.me).slice(0,1).toUpperCase())}</span><span class="avn">${esc(nameOf(S.me))}</span><svg class="avc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>${pend?'<i class="avb"></i>':''}</button>
   <div class="pdrop" hidden><p><b>${esc(nameOf(S.me))}</b><span>${roleOf(S.me)}</span></p>${canUp()?`<a href="#/dashboard">${isAdmin()?'Dashboard':'Hochladen'}${pend?`<span class="badge">${pend}</span>`:''}</a>`:''}<a href="#/einstellungen">Einstellungen</a>${standalone()?'':'<button type="button" data-act="install">Zum Homebildschirm</button>'}<button type="button" data-act="logout">Abmelden</button></div></div></div></div></header><main id="view"></main>`;
@@ -270,6 +271,7 @@ function route(){
   else if(view==='forum')viewForum(v);
   else if(view==='post')viewPost(v,arg);
   else if(view==='einstellungen')viewSettings(v);
+  else if(view==='shorties')viewShorties(v,arg,arg2);
   else if(view==='ki'){viewKi(v,arg,arg2);if(S.kiPending){const q=S.kiPending;S.kiPending=null;setTimeout(()=>{const ta=$('kiFrage'),f=$('fKi');if(ta&&f&&!S.kiBusy){ta.value=q;f.requestSubmit()}},50)}}
   else if(view==='dashboard'&&canUp())viewDash(v,arg||(isAdmin()?'start':'tests'),arg2);
   else viewStart(v);
@@ -278,6 +280,8 @@ function route(){
   if(key!==lastView){window.scrollTo(0,0);lastView=key}
 }
 addEventListener('hashchange',route);
+// Shorties am Laptop: Pfeiltasten wischen.
+addEventListener('keydown',e=>{const f=$('shFeed');if(!f||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();f.scrollBy({top:(e.key==='ArrowDown'?1:-1)*f.clientHeight,behavior:'smooth'})}});
 
 /* ---------- Start: anstehende Tests ---------- */
 const ferOf=d=>(S.ferien||[]).find(f=>String(f.von)<=d&&String(f.bis)>=d)||null;
@@ -1499,6 +1503,122 @@ async function vote(k,id,val){
 }
 
 /* ---------- Dashboard (Admins; Uploader sehen nur die Tests) ---------- */
+/* ---------- Shorties: Lern-Clips zum Hochwischen, automatisch aus Karten, Fragen und Lektionen ---------- */
+function shRnd(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shSeed=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const shC={};
+function shPool(){
+  const key=S.inhalte.length+':'+S.tests.length+':'+ymd(today());if(shC.key===key)return shC.p;
+  const t0=ymd(today()),up=S.tests.filter(t=>String(t.date)>=t0).sort(byDate),tests=up.length?up:S.tests.slice();
+  const R=shRnd(shSeed(ymd(today())+(S.me&&S.me.id))),out=[];
+  tests.forEach((t,ti)=>{const w=ti*.35,add=o=>out.push(Object.assign(o,{tid:t.id,o:R()+w}));
+    inhOf(t.id,'karte').forEach(k=>{if(/\.k\d+d$/.test(k.id))return;const b=String(D(k).rueckseite||'').trim();if(k.text&&b)add({sid:k.id,typ:'karte',th:k.thema_id,f:String(k.text),b})});
+    fragenOf(t.id).forEach(q=>{if(q.text.length<=220&&q.a.every(a=>String(a).length<=120))add({sid:q.id,typ:'quiz',th:q.thema_id,q})});
+    inhOf(t.id,'lektion').forEach(l=>parasOf(l.text).forEach((p,i)=>{if(p.length>=50&&p.length<=280)add({sid:l.id+'#p'+i,typ:'fakt',th:l.thema_id,titel:l.titel||'',text:p})}));
+    inhOf(t.id,'aussage').forEach(a=>{if(a.text&&a.text.length<=280)add({sid:a.id,typ:'fakt',th:a.thema_id,titel:a.titel||'',text:String(a.text)})});
+  });
+  out.sort((a,b)=>a.o-b.o);
+  // Nicht dreimal hintereinander dieselbe Art.
+  for(let i=2;i<out.length;i++)if(out[i].typ===out[i-1].typ&&out[i].typ===out[i-2].typ){const j=out.findIndex((x,k)=>k>i&&x.typ!==out[i].typ);if(j>0){const [x]=out.splice(j,1);out.splice(i,0,x)}}
+  shC.key=key;shC.p=out;return out;
+}
+const shLikes=sid=>(S.shr||[]).filter(r=>r.sid===sid&&r.art==='like').length;
+const shHas=(sid,art)=>(S.shr||[]).some(r=>r.sid===sid&&r.art===art&&r.user_id===S.me.id);
+const shKom=sid=>(S.shk||[]).filter(k=>k.sid===sid);
+const SHI={
+  like:'<path d="M12 20.5s-7.5-4.6-9.4-9.2C1.2 7.8 3.6 4.5 7 4.5c2 0 3.6 1 5 2.8 1.4-1.8 3-2.8 5-2.8 3.4 0 5.8 3.3 4.4 6.8-1.9 4.6-9.4 9.2-9.4 9.2z"/>',
+  kom:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>',
+  merk:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',
+  teil:'<path d="M14 4l7 7-7 7M21 11h-9a8 8 0 0 0-8 8"/>',
+  ki:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'};
+const shIco=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SHI[k]}</svg>`;
+function shSlide(x,i){
+  const t=S.tests.find(y=>y.id===x.tid)||{},th=thOf(x.th),c=col(t.subject),lk=shLikes(x.sid),km=shKom(x.sid).length,me=shHas(x.sid,'like'),mk=shHas(x.sid,'merk');
+  const lab={karte:'Karteikarte',quiz:'Quiz',fakt:'Wusstest du?'}[x.typ];
+  let body='';
+  if(x.typ==='karte')body=`<button type="button" class="shcard" data-act="shflip" aria-label="Karte umdrehen"><span class="shf"><small>Vorderseite</small><b>${fx(x.f)}</b><em>Antippen zum Umdrehen</em></span><span class="shb"><small>Rückseite</small><b>${fx(x.b)}</b></span></button>`;
+  else if(x.typ==='quiz'){const q=x.q,ord=shRnd(shSeed(x.sid))  ,opts=q.a.map((a,k)=>({a,k})).sort(()=>ord()-.5);
+    body=`<div class="shquiz" data-sid="${esc(x.sid)}" data-c="${q.c}"><p class="shqf">${fx(q.text)}</p><div class="shopts">${opts.map(o=>`<button type="button" class="shopt" data-act="shq" data-k="${o.k}">${fx(o.a)}</button>`).join('')}</div><p class="shx" hidden>${q.x?fx(q.x):''}</p></div>`}
+  else body=`<div class="shfakt">${x.titel?`<small>${esc(x.titel)}</small>`:''}<p>${fx(x.text)}</p></div>`;
+  return `<article class="shz sh-${x.typ}" data-sid="${esc(x.sid)}" data-tid="${esc(x.tid)}" style="--c:${c}">
+    <div class="shprog"><i></i></div>
+    <div class="shmeta"><span class="shtyp">${lab}</span><span>${esc(t.subject||'')}${th?' · '+esc(th.titel):''}</span></div>
+    <div class="shbody">${body}</div>
+    <div class="shacts">
+      <button type="button" class="${me?'on':''}" data-act="shlike" aria-pressed="${me}" aria-label="Gefällt mir">${shIco('like')}<span>${lk||''}</span></button>
+      <button type="button" data-act="shkom" aria-label="Kommentare">${shIco('kom')}<span>${km||''}</span></button>
+      <button type="button" class="${mk?'on':''}" data-act="shmerk" aria-pressed="${mk}" aria-label="Merken">${shIco('merk')}<span>${mk?'Gemerkt':''}</span></button>
+      <button type="button" data-act="shteil" aria-label="Teilen">${shIco('teil')}</button>
+      <button type="button" data-act="shki" aria-label="KI fragen">${shIco('ki')}<span>KI</span></button>
+    </div>
+    ${i===0?'<p class="shhint">Wisch hoch<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></p>':''}
+  </article>`;
+}
+function shList(f){
+  let L=shPool();
+  if(f==='gemerkt'){const M=(S.shr||[]).filter(r=>r.art==='merk'&&r.user_id===S.me.id).map(r=>r.sid);L=M.map(s=>L.find(x=>x.sid===s)).filter(Boolean).reverse()}
+  else if(f&&f!=='s')L=L.filter(x=>x.tid===f);
+  return L;
+}
+function viewShorties(v,f,sid){
+  let L=shList(f==='s'?'':f);
+  if(f==='s'&&sid){const i=L.findIndex(x=>x.sid===sid);if(i>0){L=L.slice();const [x]=L.splice(i,1);L.unshift(x)}}
+  S.shL=L;S.shN=Math.min(L.length,20);
+  const t0=ymd(today()),ups=S.tests.filter(t=>String(t.date)>=t0&&shPool().some(x=>x.tid===t.id)).sort(byDate);
+  const cur=f==='s'?'':f||'';
+  v.innerHTML=`<section class="shband" data-noptr><div class="shtop"><div class="chips"><a class="chip" href="#/shorties" aria-pressed="${!cur}">Für dich</a>${ups.map(t=>`<a class="chip" href="#/shorties/${encodeURIComponent(t.id)}" aria-pressed="${cur===t.id}">${esc(t.subject)}</a>`).join('')}<a class="chip" href="#/shorties/gemerkt" aria-pressed="${cur==='gemerkt'}">Gemerkt</a></div></div>
+  <div class="shfeed" id="shFeed">${L.length?L.slice(0,S.shN).map(shSlide).join(''):`<div class="shleer"><p>${cur==='gemerkt'?'Du hast noch nichts gemerkt. Tipp bei einem Shortie auf das Lesezeichen.':'Noch keine Shorties. Sobald ein Test Karten, Fragen oder Lektionen hat, gibt es hier Clips.'}</p></div>`}</div>
+  <div class="shsheet" id="shSheet" hidden></div></section>`;
+  kiFit();shObserve();
+}
+let shIO=null,shFlipT=0;
+function shObserve(){
+  const feed=$('shFeed');if(!feed)return;if(shIO)shIO.disconnect();
+  shIO=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting&&e.intersectionRatio>.6){feed.querySelectorAll('.shz.on').forEach(x=>{if(x!==el)x.classList.remove('on')});el.classList.add('on');S.shCur=el.dataset.sid;
+    clearTimeout(shFlipT);if(el.classList.contains('sh-karte'))shFlipT=setTimeout(()=>{if(el.classList.contains('on'))el.classList.add('flip')},4000);
+    const idx=[...feed.children].indexOf(el);if(idx>=S.shN-4&&S.shN<S.shL.length){const n=S.shN;S.shN=Math.min(S.shL.length,n+20);feed.insertAdjacentHTML('beforeend',S.shL.slice(n,S.shN).map((x,k)=>shSlide(x,n+k)).join(''));[...feed.children].slice(n).forEach(c=>shIO.observe(c))}}}),{root:feed,threshold:[.6]});
+  [...feed.children].forEach(c=>shIO.observe(c));
+}
+function shPaint(el){const sid=el.dataset.sid,b=k=>el.querySelector(`[data-act=${k}]`);
+  const L=b('shlike'),me=shHas(sid,'like');L.classList.toggle('on',me);L.setAttribute('aria-pressed',me);L.querySelector('span').textContent=shLikes(sid)||'';
+  const M=b('shmerk'),mk=shHas(sid,'merk');M.classList.toggle('on',mk);M.setAttribute('aria-pressed',mk);M.querySelector('span').textContent=mk?'Gemerkt':'';
+  b('shkom').querySelector('span').textContent=shKom(sid).length||''}
+async function shReact(el,art){
+  const sid=el.dataset.sid,tid=el.dataset.tid,has=shHas(sid,art);S.shr=S.shr||[];
+  if(has)S.shr=S.shr.filter(r=>!(r.sid===sid&&r.art===art&&r.user_id===S.me.id));else S.shr.push({user_id:S.me.id,sid,art,test_id:tid});
+  shPaint(el);if(art==='like'&&!has){const h=el.querySelector('[data-act=shlike]');h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop')}
+  try{if(has)await api.unreact(sid,art);else await api.insert('shorty_reaktion',{sid,art,test_id:tid||null})}
+  catch(e){toast(errText(e));if(has)S.shr.push({user_id:S.me.id,sid,art,test_id:tid});else S.shr=S.shr.filter(r=>!(r.sid===sid&&r.art===art&&r.user_id===S.me.id));shPaint(el)}
+}
+function shSheet(sid){
+  const sh=$('shSheet');if(!sh)return;const K=shKom(sid).slice().sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
+  sh.dataset.sid=sid;sh.hidden=false;
+  sh.innerHTML=`<div class="shsbg" data-act="shzu"></div><div class="shs" role="dialog" aria-label="Kommentare"><div class="shsh"><b>${K.length} ${K.length===1?'Kommentar':'Kommentare'}</b><button type="button" class="ibtn" data-act="shzu" aria-label="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="shsl">${K.length?K.map(k=>`<div class="shk"><span class="sav sm">${esc(uname(k.author_id).slice(0,1).toUpperCase())}</span><div><p><b>${esc(uname(k.author_id))}</b> <small>${esc(ago(k.created_at))}</small></p><p>${linkify(k.body)}</p></div>${k.author_id===S.me.id||isAdmin()?`<button type="button" class="ibtn del" data-act="shkdel" data-id="${esc(k.id)}" aria-label="Kommentar löschen">${TRASH}</button>`:''}</div>`).join(''):'<p class="empty">Noch keine Kommentare. Schreib den ersten!</p>'}</div>
+  <form id="fShk" class="shsf" autocomplete="off"><label class="sr" for="shkIn">Kommentar</label><input id="shkIn" type="text" maxlength="1000" required placeholder="Kommentar schreiben …"><button class="btn hl sm">Senden</button></form></div>`;
+}
+function shAct(a,b){
+  const el=b.closest('.shz');
+  if(a==='shflip'&&el){el.classList.toggle('flip');clearTimeout(shFlipT)}
+  else if(a==='shq'&&el){const w=b.closest('.shquiz');if(w.dataset.done)return;w.dataset.done=1;const ok=+b.dataset.k===+w.dataset.c;
+    w.querySelectorAll('.shopt').forEach(o=>{o.disabled=true;if(+o.dataset.k===+w.dataset.c)o.classList.add('ok')});if(!ok)b.classList.add('no');
+    const x=w.querySelector('.shx');if(x&&x.innerHTML)x.hidden=false;el.classList.add(ok?'gut':'schlecht');
+    const tid=el.dataset.tid,ls=myLs(tid);ls.fragen[w.dataset.sid]={ok,at:ymd(today())};saveLs(tid)}
+  else if(a==='shlike'&&el)shReact(el,'like');
+  else if(a==='shmerk'&&el)shReact(el,'merk');
+  else if(a==='shkom'&&el)shSheet(el.dataset.sid);
+  else if(a==='shzu'){const s=$('shSheet');if(s){s.hidden=true;s.innerHTML=''}}
+  else if(a==='shki'&&el)startKi(el.dataset.sid);
+  else if(a==='shteil'&&el){const url=location.origin+location.pathname+'#/shorties/s/'+encodeURIComponent(el.dataset.sid);
+    if(navigator.share)navigator.share({title:'Lernplan Shortie',url}).catch(()=>{});else navigator.clipboard.writeText(url).then(()=>toast('Link kopiert.')).catch(()=>toast(url))}
+  else if(a==='shkdel'){const id=b.dataset.id,s=$('shSheet');if(!b.dataset.armed){b.dataset.armed='1';b.innerHTML='Löschen?';setTimeout(()=>{if(document.contains(b)){delete b.dataset.armed;b.innerHTML=TRASH}},4000);return}
+    api.remove('shorty_kommentare',id).then(()=>{S.shk=S.shk.filter(k=>k.id!==id);if(s&&s.dataset.sid){shSheet(s.dataset.sid);const sl=document.querySelector(`.shz[data-sid="${CSS.escape(s.dataset.sid)}"]`);if(sl)shPaint(sl)}}).catch(e=>toast(errText(e)))}
+}
+async function shKomSend(){
+  const s=$('shSheet'),i=$('shkIn');if(!s||!i||!i.value.trim())return;const sid=s.dataset.sid,el=document.querySelector(`.shz[data-sid="${CSS.escape(sid)}"]`);
+  try{const r=await api.insert('shorty_kommentare',{sid,test_id:el?el.dataset.tid:null,body:i.value.trim()});S.shk=(S.shk||[]).concat(r);shSheet(sid);if(el)shPaint(el);const sl=document.querySelector('.shsl');if(sl)sl.scrollTop=sl.scrollHeight}
+  catch(e){toast(errText(e))}
+}
 /* ---------- Admin: Übersicht mit Statistiken ---------- */
 const dayK=n=>{const d=today();d.setDate(d.getDate()-n);return ymd(d)};
 const pct=(a,b)=>b?Math.round(a/b*100):0;
@@ -1775,11 +1895,11 @@ function lernListe(id){
 
 /* ---------- Laden ---------- */
 async function loadAll(){
-  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos'],['fortschritt','updated_at'],['gelesen','updated_at'],['untis_status','id'],['ferien','von']];
+  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos'],['fortschritt','updated_at'],['gelesen','updated_at'],['untis_status','id'],['ferien','von'],['shorty_reaktion'],['shorty_kommentare']];
   const r=await Promise.all(T.map(([t,o])=>api.all(t,o).catch(e=>{console.warn('Laden fehlgeschlagen:',t,e);return []})));
   [S.profiles,S.tests,S.materials,S.quizzes,S.results,S.posts,S.comments,S.votes]=r;
   S.settings=Object.fromEntries((r[8]||[]).map(x=>[x.key,x.value]));
-  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];S.fort=r[14]||[];S.gel=(r[15]||[]).find(x=>x.user_id===(S.me&&S.me.id))||{};S.untis=(r[16]||[])[0]||null;S.ferien=r[17]||[];await pushInit();
+  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];S.fort=r[14]||[];S.gel=(r[15]||[]).find(x=>x.user_id===(S.me&&S.me.id))||{};S.untis=(r[16]||[])[0]||null;S.ferien=r[17]||[];S.shr=r[18]||[];S.shk=r[19]||[];await pushInit();
   const me=S.profiles.find(p=>p.id===(S.me&&S.me.id));if(me)S.me=me;
   const paths=S.materials.map(x=>x.storage_path).filter(Boolean);
   S.urls=paths.length?await api.urls(paths).catch(()=>({})):{};
@@ -1922,6 +2042,7 @@ document.addEventListener('click',e=>{
   const bp=document.querySelector('.bpan:not([hidden])');if(bp&&(!e.target.closest('.bell')||e.target.closest('.bpan a'))){bp.hidden=true;const bb=document.querySelector('.bellb');if(bb)bb.setAttribute('aria-expanded','false')}
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
+  if(['shflip','shq','shlike','shmerk','shkom','shzu','shki','shteil','shkdel'].includes(a)){shAct(a,b);return}
   if(a==='atab'){S.authTab=id;renderAuth()}
   else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.abos=[];S.fort=[];S.fortZ=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];S.lern=[];S.sim=null;S.sp=null;S.kz=null;S.pq=null;S.askRef=null;stopSim();document.body.classList.remove('lock');location.hash='';start()}
   else if(a==='recheck')start(true);
@@ -2083,6 +2204,7 @@ document.addEventListener('submit',async e=>{
       if(v.length>40){toast('Der Name darf höchstens 40 Zeichen haben.');return}
       if(v&&S.profiles.some(p=>p.id!==id&&(nameOf(p).toLowerCase()===low||p.username.toLowerCase()===low))){toast('Diesen Namen hat schon jemand. Nimm einen anderen.');return}
       busy(true);await api.update('profiles',id,{display_name:v||null});S.renaming=null;toast(v?'Name geändert.':'Name zurückgesetzt.');await reload();
+    }else if(f.id==='fShk'){await shKomSend();
     }else if(f.id==='fKi'){
       const ta=$('kiFrage'),frage=ta.value.trim(),tid=f.dataset.test||'',key=f.dataset.key||tid;if(!frage||S.kiBusy)return;
       const log=S.ki[key]=S.ki[key]||[],verlauf=log.slice(-6);

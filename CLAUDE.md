@@ -37,6 +37,8 @@ Statische Website für eine Schulklasse: Lernplan (Kalender, wischbar), Tests mi
 - `supabase/functions/ki/index.ts`: Edge Function `ki` (Deno, ohne JWT-Prüfung deployt, prüft selbst), ruft OpenRouter auf. Schlüssel im Supabase Vault (`lernplan_openrouter`, gelesen über `push_geheimnis()`) oder als Secret `OPENROUTER_API_KEY`, nie im Repo.
   Nur Gratis-Modelle: Liste live von OpenRouter (`:free` und Preis 0), Höchstpreis 0 als zweite Sicherung. Fällt ein Modell aus, wird es 15 Minuten gesperrt und das nächste probiert.
   Kontext: alle anstehenden Tests, Infos zur Website und beim gewählten Test Themen, Lektionen, Karten, Fragen (`thema_id`, `inhalt_id` engen ein). 30 Fragen pro Tag (`ki_anfrage`).
+- Shorties `#/shorties[/<test>|gemerkt|s/<sid>]` (`viewShorties`, `shPool`): Lern-Clips zum Hochwischen, automatisch aus Karten (eine Richtung), Fragen (Quiz im Clip, zählt in `lernstand.fragen`) und kurzen Lektions-Absätzen. Likes und Merken in `shorty_reaktion`, Kommentare in `shorty_kommentare`. CSS-Klasse der Clips ist `.shz` (nicht `.sh`, das ist die Abschnittsüberschrift).
+- Ladescreen: Markup steht in `index.html` UND in `showBoot` (gleich halten).
 - KI-Reiter `#/ki[/<test>[/<thema>]]` (`viewKi`): Chat mit Auswahl Allgemein, Test und Abschnitt. Verlauf in `sessionStorage`. Thema-Seiten haben „KI zu diesem Thema“.
 - KI im Forum: `kiForum(post,kommentar)` ruft `ki` mit `art: 'forum'`; die Funktion speichert die Antwort selbst als Kommentar mit `ki = true` (Autor = wer gefragt hat). Nur service_role darf `ki` setzen (Trigger `comments_ki_schutz`). Neuer Beitrag: Haken „KI antwortet auch“.
 - Neue Konten: Trigger `konto_push` auf `profiles` ruft `push` mit `art: 'konto'` auf (nur an Admins). In der Glocke sehen Admins wartende Konten.

@@ -1363,3 +1363,72 @@ a.kpi:hover{border-color:var(--line2)}
 @keyframes bfin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 @media(max-width:500px){.bs1 b{font-size:48px}.brec{width:40px;height:40px}.bs2 svg{width:160px}.bs3 svg{width:150px}}
 @media(prefers-reduced-motion:reduce){.bintro{display:none}.bfin{animation:none}}
+/* ---------- Shorties ---------- */
+.shband{position:fixed;left:0;right:0;top:var(--toph,69px);bottom:0;z-index:5;background:#05060b;display:flex;flex-direction:column}
+body:has(.shband){overflow:hidden}
+.shtop{position:absolute;z-index:3;top:0;left:0;right:0;padding:10px 12px;display:flex;justify-content:center;pointer-events:none}
+.shtop .chips{pointer-events:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:2px}
+.shtop .chip{background:#0b0d17cc;flex:none}
+.shfeed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.shfeed::-webkit-scrollbar{display:none}
+.shz{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-rows:auto 1fr;max-width:520px;margin:0 auto;padding:58px 76px 22px 20px;background:color-mix(in srgb,var(--c) 16%,#0b0d17);overflow:hidden}
+.shprog{position:absolute;top:0;left:0;right:0;height:3px;background:#ffffff14}
+.shprog i{display:block;height:100%;width:0;background:var(--c)}
+.shz.on .shprog i{animation:shprog 9s linear forwards}
+@keyframes shprog{to{width:100%}}
+.shmeta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:#ffffffb3;font-weight:600}
+.shtyp{padding:4px 10px;border-radius:99px;background:var(--c);color:#111;font-weight:800;font-size:12px}
+.shbody{display:grid;align-content:center;min-height:0}
+.shz.on .shbody>*{animation:shin .5s ease-out both}
+@keyframes shin{from{opacity:0;transform:translateY(24px)}}
+.shfakt small{display:block;color:var(--c);font-weight:800;font-size:13px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+.shfakt p{font:700 clamp(22px,5.4vw,30px)/1.3 var(--d);margin:0}
+.shcard{position:relative;display:grid;width:100%;min-height:260px;border:0;padding:0;background:none;color:inherit;cursor:pointer;perspective:1000px;text-align:center}
+.shcard>span{grid-area:1/1;display:grid;align-content:center;gap:12px;padding:26px 20px;border-radius:20px;background:#0b0d17;border:2px solid var(--c);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+.shcard .shb{transform:rotateY(180deg);background:var(--c);color:#111}
+.shz.flip .shf{transform:rotateY(-180deg)}
+.shz.flip .shb{transform:rotateY(0)}
+.shcard small{font-size:12px;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:.05em}
+.shcard b{font:800 clamp(22px,5.6vw,30px)/1.25 var(--d)}
+.shcard em{font-style:normal;font-size:12px;opacity:.6}
+.shqf{font:800 clamp(20px,5vw,26px)/1.3 var(--d);margin:0 0 16px}
+.shopts{display:grid;gap:8px}
+.shopt{text-align:left;padding:13px 15px;border-radius:14px;border:2px solid #ffffff26;background:#0b0d17b3;color:var(--ink);font:600 15px/1.3 var(--b);cursor:pointer}
+.shopt:hover{border-color:var(--c)}
+.shopt.ok{background:#1f4a2c;border-color:#7fd98b}
+.shopt.no{background:#4a1f27;border-color:#e5626f;animation:mtno .4s}
+.shopt:disabled{cursor:default}
+.shx{margin:12px 0 0;font-size:14px;color:#ffffffcc}
+.shz.gut .shqf::after{content:" Richtig!";color:#7fd98b}
+.shz.schlecht .shqf::after{content:" Knapp daneben.";color:#ff8a95}
+.shacts{position:absolute;right:10px;bottom:22px;display:grid;gap:14px;justify-items:center}
+.shacts button{display:grid;justify-items:center;gap:3px;width:54px;border:0;background:none;color:#fff;font:700 12px var(--b);cursor:pointer;padding:0}
+.shacts svg{width:44px;height:44px;padding:10px;border-radius:50%;background:#0b0d17b3;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shacts button.on svg{fill:currentColor}
+.shacts [data-act=shlike].on{color:#ff5d73}
+.shacts [data-act=shlike].on svg{stroke:#ff5d73;fill:#ff5d73}
+.shacts [data-act=shmerk].on{color:var(--acc)}
+.shacts [data-act=shmerk].on svg{stroke:var(--acc);fill:var(--acc)}
+.shacts .pop svg{animation:shpop .45s}
+@keyframes shpop{40%{transform:scale(1.35)}}
+.shacts span:empty{display:none}
+.shhint{position:absolute;left:0;right:0;bottom:8px;margin:0;display:flex;justify-content:center;align-items:center;gap:6px;font-size:12px;color:#ffffff99;font-weight:700;animation:shhint 1.6s ease-in-out infinite}
+.shhint svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5}
+@keyframes shhint{50%{transform:translateY(-6px)}}
+.shleer{height:100%;display:grid;place-items:center;padding:30px;text-align:center;color:var(--mut)}
+.shsheet{position:absolute;inset:0;z-index:6}
+.shsbg{position:absolute;inset:0;background:#000a}
+.shs{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:72%;display:flex;flex-direction:column;background:var(--card);border-radius:18px 18px 0 0;border:1px solid var(--line2);animation:shsheet .25s ease-out}
+@keyframes shsheet{from{transform:translateY(40px);opacity:0}}
+.shsh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.shsl{flex:1;min-height:80px;overflow-y:auto;padding:8px 16px;display:grid;gap:12px;align-content:start}
+.shk{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start}
+.shk p{margin:0;font-size:14px;overflow-wrap:anywhere}
+.shk small{color:var(--mut);font-size:12px}
+.shsf{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.shsf input{flex:1}
+@media(min-width:700px){.shz{border-left:1px solid #ffffff10;border-right:1px solid #ffffff10}}
+@media(max-width:420px){.shz{padding:56px 68px 20px 16px}.shacts{right:6px;gap:10px}.shacts svg{width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.shz.on .shbody>*{animation:none}}
+@media(max-width:420px){.nav a{padding:0 9px}.nav{gap:0}}
+@media(max-width:370px){.nav a{padding:0 7px}}

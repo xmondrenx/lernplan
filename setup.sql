@@ -602,3 +602,37 @@ begin
 end $$;
 revoke execute on function public.ki_statistik() from public, anon;
 grant execute on function public.ki_statistik() to authenticated;
+
+-- ---------- Shorties: Lern-Clips zum Hochwischen ----------
+-- sid = ID des Inhalts (Karte, Frage, Lektion mit Absatz). Likes sieht jeder, Gemerktes nur man selbst.
+create table if not exists public.shorty_reaktion (
+  user_id    uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  sid        text not null check (char_length(sid) between 1 and 200),
+  art        text not null check (art in ('like','merk')),
+  test_id    uuid references public.tests(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, sid, art)
+);
+alter table public.shorty_reaktion enable row level security;
+drop policy if exists shorty_reaktion_lesen on public.shorty_reaktion;
+create policy shorty_reaktion_lesen on public.shorty_reaktion for select to authenticated using (public.is_approved() and (art = 'like' or user_id = auth.uid()));
+drop policy if exists shorty_reaktion_schreiben on public.shorty_reaktion;
+create policy shorty_reaktion_schreiben on public.shorty_reaktion for insert to authenticated with check (public.is_approved() and user_id = auth.uid());
+drop policy if exists shorty_reaktion_loeschen on public.shorty_reaktion;
+create policy shorty_reaktion_loeschen on public.shorty_reaktion for delete to authenticated using (user_id = auth.uid());
+
+create table if not exists public.shorty_kommentare (
+  id         uuid primary key default gen_random_uuid(),
+  sid        text not null check (char_length(sid) between 1 and 200),
+  test_id    uuid references public.tests(id) on delete cascade,
+  body       text not null check (char_length(body) between 1 and 1000),
+  author_id  uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.shorty_kommentare enable row level security;
+drop policy if exists shorty_kommentare_lesen on public.shorty_kommentare;
+create policy shorty_kommentare_lesen on public.shorty_kommentare for select to authenticated using (public.is_approved());
+drop policy if exists shorty_kommentare_schreiben on public.shorty_kommentare;
+create policy shorty_kommentare_schreiben on public.shorty_kommentare for insert to authenticated with check (public.is_approved() and author_id = auth.uid());
+drop policy if exists shorty_kommentare_loeschen on public.shorty_kommentare;
+create policy shorty_kommentare_loeschen on public.shorty_kommentare for delete to authenticated using (author_id = auth.uid() or public.is_admin());

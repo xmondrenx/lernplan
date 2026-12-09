@@ -1,6 +1,6 @@
 /* Service Worker: macht die Seite installierbar (Homebildschirm), zeigt Push-Mitteilungen
    und hält eine Kopie der Seite für schlechtes Netz. Immer zuerst das Netz, damit nach jedem Push die neue Version kommt. */
-const CACHE = 'lernplan-v37';
+const CACHE = 'lernplan-v38';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
