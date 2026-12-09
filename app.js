@@ -2162,7 +2162,7 @@ function openBell(b){
   const pan=b.nextElementSibling,open=pan.hidden;
   document.querySelectorAll('.pdrop:not([hidden]),.bpan:not([hidden])').forEach(x=>{if(x!==pan)x.hidden=true});
   if(open){pan.innerHTML=bellPanel();const nw=new Date().toISOString();try{localStorage.setItem(mitKey(),nw)}catch(e){}gelSave('mitteilungen',nw);const bd=b.querySelector('.badge');if(bd)bd.remove()}
-  pan.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open&&innerWidth<=600)pan.style.top=Math.round(b.getBoundingClientRect().bottom+8)+'px';else pan.style.top='';
+  pan.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open&&matchMedia('(max-width:600px),(orientation:portrait) and (pointer:coarse) and (max-width:1100px)').matches)pan.style.top=Math.round(b.getBoundingClientRect().bottom+8)+'px';else pan.style.top='';
 }
 
 /* ---------- Zum Homebildschirm (PWA) ---------- */
