@@ -790,18 +790,21 @@ function noteAct(a,b){
 // Markierten Text als Notiz: kleiner Knopf unter der Markierung
 (()=>{let btn=null,tm=null;
   const hide=()=>{if(btn)btn.hidden=true};
-  const show=()=>{const sel=getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount){hide();return}
+  let hT=null;const show=()=>{const sel=getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount){clearTimeout(hT);hT=setTimeout(hide,450);return}clearTimeout(hT);
     const txt=String(sel).trim();if(txt.length<3){hide();return}
     const r=sel.getRangeAt(0),host=r.commonAncestorContainer.nodeType===1?r.commonAncestorContainer:r.commonAncestorContainer.parentElement;
     if(!host||!host.closest('#view')||host.closest('textarea,input,.nwrap,form')){hide();return}
     const ctx=noteCtx();if(!ctx){hide();return}
-    if(!btn){btn=document.createElement('button');btn.type='button';btn.className='selnote';btn.innerHTML='<b>+</b> Notiz';document.body.appendChild(btn);
+    if(!btn){btn=document.createElement('button');btn.type='button';btn.className='selnote';btn.innerHTML='<b>+</b> Zu Notizen';document.body.appendChild(btn);
       btn.addEventListener('pointerdown',e=>e.preventDefault());
-      btn.addEventListener('click',()=>{const s=getSelection(),t=String(s||'').trim(),c=noteCtx();if(!t||!c)return;
-        const th=host2thema();addNote({tid:c.tid,thema:th||c.thema,text:t,quelle:{typ:'markiert',titel:c.titel,link:/^#\/test\//.test(location.hash)?location.hash:''}});s.removeAllRanges();hide()})}
-    const rc=r.getBoundingClientRect();btn.hidden=false;
-    const bw=btn.offsetWidth||90;btn.style.left=Math.max(8,Math.min(innerWidth-bw-8,rc.left+rc.width/2-bw/2))+'px';
-    const below=rc.bottom+10,top=below+40>innerHeight-80?Math.max(8,rc.top-48):below;btn.style.top=top+'px'};
+      btn.addEventListener('click',()=>{const t=btn._txt,c=btn._ctx;if(!t||!c)return;
+        addNote({tid:c.tid,thema:btn._th||c.thema,text:t,quelle:{typ:'markiert',titel:c.titel,link:/^#\/test\//.test(location.hash)?location.hash:''}});try{getSelection().removeAllRanges()}catch(e){}btn._txt='';hide()})}
+    btn._txt=txt;btn._ctx=ctx;btn._th=host2thema();
+    btn.hidden=false;
+    // Touch (iPhone/iPad): fest unten über der Leiste, damit das Kopieren-Menü des Systems ihn nie verdeckt.
+    if(matchMedia('(pointer:coarse)').matches){btn.classList.add('unten');const ln=document.querySelector('.lnav'),lh=ln&&getComputedStyle(ln).position==='fixed'?ln.getBoundingClientRect().height:0;btn.style.left='';btn.style.top='';btn.style.bottom=(lh+14)+'px';return}
+    const rc=r.getBoundingClientRect(),bw=btn.offsetWidth||90;btn.style.left=Math.max(8,Math.min(innerWidth-bw-8,rc.left+rc.width/2-bw/2))+'px';
+    const above=rc.top-48,top=above>70?above:Math.min(innerHeight-60,rc.bottom+10);btn.style.top=top+'px'};
   const host2thema=()=>{const sel=getSelection();if(!sel||!sel.rangeCount)return null;const n=sel.getRangeAt(0).startContainer,el=n.nodeType===1?n:n.parentElement,d=el&&el.closest('[data-thema]');return d?d.dataset.thema:null};
   document.addEventListener('selectionchange',()=>{clearTimeout(tm);tm=setTimeout(show,250)});
   addEventListener('scroll',()=>{if(btn&&!btn.hidden)show()},{passive:true});
