@@ -1338,3 +1338,28 @@ a.kpi:hover{border-color:var(--line2)}
   .stv small{font-size:11px}
 }
 @media(min-width:1101px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* Ladescreen-Intro: REC, Laptop, Play mit Mauszeiger, dann das Logo */
+.boot{background:#000;box-shadow:0 0 0 100vmax #000}
+.bintro{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.bsc{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:18px;opacity:0}
+.bs1{animation:bsc .8s .05s both}
+.bs2{animation:bsc .8s .85s both}
+.bs3{animation:bsc .9s 1.65s both}
+.bs1 b{font:900 64px/1 var(--d,sans-serif);color:#ec9238;letter-spacing:-.02em}
+.brec{width:54px;height:54px;border-radius:50%;background:#ec9238;animation:brec .4s steps(1) infinite}
+.bs2 svg{width:200px}
+.blap{transform-origin:60px 34px;animation:blap .5s .95s cubic-bezier(.3,1.6,.5,1) both}
+.bs3 svg{width:180px}
+.bplay{transform-origin:52px 46px;animation:bplay .3s 2.15s ease-out both}
+.bcur{animation:bcur .55s 1.7s ease-out both}
+.bfin{display:grid;justify-items:center;gap:14px;animation:bfin .45s 2.5s ease-out both}
+.bfin .blogo,.bfin b,.bfin .bbar{animation-delay:2.55s}
+.bfin .bchk{animation-delay:2.85s}
+@keyframes bsc{0%{opacity:0;transform:scale(.85)}15%{opacity:1;transform:scale(1)}82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
+@keyframes brec{50%{opacity:.25}}
+@keyframes blap{from{transform:scale(0)}}
+@keyframes bplay{50%{transform:scale(1.15);stroke-width:7}}
+@keyframes bcur{from{transform:translate(26px,22px);opacity:0}30%{opacity:1}to{transform:translate(-6px,-8px)}}
+@keyframes bfin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@media(max-width:500px){.bs1 b{font-size:48px}.brec{width:40px;height:40px}.bs2 svg{width:160px}.bs3 svg{width:150px}}
+@media(prefers-reduced-motion:reduce){.bintro{display:none}.bfin{animation:none}}
