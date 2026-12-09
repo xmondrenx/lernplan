@@ -1251,8 +1251,11 @@ function viewKi(v,tid,thid){
   <div class="kichat"><div class="kilog" id="kilog" aria-live="polite" data-key="${esc(key)}">${kiLog(key)}</div>
     <form id="fKi" class="kibar" data-key="${esc(key)}" data-test="${t?esc(t.id):''}" data-thema="${th?esc(th.id):''}" autocomplete="off"><label class="sr" for="kiFrage">Nachricht an die KI</label><textarea id="kiFrage" rows="1" maxlength="1000" required enterkeyhint="send" placeholder="Nachricht …"></textarea><button class="kisend" aria-label="Senden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
   </div></div></section>`;
-  const lg=$('kilog');if(lg)lg.scrollTop=lg.scrollHeight;
+  kiFit();const lg=$('kilog');if(lg)lg.scrollTop=lg.scrollHeight;
 }
+// KI randlos: Chat füllt alles unter der Kopfleiste.
+function kiFit(){const tp=document.querySelector('.top');if(tp)document.documentElement.style.setProperty('--toph',Math.max(0,Math.round(tp.getBoundingClientRect().bottom))+'px')}
+window.addEventListener('resize',()=>{if(document.querySelector('.kiband'))kiFit()});
 function paintKi(id){const el=$('kilog');if(el){el.innerHTML=kiLog(id);el.scrollTop=el.scrollHeight}}
 // Antwort aus dem KI-Quiz in das Format des Quiz-Formulars bringen (Code-Blöcke und Nummern weg).
 const cleanQuiz=s=>String(s||'').replace(/```[a-z]*\n?/gi,'').split('\n').map(l=>{const x=l.trim();return /^[+\->]/.test(x)?x:x.replace(/^(\d+[.)]|Frage\s*\d+\s*[:.)]?)\s*/i,'')}).join('\n');
