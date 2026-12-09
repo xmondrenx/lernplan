@@ -73,3 +73,24 @@ Kleine Spiele zum Üben, `daten.art` bestimmt das Spiel. Erscheinen unter Üben,
      Die Test-UUID steht in der Tabelle `tests`. Nur mit Zustimmung des Benutzers in die echte Datenbank schreiben.
 5. In der Vorschau oder auf der Seite prüfen: Lernpfad, Mini-Checks, Simulation.
 6. Dem Benutzer kurz melden: was angelegt wurde und welche Inhalte **ohne Quelle** sind.
+
+## Erfahrungen: Was wirklich kam (für „Top 50“ und „Schwer & kurz“ beim nächsten Mal)
+
+### Englisch Vokabeltest Unit 3 und 4 (9. Dez 2026, NBS 2 VocabExtra)
+10 Vokabeln, abgefragt in beide Richtungen (↔):
+1. water pollution ↔ Wasserverschmutzung
+2. deforestation ↔ Abholzung der Wälder
+3. to throw away litter ↔ Müll wegwerfen / entsorgen
+4. to travel sustainably ↔ nachhaltig / umweltverträglich reisen
+5. to prefer eco-tourism ↔ Ökotourismus / umweltfreundlichen Tourismus bevorzugen
+6. to cause lung cancer ↔ Lungenkrebs verursachen
+7. to suffer from obesity ↔ an Fettleibigkeit leiden
+8. prescription drugs ↔ verschreibungspflichtige Medikamente
+9. to be more relaxed ↔ entspannter sein
+10. to be determined ↔ entschlossen sein
+
+Was man daraus lernt:
+- **Nur kurze Ausdrücke**: alle 10 haben höchstens 3 Wörter (ohne „to“). Lange Sätze aus „How to protect“, „Fridays for Future“ oder „Going green at schools“ kamen gar nicht.
+- **Quer über beide Units verteilt**: Unit 3 Threats (3), Solutions (2); Unit 4 Risks (2), Teens, Consumerism, Overcoming (je 1). Lehrkraft nimmt also aus fast jedem Kasten 1 bis 3.
+- **Trefferquote der Sets**: „Schwer & kurz“ hatte 9 von 10, „Top 50“ nur 6 von 10. Beim nächsten Vokabeltest daher: Top 50 = kurze Ausdrücke (≤ 3 Wörter) gleichmäßig aus allen Kästen, nicht nur die „wichtigen“ Kästen. Lange Phrasen weglassen.
+- Abgefragt wird beidseitig, also beide Richtungen üben.
