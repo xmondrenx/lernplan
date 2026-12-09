@@ -1112,3 +1112,9 @@ body{min-height:100vh;min-height:100lvh}
 .cd b.heute{font-size:clamp(34px,3.2vw,46px);letter-spacing:-.03em}
 /* Löschen bestätigen: Symbol-Knopf wird zu einem kleinen roten Textknopf */
 .ibtn[data-armed],.pdel[data-armed]{width:auto;min-width:0;padding:0 12px;white-space:nowrap;font:700 13px var(--d);color:#ff6b7a;border-color:rgba(255,107,122,.5);background:rgba(255,107,122,.1)}
+/* Laptop: weniger leerer Rand links und rechts */
+.wrap{max-width:1320px}
+.narrow{max-width:1080px}
+@media(min-width:1000px){.top{padding-left:max(3vw,20px);padding-right:max(3vw,20px)}.band{padding-left:max(3vw,20px);padding-right:max(3vw,20px)}}
+.tin,.hin{max-width:1320px}
+.dtests{max-width:none}
