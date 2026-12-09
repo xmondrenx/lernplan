@@ -35,9 +35,9 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 const mb=b=>(b/1048576).toFixed(1).replace('.',',')+' MB';
 const MAX_FILE=50*1048576;
-const EXT={'video/mp4':'mp4','video/webm':'webm','image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','application/pdf':'pdf'};
+const EXT={'video/mp4':'mp4','video/webm':'webm','image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','application/pdf':'pdf','video/quicktime':'mov'};
 const MAX_HTML=500000;
-const BY_END={mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',pdf:'application/pdf'};
+const BY_END={mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',mov:'video/quicktime',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',pdf:'application/pdf'};
 const typeOf=f=>{if(has(EXT,f.type))return f.type;const e=(String(f.name).split('.').pop()||'').toLowerCase();return has(BY_END,e)?BY_END[e]:''};
 const linkify=s=>String(s).split(/(https:\/\/[^\s"'<>]+)/g).map((part,i)=>{if(!(i%2))return esc(part);const m=part.match(/^(.*?)([.,;:!?)\]]*)$/);return `<a href="${esc(m[1])}" target="_blank" rel="noopener noreferrer">${esc(m[1])}</a>${esc(m[2])}`}).join('');
 const paras=s=>String(s||'').trim().split(/\n\s*\n/).map(p=>`<p>${linkify(p).replace(/\n/g,'<br>')}</p>`).join('');
@@ -121,7 +121,8 @@ const on=s=>S.filter==='Alle'||s===S.filter;
 const byDate=(a,b)=>String(a.date).localeCompare(String(b.date));
 const byCreated=(a,b)=>String(a.created_at).localeCompare(String(b.created_at));
 const upcoming=()=>{const t0=ymd(today());return S.tests.filter(t=>String(t.date)>=t0).sort(byDate)};
-const matsOf=id=>S.materials.filter(m=>m.test_id===id).sort(byCreated);
+const matsOf=id=>S.materials.filter(m=>m.test_id===id&&m.kind!=='shorty').sort(byCreated);
+const shortsOf=id=>S.materials.filter(m=>m.test_id===id&&m.kind==='shorty').sort((a,b)=>String(a.title).localeCompare(String(b.title),'de',{numeric:true}));
 const quizzesOf=id=>S.quizzes.filter(q=>q.test_id===id).sort(byCreated);
 const testHref=id=>'#/test/'+encodeURIComponent(id);
 const editHref=id=>'#/dashboard/test/'+encodeURIComponent(id);
@@ -1516,18 +1517,9 @@ function shRnd(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(
 const shSeed=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const shC={};
 function shPool(){
-  const key=S.inhalte.length+':'+S.tests.length+':'+ymd(today());if(shC.key===key)return shC.p;
-  const t0=ymd(today()),up=S.tests.filter(t=>String(t.date)>=t0).sort(byDate),tests=up.length?up:S.tests.slice();
-  const R=shRnd(shSeed(ymd(today())+(S.me&&S.me.id))),out=[];
-  tests.forEach((t,ti)=>{const w=ti*.35,add=o=>out.push(Object.assign(o,{tid:t.id,o:R()+w}));
-    inhOf(t.id,'karte').forEach(k=>{if(/\.k\d+d$/.test(k.id))return;const b=String(D(k).rueckseite||'').trim();if(k.text&&b)add({sid:k.id,typ:'karte',th:k.thema_id,f:String(k.text),b})});
-    fragenOf(t.id).forEach(q=>{if(q.text.length<=220&&q.a.every(a=>String(a).length<=120))add({sid:q.id,typ:'quiz',th:q.thema_id,q})});
-    inhOf(t.id,'lektion').forEach(l=>parasOf(l.text).forEach((p,i)=>{if(p.length>=50&&p.length<=280)add({sid:l.id+'#p'+i,typ:'fakt',th:l.thema_id,titel:l.titel||'',text:p})}));
-    inhOf(t.id,'aussage').forEach(a=>{if(a.text&&a.text.length<=280)add({sid:a.id,typ:'fakt',th:a.thema_id,titel:a.titel||'',text:String(a.text)})});
-  });
-  out.sort((a,b)=>a.o-b.o);
-  // Nicht dreimal hintereinander dieselbe Art.
-  for(let i=2;i<out.length;i++)if(out[i].typ===out[i-1].typ&&out[i].typ===out[i-2].typ){const j=out.findIndex((x,k)=>k>i&&x.typ!==out[i].typ);if(j>0){const [x]=out.splice(j,1);out.splice(i,0,x)}}
+  // Shorties sind hochgeladene Lernvideos (Lernmaterial der Art "shorty"), Reihenfolge nach Titel.
+  const key=S.materials.length+':'+Object.keys(S.urls||{}).length;if(shC.key===key)return shC.p;
+  const out=[];S.tests.slice().sort(byDate).forEach(t=>shortsOf(t.id).forEach(m=>{const u=m.storage_path&&(S.urls||{})[m.storage_path];if(u)out.push({sid:'v:'+m.id,typ:'video',tid:t.id,titel:m.title||'',url:u})}));
   shC.key=key;shC.p=out;return out;
 }
 const shLikes=sid=>(S.shr||[]).filter(r=>r.sid===sid&&r.art==='like').length;
@@ -1539,14 +1531,16 @@ const SHI={
   merk:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',
   teil:'<path d="M14 4l7 7-7 7M21 11h-9a8 8 0 0 0-8 8"/>',
   ki:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'};
+const shTonIco=()=>S.shMute!==false?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const shIco=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SHI[k]}</svg>`;
 function shSlide(x,i){
   const t=S.tests.find(y=>y.id===x.tid)||{},th=thOf(x.th),c=col(t.subject),lk=shLikes(x.sid),km=shKom(x.sid).length,me=shHas(x.sid,'like'),mk=shHas(x.sid,'merk');
-  const lab={karte:'Karteikarte',quiz:'Quiz',fakt:'Wusstest du?'}[x.typ];
+  const lab={karte:'Karteikarte',quiz:'Quiz',fakt:'Wusstest du?',video:'Video'}[x.typ];
   let body='';
   if(x.typ==='karte')body=`<button type="button" class="shcard" data-act="shflip" aria-label="Karte umdrehen"><span class="shf"><small>Vorderseite</small><b>${fx(x.f)}</b><em>Antippen zum Umdrehen</em></span><span class="shb"><small>Rückseite</small><b>${fx(x.b)}</b></span></button>`;
   else if(x.typ==='quiz'){const q=x.q,ord=shRnd(shSeed(x.sid))  ,opts=q.a.map((a,k)=>({a,k})).sort(()=>ord()-.5);
     body=`<div class="shquiz" data-sid="${esc(x.sid)}" data-c="${q.c}"><p class="shqf">${fx(q.text)}</p><div class="shopts">${opts.map(o=>`<button type="button" class="shopt" data-act="shq" data-k="${o.k}">${fx(o.a)}</button>`).join('')}</div><p class="shx" hidden>${q.x?fx(q.x):''}</p></div>`}
+  else if(x.typ==='video')body=`<video class="shvid" src="${esc(x.url)}" playsinline loop preload="${i<2?'auto':'metadata'}"${S.shMute!==false?' muted':''}></video><button type="button" class="shton" data-act="shton" aria-label="Ton an oder aus">${shTonIco()}</button>${x.titel?`<p class="shvt">${esc(x.titel)}</p>`:''}`;
   else body=`<div class="shfakt">${x.titel?`<small>${esc(x.titel)}</small>`:''}<p>${fx(x.text)}</p></div>`;
   return `<article class="shz sh-${x.typ}" data-sid="${esc(x.sid)}" data-tid="${esc(x.tid)}" style="--c:${c}">
     <div class="shprog"><i></i></div>
@@ -1557,7 +1551,7 @@ function shSlide(x,i){
       <button type="button" data-act="shkom" aria-label="Kommentare">${shIco('kom')}<span>${km||''}</span></button>
       <button type="button" class="${mk?'on':''}" data-act="shmerk" aria-pressed="${mk}" aria-label="Merken">${shIco('merk')}<span>${mk?'Gemerkt':''}</span></button>
       <button type="button" data-act="shteil" aria-label="Teilen">${shIco('teil')}</button>
-      <button type="button" data-act="shki" aria-label="KI fragen">${shIco('ki')}<span>KI</span></button>
+      ${x.typ==='video'?'':`<button type="button" data-act="shki" aria-label="KI fragen">${shIco('ki')}<span>KI</span></button>`}
     </div>
     ${i===0?'<p class="shhint">Wisch hoch<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></p>':''}
   </article>`;
@@ -1585,9 +1579,16 @@ function viewShorties(v,f,sid){
   location.replace(u?'#/test/'+encodeURIComponent(u.id)+'/shorties':'#/');
 }
 let shIO=null,shFlipT=0;
+// Nur das sichtbare Video läuft. Ton geht erst nach einem Tippen (iPhone erlaubt sonst kein Abspielen).
+function shPlay(feed,el){feed.querySelectorAll('video.shvid').forEach(v=>{if(!el.contains(v)){v.pause()}});
+  const v=el.querySelector('video.shvid');if(!v)return;v.preload='auto';v.muted=S.shMute!==false;
+  const bar=el.querySelector('.shprog i');v.ontimeupdate=()=>{if(bar&&v.duration)bar.style.width=(v.currentTime/v.duration*100)+'%'};
+  const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;S.shMute=true;shTonAll();v.play().catch(()=>{})});
+  const nx=el.nextElementSibling&&el.nextElementSibling.querySelector('video.shvid');if(nx)nx.preload='auto'}
+function shTonAll(){document.querySelectorAll('.shton').forEach(b=>b.innerHTML=shTonIco())}
 function shObserve(){
   const feed=$('shFeed');if(!feed)return;if(shIO)shIO.disconnect();
-  shIO=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting&&e.intersectionRatio>.6){feed.querySelectorAll('.shz.on').forEach(x=>{if(x!==el)x.classList.remove('on')});el.classList.add('on');S.shCur=el.dataset.sid;
+  shIO=new IntersectionObserver(es=>es.forEach(e=>{const el=e.target;if(e.isIntersecting&&e.intersectionRatio>.6){feed.querySelectorAll('.shz.on').forEach(x=>{if(x!==el)x.classList.remove('on')});el.classList.add('on');S.shCur=el.dataset.sid;shPlay(feed,el);
     clearTimeout(shFlipT);if(el.classList.contains('sh-karte'))shFlipT=setTimeout(()=>{if(el.classList.contains('on'))el.classList.add('flip')},4000);
     const idx=[...feed.children].indexOf(el);if(idx>=S.shN-4&&S.shN<S.shL.length){const n=S.shN;S.shN=Math.min(S.shL.length,n+20);feed.insertAdjacentHTML('beforeend',S.shL.slice(n,S.shN).map((x,k)=>shSlide(x,n+k)).join(''));[...feed.children].slice(n).forEach(c=>shIO.observe(c))}}}),{root:feed,threshold:[.6]});
   [...feed.children].forEach(c=>shIO.observe(c));
@@ -1623,6 +1624,7 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
 function shAct(a,b){
   const el=b.closest('.shz');
   if(a==='shflip'&&el){el.classList.toggle('flip');clearTimeout(shFlipT)}
+  else if(a==='shton'){S.shMute=S.shMute===false;document.querySelectorAll('video.shvid').forEach(v=>v.muted=S.shMute);shTonAll();const v=el&&el.querySelector('video.shvid');if(v&&v.paused)v.play().catch(()=>{})}
   else if(a==='shq'&&el){const w=b.closest('.shquiz');if(w.dataset.done)return;w.dataset.done=1;const ok=+b.dataset.k===+w.dataset.c;
     w.querySelectorAll('.shopt').forEach(o=>{o.disabled=true;if(+o.dataset.k===+w.dataset.c)o.classList.add('ok')});if(!ok)b.classList.add('no');
     const x=w.querySelector('.shx');if(x&&x.innerHTML)x.hidden=false;el.classList.add(ok?'gut':'schlecht');
@@ -1813,8 +1815,15 @@ function dashTest(id){
     <form id="fLern" class="g1" autocomplete="off" data-test="${esc(id)}">
       <label class="fld" for="lJson">JSON <span class="hint">Format: tests/CLAUDE.md</span><textarea id="lJson" rows="12" spellcheck="false" required placeholder='{"themen":[…],"inhalte":[…]}'></textarea></label>
       <div class="row" style="margin-top:0"><button class="btn pri">Importieren</button><button class="btn" type="button" data-act="lernvorlage" data-test="${esc(id)}">Vorlage einfügen</button></div></form></details>
+    <form id="fShorts" class="card g1" autocomplete="off" data-test="${esc(id)}"><h3>Shorties-Videos</h3>
+      <p class="hint">Kurze Hochkant-Videos zum Hochwischen. Mehrere auf einmal auswählen. Die Reihenfolge richtet sich nach dem Dateinamen (1, 2, 3 …).</p>
+      <label class="fld" for="shFiles">Videos <span class="hint">MP4, MOV oder WebM, je höchstens 50 MB</span><input id="shFiles" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.mov,.m4v,.webm" multiple required></label>
+      <div class="row" style="margin-top:0"><button class="btn pri" id="shUpBtn">Hochladen</button></div>
+      <p class="hint" id="shUpInfo" aria-live="polite"></p></form>
   </div><div>
     ${lernListe(id)}
+    <h3>Shorties-Videos (${shortsOf(id).length})</h3><ul class="alist" style="margin-top:12px">${shortsOf(id).length?shortsOf(id).map(m=>`<li><div class="info"><b><span class="tag">Short</span>${esc(m.title||'(ohne Titel)')}</b><span>Video${by(m)}</span></div>${mine(m)?`<div class="acts"><button class="btn sm del" type="button" data-act="del" data-t="materials" data-id="${esc(m.id)}">Löschen</button></div>`:''}</li>`).join(''):'<li class="empty">Noch keine Videos.</li>'}</ul>
+    <div style="height:26px"></div>
     <h3>Lernmaterial (${mats.length})</h3><ul class="alist" style="margin-top:12px">${mats.length?mats.map(m=>`<li><div class="info"><b><span class="tag">${KL[m.kind]||esc(m.kind)}</span>${esc(m.title||'(ohne Titel)')}</b><span>${esc(mdesc(m))}${by(m)}</span></div>${mine(m)?`<div class="acts"><button class="btn sm del" type="button" data-act="del" data-t="materials" data-id="${esc(m.id)}">Löschen</button></div>`:''}</li>`).join(''):'<li class="empty">Noch kein Material.</li>'}</ul>
     <h3 style="margin-top:26px">Fragen-Quiz (${qs.length})</h3><ul class="alist" style="margin-top:12px">${qs.length?qs.map(q=>`<li><div class="info"><b>${esc(q.title)}</b><span>${validQs(q).length} Fragen${by(q)}</span></div>${mine(q)?`<div class="acts"><button class="btn sm" type="button" data-act="eq" data-id="${esc(q.id)}">Ändern</button><button class="btn sm del" type="button" data-act="del" data-t="quizzes" data-id="${esc(q.id)}">Löschen</button></div>`:''}</li>`).join(''):'<li class="empty">Noch kein Fragen-Quiz.</li>'}</ul>
     ${isAdmin()?`<h3 style="margin-top:26px">Lernfortschritt der Klasse</h3><ul class="alist clist" style="margin-top:12px">${klasseHtml(id)}</ul>`:''}
@@ -1962,7 +1971,7 @@ function gelSave(k,at){if(!S.me)return;S.gel=Object.assign({},S.gel||{},{[k]:at}
 function mitteilungen(){
   const me=S.me.id,out=[],seen=mitSeen(),t0=ymd(today());
   S.tests.forEach(t=>{if(t.created_by!==me&&String(t.date)>=t0)out.push({at:t.created_at,ic:'test',t:`Neuer ${t.kind}: ${t.subject}`,b:`${t.title} · ${shortDate(t.date)}`,h:testHref(t.id)})});
-  const mt={};S.materials.forEach(m=>{if(m.created_by===me)return;const k=m.test_id;if(!mt[k]||String(m.created_at)>String(mt[k].at))mt[k]={at:m.created_at,n:(mt[k]?mt[k].n:0)+1};else mt[k].n++});
+  const mt={};S.materials.forEach(m=>{if(m.created_by===me||m.kind==='shorty')return;const k=m.test_id;if(!mt[k]||String(m.created_at)>String(mt[k].at))mt[k]={at:m.created_at,n:(mt[k]?mt[k].n:0)+1};else mt[k].n++});
   Object.entries(mt).forEach(([tid,x])=>{const t=S.tests.find(y=>y.id===tid);if(t)out.push({at:x.at,ic:'mat',t:`Neues Material: ${t.subject}`,b:t.title,h:testHref(tid)+'/themen'})});
   S.posts.forEach(p=>{if(p.author_id!==me)out.push({at:p.created_at,ic:'forum',t:`${uname(p.author_id)} fragt im Forum`,b:p.title,h:'#/post/'+encodeURIComponent(p.id)})});
   const mine=new Set(S.posts.filter(p=>p.author_id===me).map(p=>p.id)),myC=new Set(S.comments.filter(c=>c.author_id===me).map(c=>c.id));
@@ -2065,7 +2074,7 @@ document.addEventListener('click',e=>{
   const bp=document.querySelector('.bpan:not([hidden])');if(bp&&(!e.target.closest('.bell')||e.target.closest('.bpan a'))){bp.hidden=true;const bb=document.querySelector('.bellb');if(bb)bb.setAttribute('aria-expanded','false')}
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
-  if(['shflip','shq','shlike','shmerk','shkom','shzu','shki','shteil','shkdel'].includes(a)){shAct(a,b);return}
+  if(['shflip','shq','shlike','shmerk','shkom','shzu','shki','shteil','shkdel','shton'].includes(a)){shAct(a,b);return}
   if(a==='atab'){S.authTab=id;renderAuth()}
   else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.abos=[];S.fort=[];S.fortZ=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];S.lern=[];S.sim=null;S.sp=null;S.kz=null;S.pq=null;S.askRef=null;stopSim();document.body.classList.remove('lock');location.hash='';start()}
   else if(a==='recheck')start(true);
@@ -2175,6 +2184,16 @@ document.addEventListener('submit',async e=>{
       busy(true);const id=f.dataset.id;
       if(id){await api.update('tests',id,data);toast('Test gespeichert.');await reload()}
       else{const r=await api.insert('tests',data);notify('test',r&&r.id);f.reset();toast('Test angelegt.');await loadAll().catch(()=>{});location.hash=editHref(r.id)}
+    }else if(f.id==='fShorts'){
+      const files=[...$('shFiles').files],info=$('shUpInfo'),btn=$('shUpBtn');if(!files.length){toast('Wähle Videos aus.');return}
+      const bad=files.find(x=>!(typeOf(x)||'').startsWith('video/'));if(bad){toast(`„${bad.name}“ ist kein MP4-, MOV- oder WebM-Video.`);return}
+      const big=files.find(x=>x.size>MAX_FILE);if(big){toast(`„${big.name}“ ist ${mb(big.size)} groß, erlaubt sind 50 MB.`);return}
+      busy(true);let ok=0;const fehl=[];
+      try{for(let i=0;i<files.length;i++){const x=files[i];if(info)info.textContent=`Video ${i+1} von ${files.length} lädt hoch (${mb(x.size)}) …`;if(btn)btn.disabled=true;
+        let path='';try{path=await api.upload(x,typeOf(x));await api.insert('materials',{test_id:f.dataset.test,kind:'shorty',title:x.name.replace(/\.[a-z0-9]+$/i,'').replace(/[_]+/g,' ').trim().slice(0,120),storage_path:path});ok++}
+        catch(err){fehl.push(x.name);if(path){try{await api.removeFiles([path])}catch(e2){}}console.warn(err)}}}
+      finally{if(btn)btn.disabled=false}
+      toast(fehl.length?`${ok} hochgeladen, ${fehl.length} fehlgeschlagen: ${fehl.slice(0,3).join(', ')}`:`${ok} ${ok===1?'Video':'Videos'} hochgeladen.`);await reload();
     }else if(f.id==='fMat'){
       const k=S.matKind,title=$('mTitle').value.trim(),row={test_id:f.dataset.test,kind:k,title};
       if(k==='html'){

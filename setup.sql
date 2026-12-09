@@ -636,3 +636,11 @@ drop policy if exists shorty_kommentare_schreiben on public.shorty_kommentare;
 create policy shorty_kommentare_schreiben on public.shorty_kommentare for insert to authenticated with check (public.is_approved() and author_id = auth.uid());
 drop policy if exists shorty_kommentare_loeschen on public.shorty_kommentare;
 create policy shorty_kommentare_loeschen on public.shorty_kommentare for delete to authenticated using (author_id = auth.uid() or public.is_admin());
+
+-- ---------- Shorties-Videos: kurze Lernvideos zum Hochwischen (Art "shorty" im Lernmaterial) ----------
+alter table public.materials drop constraint if exists materials_kind_check;
+alter table public.materials add constraint materials_kind_check
+  check (kind in ('video', 'bild', 'text', 'pdf', 'html', 'shorty'));
+update storage.buckets
+   set allowed_mime_types = array['video/mp4', 'video/webm', 'video/quicktime', 'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']
+ where id = 'material';
