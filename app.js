@@ -1610,6 +1610,16 @@ function shSheet(sid){
   <div class="shsl">${K.length?K.map(k=>`<div class="shk"><span class="sav sm">${esc(uname(k.author_id).slice(0,1).toUpperCase())}</span><div><p><b>${esc(uname(k.author_id))}</b> <small>${esc(ago(k.created_at))}</small></p><p>${linkify(k.body)}</p></div>${k.author_id===S.me.id||isAdmin()?`<button type="button" class="ibtn del" data-act="shkdel" data-id="${esc(k.id)}" aria-label="Kommentar löschen">${TRASH}</button>`:''}</div>`).join(''):'<p class="empty">Noch keine Kommentare. Schreib den ersten!</p>'}</div>
   <form id="fShk" class="shsf" autocomplete="off"><label class="sr" for="shkIn">Kommentar</label><input id="shkIn" type="text" maxlength="1000" required placeholder="Kommentar schreiben …"><button class="btn hl sm">Senden</button></form></div>`;
 }
+// Doppeltippen auf einen Clip = Liken (wie bei Reels). Ein Herz erscheint an der Stelle.
+let shTap=null;
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.shz');if(!el||e.target.closest('.shacts,.shopt,.shsheet,a,input,textarea')){shTap=null;return}
+  const now=Date.now();
+  if(shTap&&shTap.el===el&&now-shTap.t<350&&Math.hypot(e.clientX-shTap.x,e.clientY-shTap.y)<60){shTap=null;
+    if(!shHas(el.dataset.sid,'like'))shReact(el,'like');
+    const r=el.getBoundingClientRect(),h=document.createElement('div');h.className='shheart';h.style.left=(e.clientX-r.left)+'px';h.style.top=(e.clientY-r.top)+'px';
+    h.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.5 1.1 5.2 3 1.7-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+    el.appendChild(h);setTimeout(()=>h.remove(),900)}
+  else shTap={el,t:now,x:e.clientX,y:e.clientY}},true);
 function shAct(a,b){
   const el=b.closest('.shz');
   if(a==='shflip'&&el){el.classList.toggle('flip');clearTimeout(shFlipT)}

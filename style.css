@@ -1475,3 +1475,8 @@ body:has(.shband){overflow:hidden}
   .shqf{margin-bottom:12px}
   .shhint{bottom:4px}
 }
+/* Shorties: Doppeltippen = Liken */
+.shz{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.shheart{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;pointer-events:none;z-index:6;animation:shherz .9s cubic-bezier(.2,.8,.2,1) forwards}
+.shheart svg{width:100%;height:100%;fill:#ff3b5c;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+@keyframes shherz{0%{transform:scale(.2) rotate(-12deg);opacity:0}18%{transform:scale(1.15) rotate(-6deg);opacity:1}35%{transform:scale(.95) rotate(-6deg)}70%{transform:scale(1) rotate(-6deg);opacity:1}100%{transform:translateY(-70px) scale(.7) rotate(-6deg);opacity:0}}
