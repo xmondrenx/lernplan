@@ -1521,3 +1521,6 @@ body:has(.shband){overflow:hidden}
 .shband .shtop .chip{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @media(max-width:700px){.shtop .chips{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.shtop .chip{background:transparent}.shtop .chip[aria-pressed=true]{background:rgba(255,255,255,.18)}}
 @media(max-width:700px){.shtop .chips .chip{background:transparent!important;border-color:transparent!important;color:#fff}.shtop .chips .chip[aria-pressed=true]{background:rgba(255,255,255,.2)!important}}
+/* Kleines Ladesymbol, solange das Video noch lädt */
+.shlad{width:30px;height:30px;margin:-15px 0 0 -15px;border-width:2.5px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.shz.lad .shlad{transition-delay:.12s}

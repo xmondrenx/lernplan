@@ -1603,16 +1603,33 @@ let shIO=null,shFlipT=0;
    Abgelaufene Links werden einmal neu geholt. Nur das sichtbare Video läuft. */
 const shNetz=()=>{const c=navigator.connection;return c&&(c.saveData||/(^|-)2g|3g/.test(c.effectiveType||''))?'langsam':'gut'};
 function shVid(v){if(v._init)return;v._init=1;const el=v.closest('.shz');
-  v.addEventListener('waiting',()=>el.classList.add('lad'));
+  ['waiting','stalled','loadstart'].forEach(ev=>v.addEventListener(ev,()=>{if(el.classList.contains('on')&&!el.classList.contains('pausiert'))el.classList.add('lad')}));
   ['playing','canplay','pause'].forEach(ev=>v.addEventListener(ev,()=>el.classList.remove('lad')));
   v.addEventListener('playing',()=>el.classList.remove('pausiert'));
   const bar=el.querySelector('.shprog i');v.addEventListener('timeupdate',()=>{if(bar&&v.duration)bar.style.width=(v.currentTime/v.duration*100)+'%'});
   v.addEventListener('error',async()=>{if(!v.getAttribute('src')||v.dataset.neu||!v.dataset.path)return;v.dataset.neu=1;
     try{const u=(await api.urls([v.dataset.path]))[v.dataset.path];if(!u)return;S.urls[v.dataset.path]=u;v.dataset.src=u;const t=v.currentTime;v.src=u;v.currentTime=t||0;if(el.classList.contains('on')&&!el.classList.contains('pausiert'))v.play().catch(()=>{})}catch(e){}})}
-function shFenster(feed,el){const K=[...feed.children],idx=K.indexOf(el),vor=shNetz()==='langsam'?1:2;
+// Vorausladen: Die nächsten Videos werden nacheinander komplett heruntergeladen (eins nach dem anderen,
+// damit das laufende Video nicht stockt) und als lokale Kopie eingesetzt. So starten sie beim Wischen sofort.
+const shBlob=new Map();let shLadeQ=[],shLaedt=false;
+const shVor=()=>shNetz()==='langsam'?1:4;
+function shSrc(v){const b=shBlob.get(v.dataset.path);return b&&b.url?b.url:v.dataset.src}
+async function shLadeNaechste(){if(shLaedt)return;const v=shLadeQ.shift();if(!v)return;const path=v.dataset.path;
+  if(!path||shBlob.has(path)||!document.body.contains(v)){shLadeNaechste();return}
+  shLaedt=true;const e={url:'',ctl:new AbortController()};shBlob.set(path,e);
+  try{const r=await fetch(v.dataset.src,{signal:e.ctl.signal});if(!r.ok)throw new Error(r.status);const bl=await r.blob();e.url=URL.createObjectURL(bl);
+    // Liegt das Video noch nicht im Bild, gleich die lokale Kopie einsetzen.
+    document.querySelectorAll('video.shvid').forEach(x=>{if(x.dataset.path===path&&x.getAttribute('src')!==e.url&&(x.paused||!x.closest('.shz.on'))&&!x.closest('.shz.on')){x.src=e.url;x.preload='auto'}})}
+  catch(err){shBlob.delete(path)}
+  finally{shLaedt=false;shLadeNaechste()}}
+function shFenster(feed,el){const K=[...feed.children],idx=K.indexOf(el),vor=shVor(),behalt=new Set();shLadeQ=[];
   K.forEach((c,k)=>{const v=c.querySelector&&c.querySelector('video.shvid');if(!v)return;const d=k-idx;
-    if(d>=-1&&d<=vor){shVid(v);if(!v.getAttribute('src')){v.src=v.dataset.src;}v.preload=d===0||d===1?'auto':'metadata'}
-    else if(Math.abs(d)>=4&&v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load();c.classList.remove('lad')}})}
+    if(d>=-1&&d<=vor){shVid(v);behalt.add(v.dataset.path);const want=shSrc(v);if(!v.getAttribute('src')||(d!==0&&v.getAttribute('src')!==want))v.src=want;v.preload=d>=0&&d<=1?'auto':'metadata';if(d>0&&shNetz()!=='langsam')shLadeQ.push(v)}
+    else if((d<-2||d>vor+1)&&v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load();c.classList.remove('lad')}
+    if(d>=-2&&d<=vor+1&&v.dataset.path)behalt.add(v.dataset.path)});
+  // Speicher sparen: lokale Kopien weit weg wieder freigeben, laufende Downloads dorthin abbrechen.
+  for(const [p,e] of shBlob){if(behalt.has(p))continue;if(e.url){document.querySelectorAll('video.shvid').forEach(x=>{if(x.getAttribute('src')===e.url){x.removeAttribute('src');x.load()}});URL.revokeObjectURL(e.url)}else e.ctl.abort();shBlob.delete(p)}
+  shLadeNaechste()}
 function shPlay(feed,el){feed.querySelectorAll('video.shvid').forEach(v=>{if(!el.contains(v)&&!v.paused)v.pause()});
   shFenster(feed,el);
   const v=el.querySelector('video.shvid');if(!v)return;el.classList.remove('pausiert');v.muted=S.shMute!==false;
