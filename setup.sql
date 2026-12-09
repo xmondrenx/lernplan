@@ -589,3 +589,16 @@ create table if not exists public.ferien (
 alter table public.ferien enable row level security;
 drop policy if exists ferien_lesen on public.ferien;
 create policy ferien_lesen on public.ferien for select to authenticated using (public.is_approved());
+
+-- Statistik für Admins: KI-Fragen pro Tag (60 Tage) und pro Person. Nur Zahlen, keine Inhalte.
+create or replace function public.ki_statistik() returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'nur Admins'; end if;
+  return jsonb_build_object(
+    'tage', coalesce((select jsonb_object_agg(d, n) from (select to_char(created_at at time zone 'Europe/Vienna','YYYY-MM-DD') d, count(*) n from public.ki_nutzung where created_at > now() - interval '60 days' group by 1) x), '{}'::jsonb),
+    'personen', coalesce((select jsonb_object_agg(user_id, n) from (select user_id, count(*) n from public.ki_nutzung where created_at > now() - interval '30 days' group by 1) y), '{}'::jsonb),
+    'gesamt', (select count(*) from public.ki_nutzung));
+end $$;
+revoke execute on function public.ki_statistik() from public, anon;
+grant execute on function public.ki_statistik() to authenticated;

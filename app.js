@@ -271,7 +271,7 @@ function route(){
   else if(view==='post')viewPost(v,arg);
   else if(view==='einstellungen')viewSettings(v);
   else if(view==='ki'){viewKi(v,arg,arg2);if(S.kiPending){const q=S.kiPending;S.kiPending=null;setTimeout(()=>{const ta=$('kiFrage'),f=$('fKi');if(ta&&f&&!S.kiBusy){ta.value=q;f.requestSubmit()}},50)}}
-  else if(view==='dashboard'&&canUp())viewDash(v,arg||'tests',arg2);
+  else if(view==='dashboard'&&canUp())viewDash(v,arg||(isAdmin()?'start':'tests'),arg2);
   else viewStart(v);
   for(const k in drafts){const el=$(k);if(el&&!el.value)el.value=drafts[k]}
   if(focus&&$(focus))$(focus).focus({preventScroll:true});
@@ -1499,16 +1499,117 @@ async function vote(k,id,val){
 }
 
 /* ---------- Dashboard (Admins; Uploader sehen nur die Tests) ---------- */
+/* ---------- Admin: Übersicht mit Statistiken ---------- */
+const dayK=n=>{const d=today();d.setDate(d.getDate()-n);return ymd(d)};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const fmtN=n=>Number(n||0).toLocaleString('de-AT');
+function tageSerie(tage){const T=new Set(tage);let n=0,i=T.has(dayK(0))?0:1;while(T.has(dayK(i))){n++;i++}return n}
+// Alles pro Person aus dem Lernstand aller Tests zusammenzählen.
+function statPersonen(){
+  const mem=S.profiles.filter(p=>p.approved),M={};
+  mem.forEach(p=>M[p.id]={p,tage:new Set(),karten:0,kartenAll:0,lek:0,fr:0,frOk:0,sims:[],spiele:0,last:'',posts:0,kom:0,ki:0});
+  S.lern.forEach(r=>{const m=M[r.user_id];if(!m)return;const d=mergeLs(r.daten);
+    d.tage.forEach(t=>m.tage.add(t));
+    Object.values(d.karten).forEach(k=>{m.kartenAll++;if(k&&k.box>=1)m.karten++});
+    m.lek+=Object.values(d.lektionen).filter(x=>x&&x.done).length;
+    Object.values(d.fragen).forEach(f=>{m.fr++;if(f&&f.ok)m.frOk++});
+    d.sim.forEach(s=>{if(s&&s.note)m.sims.push(+s.note)});
+    Object.values(d.spiele).forEach(g=>m.spiele+=+(g&&g.n)||0);
+    if(String(r.updated_at||'')>m.last)m.last=String(r.updated_at||'')});
+  S.posts.forEach(x=>{if(M[x.author_id])M[x.author_id].posts++});
+  S.comments.forEach(x=>{if(M[x.author_id]&&!x.ki)M[x.author_id].kom++});
+  const ki=(S.kiStat&&S.kiStat.personen)||{};for(const id in ki)if(M[id])M[id].ki=+ki[id]||0;
+  return Object.values(M).map(m=>{const T=[...m.tage];return Object.assign(m,{serie:tageSerie(T),t30:T.filter(t=>t>=dayK(29)).length,t7:T.filter(t=>t>=dayK(6)).length,lastDay:T.sort().pop()||'',quote:m.fr?pct(m.frOk,m.fr):null,note:m.sims.length?Math.round(m.sims.reduce((a,b)=>a+b,0)/m.sims.length*10)/10:null})});
+}
+// Balkendiagramm als SVG, flach.
+function barChart(vals,labels,opt){
+  opt=opt||{};const max=Math.max(1,...vals),n=vals.length;
+  return `<div class="bchart" style="--bc:${opt.c||'var(--acc)'}" role="img" aria-label="${esc(opt.aria||'Diagramm')}"><div class="bcols">${vals.map((v,i)=>`<span title="${esc(labels[i])}: ${v}"><i style="height:${v?Math.max(2,v/max*100):0}%"></i>${opt.zahl?`<b>${v}</b>`:''}</span>`).join('')}</div><div class="blabs">${labels.map((l,i)=>`<span>${(opt.every?i%opt.every===0||i===n-1:true)?esc(opt.short?opt.short(l):l):''}</span>`).join('')}</div></div>`;
+}
+const kpi=(v,l,sub,hot,href)=>`<${href?`a href="${href}"`:'div'} class="kpi${hot?' hot':''}"><b>${v}</b><span>${esc(l)}</span>${sub?`<small>${sub}</small>`:''}</${href?'a':'div'}>`;
+const sbox=(t,body,cls)=>`<section class="sbox${cls?' '+cls:''}"><h3>${t}</h3>${body}</section>`;
+const SORT=[['name','Name'],['serie','Serie'],['t30','Tage (30)'],['karten','Karten'],['lek','Lektionen'],['quote','Fragen richtig'],['note','Ø Note'],['spiele','Spiele'],['ki','KI (30 T.)'],['posts','Beiträge'],['last','Zuletzt']];
+function dashStart(){
+  if(!S.kiStat&&!S.kiLoading){S.kiLoading=true;api.rpc('ki_statistik',{}).then(r=>{S.kiStat=r||{tage:{},personen:{},gesamt:0};S.kiLoading=false;if(/^#\/dashboard\/?(start)?$/.test(location.hash))route()}).catch(()=>{S.kiStat={tage:{},personen:{},gesamt:null};S.kiLoading=false})}
+  const P=statPersonen(),mem=P.length,t0=ymd(today()),pend=S.profiles.filter(p=>!p.approved).length;
+  const act=n=>P.filter(m=>[...m.tage].some(t=>t>=dayK(n-1))).length;
+  const days=[...Array(30)].map((_,i)=>dayK(29-i)),aktiv=days.map(d=>P.filter(m=>m.tage.has(d)).length);
+  const kiT=(S.kiStat&&S.kiStat.tage)||{},kiV=days.map(d=>+kiT[d]||0),ki30=kiV.reduce((a,b)=>a+b,0);
+  const fv=days.map(d=>S.posts.filter(x=>String(x.created_at).slice(0,10)===d).length+S.comments.filter(x=>String(x.created_at).slice(0,10)===d).length);
+  const wd=[0,0,0,0,0,0,0];P.forEach(m=>m.tage.forEach(t=>{wd[(pd(t).getDay()+6)%7]++}));
+  const sumK=P.reduce((a,m)=>a+m.karten,0),sumL=P.reduce((a,m)=>a+m.lek,0),sumFr=P.reduce((a,m)=>a+m.fr,0),sumOk=P.reduce((a,m)=>a+m.frOk,0),allSims=P.flatMap(m=>m.sims),sumSp=P.reduce((a,m)=>a+m.spiele,0),lt=P.reduce((a,m)=>a+m.tage.size,0);
+  const kurz=d=>{const x=pd(d);return x.getDate()+'.'+(x.getMonth()+1)+'.'};
+  const tiles=`<div class="kpis">
+    ${kpi(mem,'Mitglieder',pend?`<em>${pend} warten</em>`:'alle freigeschaltet',pend>0,'#/dashboard/konten')}
+    ${kpi(act(1),'Heute aktiv',pct(act(1),mem)+' % der Klasse')}
+    ${kpi(act(7),'Aktiv in 7 Tagen',pct(act(7),mem)+' % der Klasse')}
+    ${kpi(fmtN(lt),'Lerntage gesamt',mem?'Ø '+Math.round(lt/mem*10)/10+' pro Person':'')}
+    ${kpi(fmtN(sumK),'Karten gelernt',mem?'Ø '+Math.round(sumK/mem)+' pro Person':'')}
+    ${kpi(fmtN(sumL),'Lektionen fertig')}
+    ${kpi(sumFr?pct(sumOk,sumFr)+' %':'–','Fragen richtig',fmtN(sumFr)+' beantwortet')}
+    ${kpi(allSims.length?(Math.round(allSims.reduce((a,b)=>a+b,0)/allSims.length*10)/10).toLocaleString('de-AT'):'–','Ø Note Simulation',allSims.length+' Simulationen')}
+    ${kpi(fmtN(sumSp),'Spiele gespielt')}
+    ${kpi(S.kiStat?fmtN(ki30):'…','KI-Fragen (30 Tage)',S.kiStat&&S.kiStat.gesamt!=null?fmtN(S.kiStat.gesamt)+' insgesamt':'')}
+    ${kpi(S.posts.length,'Forum-Beiträge',S.comments.filter(c=>!c.ki).length+' Kommentare')}
+    ${kpi(S.tests.filter(t=>String(t.date)>=t0).length,'Anstehende Tests',S.tests.length+' insgesamt','', '#/dashboard/tests')}</div>`;
+  // Tests: Fortschritt der Klasse
+  const up=S.tests.filter(t=>String(t.date)>=t0).sort(byDate).slice(0,8);
+  const testsH=up.length?`<div class="strows">${up.map(t=>{const F=S.fort.filter(f=>f.test_id===t.id&&S.profiles.some(p=>p.id===f.user_id&&p.approved)),avg=F.length?Math.round(F.reduce((a,f)=>a+(+f.prozent||0),0)/mem):0,st=F.filter(f=>+f.prozent>0).length,fe=F.filter(f=>+f.prozent>=80).length,n=daysTo(t.date);
+    return `<a class="strow" href="${editHref(t.id)}" style="--c:${col(t.subject)}"><span class="stn"><b>${esc(t.title)}</b><small>${esc(t.subject)} · ${n===0?'heute':n===1?'morgen':'in '+n+' Tagen'}<span class="sti"> · ${inhSum(t.id).join(' · ')||'noch kein Inhalt'}</span></small></span><span class="stbar"><i style="width:${avg}%"></i></span><span class="stv"><b>${avg} %</b><small>${st}/${mem} begonnen · ${fe} fast fertig</small></span></a>`}).join('')}</div>`:'<p class="empty">Kein anstehender Test.</p>';
+  // Schwerste Fragen und Karten
+  const fq={},kq={};S.lern.forEach(r=>{const d=mergeLs(r.daten);for(const id in d.fragen){const o=fq[id]||(fq[id]={n:0,f:0});o.n++;if(!d.fragen[id].ok)o.f++}for(const id in d.karten){const o=kq[id]||(kq[id]={n:0,f:0});o.n++;if(!(d.karten[id].box>=1))o.f++}});
+  const allQ={};S.tests.forEach(t=>fragenOf(t.id).forEach(q=>allQ[q.id]=q));
+  const hardQ=Object.entries(fq).filter(([id,o])=>o.n>=2&&o.f&&allQ[id]).map(([id,o])=>[allQ[id],o]).sort((a,b)=>b[1].f/b[1].n-a[1].f/a[1].n||b[1].n-a[1].n).slice(0,8);
+  const hardK=Object.entries(kq).filter(([id,o])=>o.n>=2&&o.f).map(([id,o])=>[S.inhalte.find(x=>x.id===id),o]).filter(x=>x[0]).sort((a,b)=>b[1].f/b[1].n-a[1].f/a[1].n||b[1].n-a[1].n).slice(0,8);
+  const hl=(rows,txt)=>rows.length?`<ol class="hlist">${rows.map(([x,o])=>`<li><span>${fx(txt(x))}</span><b class="${o.f/o.n>=.6?'bad':''}">${pct(o.f,o.n)} %</b><small>${o.f} von ${o.n}</small></li>`).join('')}</ol>`:'<p class="empty">Noch zu wenig Antworten.</p>';
+  // Spiele
+  const gs={};S.lern.forEach(r=>{const d=mergeLs(r.daten);for(const id in d.spiele){const g=d.spiele[id],o=gs[id]||(gs[id]={n:0,p:0,best:0,tid:r.test_id});o.n+=+g.n||0;o.p++;o.best=Math.max(o.best,+g.best||0)}});
+  const gname=(id,tid)=>{const g=spOf(tid).find(x=>x.id===id);const t=S.tests.find(x=>x.id===tid);return (g?g.titel||SPIELE[D(g).art]:'Spiel')+(t?' · '+t.subject:'')};
+  const gl=Object.entries(gs).sort((a,b)=>b[1].n-a[1].n).slice(0,8);
+  const gamesH=gl.length?`<ol class="hlist">${gl.map(([id,o])=>`<li><span>${esc(gname(id,o.tid))}</span><b>${o.n}×</b><small>${o.p} Pers. · Rekord ${o.best}</small></li>`).join('')}</ol>`:'<p class="empty">Noch nichts gespielt.</p>';
+  // Forum
+  const sc=x=>S.votes.filter(v=>v.post_id===x.id).reduce((a,v)=>a+(+v.value||0),0);
+  const topP=S.posts.slice().sort((a,b)=>sc(b)-sc(a)).slice(0,5),offen=S.posts.filter(x=>!S.comments.some(c=>c.post_id===x.id));
+  const forumH=`<div class="mini3"><div><b>${S.posts.length}</b><span>Beiträge</span></div><div><b>${S.comments.filter(c=>!c.ki).length}</b><span>Kommentare</span></div><div><b>${S.comments.filter(c=>c.ki).length}</b><span>KI-Antworten</span></div><div><b>${S.votes.length}</b><span>Stimmen</span></div><div class="${offen.length?'hot':''}"><b>${offen.length}</b><span>ohne Antwort</span></div></div>
+    ${topP.length?`<ol class="hlist">${topP.map(x=>`<li><a href="#/post/${encodeURIComponent(x.id)}">${esc(x.title||'')}</a><b>${sc(x)>0?'+':''}${sc(x)}</b><small>${esc(uname(x.author_id))}</small></li>`).join('')}</ol>`:''}`;
+  // Inhalte
+  const I=k=>S.inhalte.filter(x=>x.typ===k).length;
+  const inhH=`<div class="mini3">${[['Tests',S.tests.length],['Themen',S.themen.length],['Lektionen',I('lektion')],['Karten',I('karte')],['Fragen',I('frage')],['Spiele',I('spiel')],['Material',S.materials.length],['Quiz',S.quizzes.length]].map(([l,n])=>`<div><b>${fmtN(n)}</b><span>${l}</span></div>`).join('')}</div>`;
+  // Personen-Tabelle
+  const sk=S.dsort||'t30',dir=S.ddir||-1,val=(m,k)=>k==='name'?nameOf(m.p).toLowerCase():k==='last'?m.lastDay:m[k]==null?-1:m[k];
+  const rows=P.slice().sort((a,b)=>{const x=val(a,sk),y=val(b,sk);return (x>y?1:x<y?-1:0)*dir});
+  const ago2=d=>{if(!d)return 'nie';const n=-daysTo(d);return n<=0?'heute':n===1?'gestern':'vor '+n+' T.'};
+  const tab=`<div class="ptab"><table><thead><tr>${SORT.map(([k,l])=>`<th><button type="button" data-act="dsort" data-k="${k}"${sk===k?` class="on" aria-sort="${dir>0?'ascending':'descending'}"`:''}>${l}${sk===k?(dir>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(m=>`<tr class="${m.lastDay&&m.lastDay>=dayK(6)?'':'idle'}"><th scope="row"><span class="sav sm">${esc(nameOf(m.p).slice(0,1).toUpperCase())}</span>${esc(nameOf(m.p))}${m.p.role==='admin'?' <em>Admin</em>':''}</th><td>${m.serie?`<b class="fl">${m.serie}</b>`:'0'}</td><td>${m.t30}</td><td>${m.karten}</td><td>${m.lek}</td><td>${m.quote==null?'–':m.quote+' %'}</td><td>${m.note==null?'–':String(m.note).replace('.',',')}</td><td>${m.spiele}</td><td>${m.ki}</td><td>${m.posts+m.kom}</td><td>${ago2(m.lastDay)}</td></tr>`).join('')}</tbody></table></div>`;
+  const weg=P.filter(m=>!m.lastDay||m.lastDay<dayK(6));
+  const best=P.slice().sort((a,b)=>b.t7-a.t7||b.karten-a.karten).filter(m=>m.t7).slice(0,3);
+  return `${tiles}
+  <div class="sgrid">
+    ${sbox('Aktive Personen pro Tag <small>letzte 30 Tage</small>',barChart(aktiv,days,{every:5,short:kurz,aria:'Aktive Personen pro Tag'}),'wide')}
+    ${sbox('Diese Woche vorne',best.length?`<ol class="podium">${best.map((m,i)=>`<li><span class="pl">${i+1}</span><span class="sav">${esc(nameOf(m.p).slice(0,1).toUpperCase())}</span><span><b>${esc(nameOf(m.p))}</b><small>${m.t7} von 7 Tagen · ${m.karten} Karten</small></span></li>`).join('')}</ol>`:'<p class="empty">Diese Woche hat noch niemand gelernt.</p>')}
+    ${sbox('Tests: Stand der Klasse',testsH,'wide')}
+    ${sbox(`Länger nicht gelernt <small>${weg.length} von ${mem}</small>`,weg.length?`<div class="chipsw">${weg.map(m=>`<span class="pchip">${esc(nameOf(m.p))}<small>${ago2(m.lastDay)}</small></span>`).join('')}</div>`:'<p class="empty">Alle waren in den letzten 7 Tagen aktiv.</p>')}
+    ${sbox('KI-Fragen pro Tag <small>letzte 30 Tage</small>',S.kiStat?barChart(kiV,days,{every:5,short:kurz,c:'#8f8ce6',aria:'KI-Fragen pro Tag'}):'<p class="empty">Lädt …</p>')}
+    ${sbox('Forum-Aktivität pro Tag <small>Beiträge und Kommentare</small>',barChart(fv,days,{every:5,short:kurz,c:'#6cc1cf',aria:'Forum pro Tag'}))}
+    ${sbox('Lieblings-Wochentage <small>Lerntage aller</small>',barChart(wd,['Mo','Di','Mi','Do','Fr','Sa','So'],{zahl:1,c:'#7fb069',aria:'Lerntage nach Wochentag'}))}
+    ${sbox('Am häufigsten falsch: Fragen',hl(hardQ,q=>q.text))}
+    ${sbox('Am häufigsten nicht gewusst: Karten',hl(hardK,k=>k.text))}
+    ${sbox('Beliebteste Spiele',gamesH)}
+    ${sbox('Forum',forumH)}
+    ${sbox('Inhalte auf der Seite',inhH,'wide')}
+    ${sbox(`Alle Personen <small>zum Sortieren auf eine Spalte tippen</small>`,tab,'full')}
+  </div>`;
+}
 function viewDash(v,tab,arg){
   const adm=isAdmin(),pend=adm?S.profiles.filter(p=>!p.approved).length:0;
   if(!adm&&tab!=='test')tab='tests';
-  const tabs=[['tests','Tests'],['konten','Konten'],['klasse','Klasse']];
+  if(adm&&!tab)tab='start';
+  const tabs=[['start','Übersicht','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],['tests','Tests','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],['konten','Konten','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'],['klasse','Klasse','<path d="M12 3 3 8l9 5 9-5zM6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/>']];
   const cur=tab==='test'?'tests':tab;
-  const body=tab==='test'?dashTest(arg):tab==='konten'?dashKonten():tab==='klasse'?dashKlasse():dashTests();
+  const body=tab==='start'?dashStart():tab==='test'?dashTest(arg):tab==='konten'?dashKonten():tab==='klasse'?dashKlasse():dashTests();
   const t0=ymd(today()),nUp=S.tests.filter(t=>String(t.date)>=t0).length,nMem=S.profiles.filter(p=>p.approved).length;
-  const stats=adm&&tab!=='test'?`<div class="dstats"><a href="#/dashboard/tests"><b>${nUp}</b><span>Tests</span></a><a href="#/dashboard/konten"${pend?' class="hot"':''}><b>${pend}</b><span>Wartend</span></a><a href="#/dashboard/konten"><b>${nMem}</b><span>Mitglieder</span></a><a href="#/forum"><b>${S.posts.length}</b><span>Beiträge</span></a></div>`:'';
-  v.innerHTML=`<section class="band"><div class="wrap"><div class="sh dsh"><div><h2>${adm?'Dashboard':'Hochladen'}</h2></div></div>${stats}
-  ${adm?`<nav class="tabs" aria-label="Dashboard-Bereiche">${tabs.map(([k,l])=>`<a href="#/dashboard/${k}"${cur===k?' aria-current="page"':''}>${l}${k==='konten'&&pend?`<span class="badge">${pend}</span>`:''}</a>`).join('')}</nav>`:''}${body}</div></section>`;
+  const stats=false?`<div class="dstats"><a href="#/dashboard/tests"><b>${nUp}</b><span>Tests</span></a><a href="#/dashboard/konten"${pend?' class="hot"':''}><b>${pend}</b><span>Wartend</span></a><a href="#/dashboard/konten"><b>${nMem}</b><span>Mitglieder</span></a><a href="#/forum"><b>${S.posts.length}</b><span>Beiträge</span></a></div>`:'';
+  v.innerHTML=`<section class="band"><div class="wrap"><div class="sh dsh"><div><h2>${adm?'Dashboard':'Hochladen'}</h2>${adm?`<p class="dsub">${tab==='start'?'Alles auf einen Blick, Stand '+new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})+' Uhr':tab==='konten'?'Konten freischalten und Rollen vergeben':tab==='klasse'?'Klassen-Einstellungen und WebUntis':'Tests anlegen und Inhalte verwalten'}</p>`:''}</div></div>${stats}
+  ${adm?`<nav class="tabs" aria-label="Dashboard-Bereiche">${tabs.map(([k,l,ic])=>`<a href="#/dashboard/${k}"${cur===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span>${k==='konten'&&pend?`<span class="badge">${pend}</span>`:''}</a>`).join('')}</nav>`:''}${body}</div></section>`;
 }
 function testForm(t){
   return `<form id="fTest" class="card g1" autocomplete="off" data-id="${t?esc(t.id):''}"><h3>${t?'Test ändern':'Neuer Test'}</h3>
@@ -1851,6 +1952,7 @@ document.addEventListener('click',e=>{
   else if(a==='install')install();
   else if(a==='sheetx'){const d=$('sheet');if(d)d.hidden=true}
   else if(a==='untisjetzt')untisJetzt(b);
+  else if(a==='dsort'){const k=b.dataset.k;if(S.dsort===k)S.ddir=-(S.ddir||-1);else{S.dsort=k;S.ddir=k==='name'?1:-1}route()}
   else if(a==='untisweg'){if(b.dataset.armed){api.rpc('untis_loeschen',{}).then(()=>{toast('Untis getrennt.');return reload()}).catch(e=>toast(errText(e)))}else{b.dataset.armed='1';b.textContent='Wirklich trennen?'}}
   else if(a==='pushprobe'){b.disabled=true;pushProbe().finally(()=>{if(b.isConnected)b.disabled=false})}
   else if(a==='pushon'){b.disabled=true;pushOn().catch(e2=>{toast(errText(e2));route()})}

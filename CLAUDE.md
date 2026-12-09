@@ -25,6 +25,7 @@ Statische Website für eine Schulklasse: Lernplan (Kalender, wischbar), Tests mi
   - „Im Forum fragen“ (`askBtn`, `bezugFor`, `bezugBox`): hängt eine feste Bezugs-Box an den Beitrag (`posts.bezug`, `posts.inhalt_id`). Ein Trigger verhindert Änderungen.
   - KI im Lernbereich nutzt nur die bestehende Funktion `ki` mit `art: 'frage'`.
   - Kalender: Klick auf einen Tag zoomt hinein (`zoomDay`/`unzoomDay`), erst dort geht es zum Test. Forum-Zahl in der Navigation zählt neue Beiträge seit dem letzten Besuch (`localStorage`).
+  - Dashboard → Übersicht (nur Admins, `dashStart`): Kennzahlen, Diagramme (`barChart`), Stand der Klasse pro Test, schwerste Fragen und Karten, Spiele, Forum, sortierbare Personen-Tabelle. Rechnet aus `lernstand` aller (Admins dürfen lesen); KI-Zahlen über `ki_statistik()`.
   - Eigene Einstellungen (Akzentfarbe, Schriftgröße, Wochen im Plan, Schalter) liegen in `localStorage` unter `lernplan-einstellungen` (`P`, `savePrefs`, `applyPrefs`).
   - `window.LERNPLAN_API` ersetzt die Supabase-Anbindung, praktisch zum Testen mit Beispieldaten.
 - `style.css`: alle Stile. Schriften: Bricolage Grotesque (Überschriften), Figtree (Text).
