@@ -644,3 +644,26 @@ alter table public.materials add constraint materials_kind_check
 update storage.buckets
    set allowed_mime_types = array['video/mp4', 'video/webm', 'video/quicktime', 'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']
  where id = 'material';
+
+-- ---------- Notizen: eigene Notizen pro Test (nur für einen selbst sichtbar) ----------
+create table if not exists public.notizen (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  test_id    uuid not null references public.tests(id) on delete cascade,
+  thema_id   text,
+  text       text not null check (char_length(text) between 1 and 8000),
+  quelle     jsonb,
+  wichtig    boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists notizen_user_test on public.notizen(user_id, test_id);
+alter table public.notizen enable row level security;
+drop policy if exists notizen_lesen on public.notizen;
+create policy notizen_lesen on public.notizen for select to authenticated using (user_id = auth.uid());
+drop policy if exists notizen_schreiben on public.notizen;
+create policy notizen_schreiben on public.notizen for insert to authenticated with check (public.is_approved() and user_id = auth.uid());
+drop policy if exists notizen_aendern on public.notizen;
+create policy notizen_aendern on public.notizen for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists notizen_loeschen on public.notizen;
+create policy notizen_loeschen on public.notizen for delete to authenticated using (user_id = auth.uid());

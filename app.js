@@ -652,7 +652,7 @@ function naechstes(tid){
 /* "Im Forum fragen": Knopf mit Zähler und Bezugs-Box */
 function askBtn(rid){
   const n=S.posts.filter(p=>p.inhalt_id===rid).length,r=esc(rid);
-  return `<span class="ask">${n?`<button class="askn" type="button" data-act="askn" data-ref="${r}" aria-expanded="false" title="Schon ${n} ${n===1?'Beitrag':'Beiträge'} im Forum">💬 ${n}</button>`:''}<button class="askb" type="button" data-act="askki" data-ref="${r}">KI fragen</button><button class="askb" type="button" data-act="ask" data-ref="${r}">Im Forum fragen</button></span>`;
+  return `<span class="ask">${n?`<button class="askn" type="button" data-act="askn" data-ref="${r}" aria-expanded="false" title="Schon ${n} ${n===1?'Beitrag':'Beiträge'} im Forum">💬 ${n}</button>`:''}<button class="askb" type="button" data-act="noteref" data-ref="${r}">Notiz</button><button class="askb" type="button" data-act="askki" data-ref="${r}">KI fragen</button><button class="askb" type="button" data-act="ask" data-ref="${r}">Im Forum fragen</button></span>`;
 }
 function askList(rid){
   const ps=S.posts.filter(p=>p.inhalt_id===rid).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
@@ -698,6 +698,116 @@ function startKi(rid){
     :`Erklär mir das einfacher: „${tx}“`;
   location.hash='#/ki/'+encodeURIComponent(src.test_id||'')+(src.thema_id?'/'+encodeURIComponent(src.thema_id):'');
 }
+
+/* ---------- Notizen: eigene Notizen pro Test, nach Thema geordnet ----------
+   Hinzufügen: im Reiter schreiben, bei Inhalten "Notiz" tippen, bei KI-Antworten "Zu Notizen",
+   oder Text markieren und auf "+ Notiz" tippen. Nur für einen selbst sichtbar (Tabelle notizen). */
+const notesOf=tid=>(S.notes||[]).filter(n=>n.test_id===tid);
+const NOTE_ICO={eigen:'✎',markiert:'❝',ki:'✦',karte:'▣',frage:'?',aussage:'¶',lektion:'¶',spiel:'▶'};
+const NOTE_LAB={eigen:'Eigene Notiz',markiert:'Markiert',ki:'KI-Antwort',karte:'Karteikarte',frage:'Frage',aussage:'Lektion',lektion:'Lektion',spiel:'Spiel'};
+async function addNote(o){
+  const tid=o.tid;if(!tid||!S.tests.some(t=>t.id===tid)){toast('Kein Test zum Speichern gefunden.');return null}
+  const text=String(o.text||'').trim().slice(0,8000);if(!text)return null;
+  const row={test_id:tid,thema_id:o.thema||null,text,quelle:o.quelle||{typ:'eigen'},wichtig:!!o.wichtig};
+  const tmp=Object.assign({id:'tmp-'+Date.now(),user_id:S.me.id,created_at:new Date().toISOString(),updated_at:new Date().toISOString()},row);
+  S.notes=S.notes||[];S.notes.push(tmp);
+  try{const r=await api.insert('notizen',row);Object.assign(tmp,r);if(!o.still)noteToast(tid);return tmp}
+  catch(e){S.notes=S.notes.filter(x=>x!==tmp);toast(errText(e));return null}
+}
+function noteToast(tid){const t=$('toast');t.innerHTML=`Zu Notizen hinzugefügt. <a href="#/test/${encodeURIComponent(tid)}/notizen">Ansehen</a>`;clearTimeout(tt);tt=setTimeout(()=>{t.textContent=''},4500)}
+async function updNote(id,patch){const n=(S.notes||[]).find(x=>x.id===id);if(!n)return;const old=Object.assign({},n);Object.assign(n,patch,{updated_at:new Date().toISOString()});
+  try{await api.update('notizen',id,Object.assign({},patch,{updated_at:n.updated_at}))}catch(e){Object.assign(n,old);toast(errText(e));route()}}
+async function delNote(id){const n=(S.notes||[]).find(x=>x.id===id);if(!n)return;S.notes=S.notes.filter(x=>x!==n);route();
+  try{await api.remove('notizen',id)}catch(e){S.notes.push(n);toast(errText(e));route()}}
+// Test und Thema zur aktuellen Seite (für markierten Text)
+function noteCtx(){
+  const p=location.hash.replace(/^#\/?/,'').split('/').map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});
+  if(p[0]==='ki'&&p[1])return {tid:p[1],thema:p[2]||null,titel:'KI-Chat'};
+  if(p[0]!=='test'||!p[1])return null;
+  const tid=p[1];let thema=null,titel='';
+  if(p[2]==='lektion'&&p[3]){const l=S.inhalte.find(x=>x.id===p[3]);if(l){thema=l.thema_id||null;titel=l.titel||'Lektion'}}
+  else if(p[2]==='themen'&&p[3]){thema=p[3];titel=(thOf(p[3])||{}).titel||''}
+  else if(p[2]==='notizen')return null;
+  return {tid,thema,titel};
+}
+function noteFromRef(rid){
+  const b=bezugFor(rid);if(!b){toast('Dieser Inhalt wurde nicht gefunden.');return}
+  const base=String(rid).split('#')[0],src=S.inhalte.find(x=>x.id===base)||allFragen().find(x=>x.id===base)||{};
+  let text=String(b.text||'');
+  if(b.typ==='karte')text=`**${text}** = ${b.rueckseite||''}`;
+  else if(b.typ==='frage')text=`**${text}**\nRichtig: ${b.richtig||''}${b.erklaerung?'\n'+b.erklaerung:''}`;
+  addNote({tid:src.test_id,thema:src.thema_id||null,text,quelle:{typ:b.typ||'aussage',titel:b.typ==='aussage'||b.typ==='lektion'||b.typ==='spiel'?String((b.pfad||[])[2]||''):'',link:safeLink(b.link)}});
+}
+function noteMd(s){return fmtAi(String(s||''))}
+function noteCard(n){
+  const q=n.quelle&&typeof n.quelle==='object'?n.quelle:{typ:'eigen'},typ=NOTE_LAB[q.typ]?q.typ:'eigen',link=safeLink(q.link);
+  const src=`<span class="nsrc">${NOTE_ICO[typ]} ${esc(NOTE_LAB[typ])}${q.titel?' · '+esc(q.titel):''}</span>`;
+  return `<article class="note${n.wichtig?' wichtig':''}" data-id="${esc(n.id)}">
+    <div class="ntext">${noteMd(n.text)}</div>
+    <div class="nfoot">${link?`<a href="${esc(link)}">${src}</a>`:src}<span class="ndate">${esc(ago(n.updated_at||n.created_at))}</span>
+      <span class="nacts"><button type="button" class="ib${n.wichtig?' on':''}" data-act="nstar" data-id="${esc(n.id)}" aria-pressed="${n.wichtig}" aria-label="Wichtig" title="Wichtig">★</button><button type="button" class="ib" data-act="nedit" data-id="${esc(n.id)}" aria-label="Bearbeiten" title="Bearbeiten">✎</button><button type="button" class="ib" data-act="ncopy" data-id="${esc(n.id)}" aria-label="Kopieren" title="Kopieren">⧉</button><button type="button" class="ib del" data-act="ndel" data-id="${esc(n.id)}" aria-label="Löschen" title="Löschen">✕</button></span></div>
+  </article>`;
+}
+function viewNotizen(t,filt){
+  const T='#/test/'+encodeURIComponent(t.id),all=notesOf(t.id),ths=themenOf(t.id);
+  let L=all.slice().sort((a,b)=>String(b.updated_at||b.created_at).localeCompare(String(a.updated_at||a.created_at)));
+  if(filt==='wichtig')L=L.filter(n=>n.wichtig);else if(filt&&filt!=='alle')L=L.filter(n=>(n.thema_id||'')===(filt==='allgemein'?'':filt));
+  const used=ths.filter(th=>all.some(n=>n.thema_id===th.id)),hasAllg=all.some(n=>!n.thema_id||!ths.some(th=>th.id===n.thema_id));
+  const chip=(k,l,n)=>`<a class="chip" href="${T}/notizen/${encodeURIComponent(k)}" aria-pressed="${(filt||'alle')===k}">${esc(l)}${n!=null?` <small>${n}</small>`:''}</a>`;
+  const chips=chip('alle','Alle',all.length)+chip('wichtig','★ Wichtig',all.filter(n=>n.wichtig).length)+used.map(th=>chip(th.id,th.titel,all.filter(n=>n.thema_id===th.id).length)).join('')+(hasAllg&&used.length?chip('allgemein','Allgemein'):'');
+  // nach Thema gruppieren (Reihenfolge der Themen), Wichtiges zuerst
+  const groups=[];const byT=new Map();
+  L.forEach(n=>{const k=ths.some(th=>th.id===n.thema_id)?n.thema_id:'';if(!byT.has(k))byT.set(k,[]);byT.get(k).push(n)});
+  ths.forEach(th=>{if(byT.has(th.id))groups.push([th.titel,byT.get(th.id)])});if(byT.has(''))groups.push(['Allgemein',byT.get('')]);
+  groups.forEach(g=>g[1].sort((a,b)=>(b.wichtig?1:0)-(a.wichtig?1:0)));
+  const selTh=filt&&filt!=='alle'&&filt!=='wichtig'&&filt!=='allgemein'?filt:'';
+  return `<div class="nwrap">
+  <form id="fNote" class="ncompose" autocomplete="off" data-test="${esc(t.id)}">
+    <label class="sr" for="noteIn">Neue Notiz</label><textarea id="noteIn" rows="2" maxlength="8000" placeholder="Notiz schreiben … (**fett** geht auch)"></textarea>
+    <div class="nrow">${ths.length?`<label class="sr" for="noteTh">Thema</label><select id="noteTh"><option value="">Ohne Thema</option>${ths.map(th=>`<option value="${esc(th.id)}"${selTh===th.id?' selected':''}>${esc(th.titel)}</option>`).join('')}</select>`:''}<label class="nwi"><input type="checkbox" id="noteWi"${filt==='wichtig'?' checked':''}> ★ Wichtig</label><button class="btn hl sm">Speichern</button></div>
+  </form>
+  ${all.length?`<div class="ntools"><label class="sr" for="noteQ">Notizen durchsuchen</label><input id="noteQ" type="search" placeholder="Suchen …" autocomplete="off"><button type="button" class="btn sm ghost" data-act="ncopyall" data-id="${esc(t.id)}" title="Alle Notizen kopieren">⧉ <span class="lg">Alle kopieren</span><span class="mo">Kopieren</span></button><button type="button" class="btn sm ghost" data-act="nki" data-id="${esc(t.id)}" title="Mit KI zusammenfassen">${KI_ICO} <span class="lg">Zusammenfassen</span><span class="mo">KI</span></button></div>
+  <div class="chips nchips">${chips}</div>`:''}
+  <div id="noteList">${groups.length?groups.map(([h,ns])=>`<section class="ngrp"><h3>${esc(h)} <small>${ns.length}</small></h3>${ns.map(noteCard).join('')}</section>`).join(''):`<div class="nleer"><p><b>${all.length?'Hier ist nichts.':'Noch keine Notizen.'}</b></p>${all.length?'':`<p>So kommt etwas hinein:</p><ul><li>Oben eine eigene Notiz schreiben.</li><li>In einer Lektion Text <b>markieren</b> und auf <b>+ Notiz</b> tippen.</li><li>Bei Karteikarten, Fragen und Absätzen auf <b>Notiz</b> tippen.</li><li>Unter einer KI-Antwort auf <b>Zu Notizen</b> tippen.</li></ul>`}</div>`}</div>
+  </div>`;
+}
+function noteText(n){return String(n.text||'').replace(/\*\*([^*]+)\*\*/g,'$1')}
+function noteAct(a,b){
+  const id=b.dataset.id,n=(S.notes||[]).find(x=>x.id===id);
+  if(a==='nstar'&&n){updNote(id,{wichtig:!n.wichtig});route()}
+  else if(a==='ndel'&&n){if(b.dataset.armed){delNote(id)}else{b.dataset.armed='1';b.textContent='Löschen?';b.classList.add('armed');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='✕';b.classList.remove('armed')}},4000)}}
+  else if(a==='ncopy'&&n){navigator.clipboard&&navigator.clipboard.writeText(noteText(n)).then(()=>toast('Kopiert.'),()=>toast('Kopieren ging nicht.'))}
+  else if(a==='nedit'&&n){const c=b.closest('.note');c.classList.add('edit');c.querySelector('.ntext').outerHTML=`<form class="nedit" data-id="${esc(id)}"><textarea rows="4" maxlength="8000">${esc(n.text)}</textarea><div class="nrow"><button class="btn hl sm">Speichern</button><button class="btn sm ghost" type="button" data-act="nabbr">Abbrechen</button></div></form>`;const ta=c.querySelector('textarea');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}
+  else if(a==='nabbr')route();
+  else if(a==='ncopyall'){const ns=notesOf(id),ths=themenOf(id);const out=[...ths.map(th=>[th.titel,ns.filter(n=>n.thema_id===th.id)]),['Allgemein',ns.filter(n=>!ths.some(th=>th.id===n.thema_id))]].filter(g=>g[1].length).map(([h,l])=>h+'\n'+l.map(n=>(n.wichtig?'★ ':'- ')+noteText(n).replace(/\n/g,'\n  ')).join('\n')).join('\n\n');
+    navigator.clipboard&&navigator.clipboard.writeText(out).then(()=>toast('Alle Notizen kopiert.'),()=>toast('Kopieren ging nicht.'))}
+  else if(a==='nki'){const ns=notesOf(id);if(!ns.length)return;const txt=ns.map(n=>'- '+noteText(n)).join('\n').slice(0,3500);S.kiPending='Fasse meine Notizen kurz und übersichtlich zusammen, ordne sie nach Themen und ergänze, was für den Test noch fehlt:\n'+txt;location.hash='#/ki/'+encodeURIComponent(id)}
+  else if(a==='noteref')noteFromRef(b.dataset.ref);
+  else if(a==='kinote'){const k=b.dataset.k,i=+b.dataset.i,m=(S.ki[k]||[])[i];if(!m)return;const [tid,th]=k.slice(3).split('|');
+    if(!tid){toast('Wähl oben im KI-Chat einen Test, dann kann die Antwort zu dessen Notizen.');return}
+    const q=(S.ki[k]||[])[i-1];addNote({tid,thema:th||null,text:m.content,quelle:{typ:'ki',titel:q&&q.role==='user'?String(q.content).slice(0,80):'',link:''}}).then(r=>{if(r){b.textContent='✓ In Notizen';b.disabled=true}})}
+}
+// Markierten Text als Notiz: kleiner Knopf unter der Markierung
+(()=>{let btn=null,tm=null;
+  const hide=()=>{if(btn)btn.hidden=true};
+  const show=()=>{const sel=getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount){hide();return}
+    const txt=String(sel).trim();if(txt.length<3){hide();return}
+    const r=sel.getRangeAt(0),host=r.commonAncestorContainer.nodeType===1?r.commonAncestorContainer:r.commonAncestorContainer.parentElement;
+    if(!host||!host.closest('#view')||host.closest('textarea,input,.nwrap,form')){hide();return}
+    const ctx=noteCtx();if(!ctx){hide();return}
+    if(!btn){btn=document.createElement('button');btn.type='button';btn.className='selnote';btn.innerHTML='<b>+</b> Notiz';document.body.appendChild(btn);
+      btn.addEventListener('pointerdown',e=>e.preventDefault());
+      btn.addEventListener('click',()=>{const s=getSelection(),t=String(s||'').trim(),c=noteCtx();if(!t||!c)return;
+        const th=host2thema();addNote({tid:c.tid,thema:th||c.thema,text:t,quelle:{typ:'markiert',titel:c.titel,link:/^#\/test\//.test(location.hash)?location.hash:''}});s.removeAllRanges();hide()})}
+    const rc=r.getBoundingClientRect();btn.hidden=false;
+    const bw=btn.offsetWidth||90;btn.style.left=Math.max(8,Math.min(innerWidth-bw-8,rc.left+rc.width/2-bw/2))+'px';
+    const below=rc.bottom+10,top=below+40>innerHeight-80?Math.max(8,rc.top-48):below;btn.style.top=top+'px'};
+  const host2thema=()=>{const sel=getSelection();if(!sel||!sel.rangeCount)return null;const n=sel.getRangeAt(0).startContainer,el=n.nodeType===1?n:n.parentElement,d=el&&el.closest('[data-thema]');return d?d.dataset.thema:null};
+  document.addEventListener('selectionchange',()=>{clearTimeout(tm);tm=setTimeout(show,250)});
+  addEventListener('scroll',()=>{if(btn&&!btn.hidden)show()},{passive:true});
+  addEventListener('hashchange',hide);
+})();
+
 function startAsk(rid){
   const b=bezugFor(rid);if(!b){toast('Dieser Inhalt wurde nicht gefunden.');return}
   S.askRef=b;S.newPost=true;const t=S.tests.find(x=>x.id===(S.inhalte.find(x=>x.id===String(rid).split('#')[0])||allFragen().find(x=>x.id===String(rid).split('#')[0])||{}).test_id);S.askSubj=t?t.subject:'Allgemein';
@@ -707,8 +817,8 @@ function startAsk(rid){
 /* Ansicht */
 function lnav(tid,cur){
   const T='#/test/'+encodeURIComponent(tid),hasTh=themenOf(tid).length||matsOf(tid).length,hasU=inhOf(tid,'karte').length||fragenOf(tid).length||spOf(tid).length,hasS=fragenOf(tid).length>=3;
-  const I={start:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',themen:'<path d="M4 5h16M4 12h16M4 19h10"/>',ueben:'<rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a1 1 0 0 1 1 1v12"/>',sim:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',klasse:'<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M9 10V4l4 2-4 2"/>',shorties:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9v6l4.5-3z"/>'};
-  const L=[['start','Start',T],hasTh&&['themen','Themen',T+'/themen'],hasU&&['ueben','Üben',T+'/ueben'],shPool().some(x=>x.tid===tid)&&['shorties','Shorties',T+'/shorties'],hasS&&['sim','Testsimulation',T+'/sim'],(progOf(tid).total||klasseOf(tid).length>1)&&['klasse','Klasse',T+'/klasse']].filter(Boolean);
+  const I={notizen:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>',start:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',themen:'<path d="M4 5h16M4 12h16M4 19h10"/>',ueben:'<rect x="4" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a1 1 0 0 1 1 1v12"/>',sim:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',klasse:'<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M9 10V4l4 2-4 2"/>',shorties:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9v6l4.5-3z"/>'};
+  const L=[['start','Start',T],hasTh&&['themen','Themen',T+'/themen'],hasU&&['ueben','Üben',T+'/ueben'],shPool().some(x=>x.tid===tid)&&['shorties','Shorties',T+'/shorties'],['notizen','Notizen',T+'/notizen'],hasS&&['sim','Testsimulation',T+'/sim'],(progOf(tid).total||klasseOf(tid).length>1)&&['klasse','Klasse',T+'/klasse']].filter(Boolean);
   return `<nav class="lnav" aria-label="Lernbereich">${L.map(([k,l,h])=>`<a href="${h}" data-k="${k}"${cur===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${k==='sim'?'<span class="lg">Testsimulation</span><span class="mo">Simulation</span>':l}</span></a>`).join('')}</nav>`;
 }
 function viewTest(v,id,tab,a1,a2){
@@ -735,8 +845,9 @@ function viewTest(v,id,tab,a1,a2){
   else if(tab==='sim')body=viewSim(t);
   else if(tab==='stelle')body=viewStelle(t,a1);
   else if(tab==='klasse')body=viewKlasse(t);
+  else if(tab==='notizen')body=viewNotizen(t,a1);
   else body=viewLStart(t);
-  v.innerHTML=(tab==='lektion'||(tab==='ueben'&&a1)||(tab==='themen'&&a1)?`<section class="lhead slim"><div class="wrap narrow">${lnav(id,cur)}</div></section>`:head)+`<section class="band lbody"><div class="wrap narrow">${body}</div></section>`;
+  v.innerHTML=(tab==='lektion'||tab==='notizen'||(tab==='ueben'&&a1)||(tab==='themen'&&a1)?`<section class="lhead slim"><div class="wrap narrow">${lnav(id,cur)}</div></section>`:head)+`<section class="band lbody"><div class="wrap narrow">${body}</div></section>`;
   if(tab==='ueben'&&a1==='quiz'&&String(a2||'').startsWith('alt:')){renderQuizSel();renderPlayer()}
   if(tab==='lektion'&&a2&&/^p\d+$/.test(a2)){const el=$('para-'+a2);if(el){el.classList.add('hit');setTimeout(()=>el.scrollIntoView({behavior:smooth(),block:'center'}),60)}}
   if(tab==='sim')tickSim();
@@ -1402,7 +1513,7 @@ const KI_SUG=['Erklär mir das Thema einfach','Gib mir 3 Übungsaufgaben mit Lö
 const fmtAi=s=>paras(s).replace(/\*\*([^*<]+)\*\*/g,'<b>$1</b>').replace(/(^|<p>|<br>)#{1,4}\s*/g,'$1');
 function kiLog(id){
   const log=S.ki[id]||[];
-  const items=log.map(m=>m.role==='user'?`<div class="kim me"><p>${esc(m.content)}</p></div>`:`<div class="kim ai">${fmtAi(m.content)}</div>`).join('');
+  const items=log.map((m,i)=>m.role==='user'?`<div class="kim me"><p>${esc(m.content)}</p></div>`:`<div class="kim ai">${fmtAi(m.content)}${id.startsWith('ki:')?`<button type="button" class="kinote" data-act="kinote" data-k="${esc(id)}" data-i="${i}">+ Zu Notizen</button>`:''}</div>`).join('');
   const leer=id.startsWith('ki:')&&S.kiSug?`<div class="kileer"><span class="kibig">${KI_ICO}</span><p>Frag mich etwas.</p><div class="kisug">${S.kiSug.map(q=>`<button class="chip" type="button" data-act="kisug" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`:'<p class="hint">Wähl einen Vorschlag oder schreib deine Frage.</p>';
   return (items||(S.kiBusy===id?'':leer))+(S.kiBusy===id?'<div class="kim ai wait" aria-label="KI denkt nach"><i></i><i></i><i></i></div>':'');
 }
@@ -1982,11 +2093,11 @@ function lernListe(id){
 
 /* ---------- Laden ---------- */
 async function loadAll(){
-  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos'],['fortschritt','updated_at'],['gelesen','updated_at'],['untis_status','id'],['ferien','von'],['shorty_reaktion'],['shorty_kommentare']];
+  const T=[['profiles'],['tests','date'],['materials'],['quizzes'],['quiz_results'],['posts'],['comments'],['votes'],['settings','key'],['progress'],['themen'],['inhalte'],['lernstand','updated_at'],['push_abos'],['fortschritt','updated_at'],['gelesen','updated_at'],['untis_status','id'],['ferien','von'],['shorty_reaktion'],['shorty_kommentare'],['notizen','updated_at']];
   const r=await Promise.all(T.map(([t,o])=>api.all(t,o).catch(e=>{console.warn('Laden fehlgeschlagen:',t,e);return []})));
   [S.profiles,S.tests,S.materials,S.quizzes,S.results,S.posts,S.comments,S.votes]=r;
   S.settings=Object.fromEntries((r[8]||[]).map(x=>[x.key,x.value]));
-  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];S.fort=r[14]||[];S.gel=(r[15]||[]).find(x=>x.user_id===(S.me&&S.me.id))||{};S.untis=(r[16]||[])[0]||null;S.ferien=r[17]||[];S.shr=r[18]||[];S.shk=r[19]||[];await pushInit();
+  S.progress=r[9]||[];S.themen=r[10]||[];S.inhalte=r[11]||[];S.lern=r[12]||[];S.abos=r[13]||[];S.fort=r[14]||[];S.gel=(r[15]||[]).find(x=>x.user_id===(S.me&&S.me.id))||{};S.untis=(r[16]||[])[0]||null;S.ferien=r[17]||[];S.shr=r[18]||[];S.shk=r[19]||[];S.notes=r[20]||[];await pushInit();
   const me=S.profiles.find(p=>p.id===(S.me&&S.me.id));if(me)S.me=me;
   const paths=S.materials.map(x=>x.storage_path).filter(Boolean);
   S.urls=paths.length?await api.urls(paths).catch(()=>({})):{};
@@ -2129,6 +2240,7 @@ document.addEventListener('click',e=>{
   const bp=document.querySelector('.bpan:not([hidden])');if(bp&&(!e.target.closest('.bell')||e.target.closest('.bpan a'))){bp.hidden=true;const bb=document.querySelector('.bellb');if(bb)bb.setAttribute('aria-expanded','false')}
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
+  if(['nstar','ndel','ncopy','nedit','nabbr','ncopyall','nki','noteref','kinote'].includes(a)){noteAct(a,b);return}
   if(['shflip','shq','shlike','shmerk','shkom','shzu','shki','shteil','shkdel','shton'].includes(a)){shAct(a,b);return}
   if(a==='atab'){S.authTab=id;renderAuth()}
   else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.abos=[];S.fort=[];S.fortZ=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];S.lern=[];S.sim=null;S.sp=null;S.kz=null;S.pq=null;S.askRef=null;stopSim();document.body.classList.remove('lock');location.hash='';start()}
@@ -2206,6 +2318,9 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.act==='day'){e.preventDefault();zoomDay(e.target);return}
   if(e.key!=='Escape')return;if(document.querySelector('.dz.open')){unzoomDay();return}const w=document.querySelector('.hq.max');if(w){const b=w.querySelector('[data-act="hqmax"]');if(b)b.click()}});
 let erT=0;
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='noteQ'){const q=el.value.trim().toLowerCase();document.querySelectorAll('#noteList .note').forEach(n=>{n.hidden=!!q&&!n.textContent.toLowerCase().includes(q)});document.querySelectorAll('#noteList .ngrp').forEach(g=>{g.hidden=![...g.querySelectorAll('.note')].some(n=>!n.hidden)})}
+  else if(el.id==='noteIn'||(el.tagName==='TEXTAREA'&&el.closest('.nedit'))){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,320)+'px'}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.closest&&e.target.closest('#fNote,.nedit')){e.preventDefault();e.target.closest('form').requestSubmit()}});
 document.addEventListener('input',e=>{if(e.target.id==='kiFrage'&&e.target.closest('.kibar')){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'}});
 document.addEventListener('input',e=>{const lid=e.target.dataset&&e.target.dataset.erkl;if(!lid)return;const tid=e.target.dataset.test,v=e.target.value;clearTimeout(erT);erT=setTimeout(()=>{myLs(tid).erkl[lid]=v;saveLs(tid)},700)});
 document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.kith!=null){location.hash='#/ki/'+encodeURIComponent(d.kith)+(e.target.value?'/'+encodeURIComponent(e.target.value):'');return}if(d.pref)savePrefs({[d.pref]:e.target.checked});if(d.part)pushArt(d.part,e.target.checked);if(d.fortz)setFortZeigen(e.target.checked)});
@@ -2216,6 +2331,9 @@ document.addEventListener('reset',e=>{const f=e.target;if(f.id==='fQuiz')setTime
 document.addEventListener('submit',async e=>{
   e.preventDefault();
   if(e.target.hasAttribute('data-sptip')){const i=$('tipIn');if(i&&i.value.trim())spAct('tip',i.value);return}
+  if(e.target.id==='fNote'){const f=e.target,ta=$('noteIn'),tx=ta.value.trim();if(!tx){ta.focus();return}const th=$('noteTh');
+    const r=await addNote({tid:f.dataset.test,thema:th?th.value||null:null,text:tx,wichtig:!!($('noteWi')&&$('noteWi').checked),still:true});if(r){ta.value='';route();const n=$('noteIn');if(n)n.focus()}return}
+  if(e.target.classList.contains('nedit')){const f=e.target,tx=f.querySelector('textarea').value.trim();if(!tx)return;await updNote(f.dataset.id,{text:tx});route();return}
   const f=e.target,btn=f.querySelector('button:not([type=button]):not([type=reset])');
   const busy=on=>{if(btn)btn.disabled=on};
   try{
