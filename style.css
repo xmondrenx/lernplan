@@ -1637,3 +1637,5 @@ body:has(.shband){overflow:hidden}
 .selnote.unten{left:50%!important;transform:translateX(-50%);top:auto;padding:13px 22px;font-size:16px;animation:selein .18s ease-out}
 @keyframes selein{from{opacity:0;transform:translate(-50%,10px)}}
 .kcard[data-act]{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.bp .gl{max-width:min(260px,calc(100vw - 48px))}
+.bp .gl span>:first-child{overflow:hidden;text-overflow:ellipsis;max-width:180px}
