@@ -40,7 +40,11 @@ const MAX_HTML=500000;
 const BY_END={mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',mov:'video/quicktime',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',pdf:'application/pdf'};
 const typeOf=f=>{if(has(EXT,f.type))return f.type;const e=(String(f.name).split('.').pop()||'').toLowerCase();return has(BY_END,e)?BY_END[e]:''};
 const linkify=s=>String(s).split(/(https:\/\/[^\s"'<>]+)/g).map((part,i)=>{if(!(i%2))return esc(part);const m=part.match(/^(.*?)([.,;:!?)\]]*)$/);return `<a href="${esc(m[1])}" target="_blank" rel="noopener noreferrer">${esc(m[1])}</a>${esc(m[2])}`}).join('');
-const paras=s=>String(s||'').trim().split(/\n\s*\n/).map(p=>`<p>${linkify(p).replace(/\n/g,'<br>')}</p>`).join('');
+// Chemische Formeln: Zahlen nach einem Elementsymbol oder einer Klammer tiefstellen (H2O → H₂O, Ca(OH)2, 2H2O).
+// Arbeitet nur auf Text außerhalb von HTML-Tags, damit Links und Attribute unverändert bleiben.
+const CHEM_RE=/(^|[^A-Za-z0-9])(\d*)((?:[A-Z][a-z]?\d*|\((?:[A-Z][a-z]?\d*)+\)\d*)+)(?![a-z])/g;
+const chem=h=>String(h).split(/(<[^>]*>)/).map((t,i)=>i%2||!/\d/.test(t)?t:t.replace(CHEM_RE,(m,pre,koef,f)=>/(?:[A-Za-z)])\d/.test(f)?pre+koef+f.replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>'):m).replace(/<sub>(\d+)<\/sub>([+−-])(?![A-Za-z0-9])/g,'<sup>$1$2</sup>')).join('');
+const paras=s=>String(s||'').trim().split(/\n\s*\n/).map(p=>`<p>${chem(linkify(p).replace(/\n/g,'<br>'))}</p>`).join('');
 
 /* Anmeldung nur mit Benutzername: intern wird daraus eine Adresse auf der Domain des eigenen Supabase-Projekts.
    Es werden keine E-Mails verschickt ("Confirm email" ist aus, siehe ANLEITUNG.md). */
@@ -959,7 +963,7 @@ const SPIC={
 const spIcon=a=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SPIC[a]||SPIC.blitz}</svg>`;
 const spOf=(tid,th)=>(th?[]:autoSp(tid)).concat(inhOf(tid,'spiel',th).filter(x=>SPIELE[D(x).art]));
 // Zahlen in Formeln tief stellen: H2O, C6H12O6, LD50. Text wird vorher escaped.
-const fx=s=>esc(s).replace(/([A-Za-z\)])(\d+)/g,'$1<sub>$2</sub>');
+const fx=s=>chem(esc(s));
 function spRec(tid,id){const ls=myLs(tid);return (ls.spiele&&ls.spiele[id])||null}
 function spSave(tid,id,score,max){
   const ls=myLs(tid);if(!ls.spiele||typeof ls.spiele!=='object')ls.spiele={};
@@ -1328,7 +1332,7 @@ function viewLesson(t,lid,anchor){
   const done=!!ls.lektionen[lid];
   let inner='';
   if(st==='video')inner=`<div class="lvid">${lessonVideo(l)}</div><div class="lfoot">${askBtn(lid+'#video')}</div>`;
-  else if(st==='lesen'){const ps=parasOf(l.text);inner=`<div class="lread">${ps.map((p,k)=>`<div class="para" id="para-p${k}"><p>${linkify(p).replace(/\n/g,'<br>')}</p>${askBtn(lid+'#p'+k)}</div>`).join('')||'<p class="empty">Kein Text.</p>'}</div>
+  else if(st==='lesen'){const ps=parasOf(l.text);inner=`<div class="lread">${ps.map((p,k)=>`<div class="para" id="para-p${k}"><p>${chem(linkify(p).replace(/\n/g,'<br>'))}</p>${askBtn(lid+'#p'+k)}</div>`).join('')||'<p class="empty">Kein Text.</p>'}</div>
     <div class="kiinl"><button class="btn sm ghost" type="button" data-act="kihelp" data-k="einfach" data-id="${esc(lid)}">Erklär mir das einfacher</button><div class="kiout" id="kio-${esc(lid)}"></div></div>`}
   else if(st==='erklaeren')inner=`<label class="fld" for="erkl-${esc(lid)}">Erklär es in eigenen Worten<textarea id="erkl-${esc(lid)}" data-erkl="${esc(lid)}" data-test="${esc(t.id)}" rows="6" maxlength="3000" placeholder="So würde ich es einem Freund erklären …">${esc(ls.erkl[lid]||'')}</textarea></label>
     <div class="kiinl"><button class="btn sm ghost" type="button" data-act="kihelp" data-k="feedback" data-id="${esc(lid)}">Feedback von der KI</button><div class="kiout" id="kio-${esc(lid)}"></div></div>`;
@@ -1350,9 +1354,9 @@ function qOrd(id,n,salt){const r=shRnd(shSeed(id+'|'+(salt||Q_SALT))),o=[...Arra
 // Eine Frage mit sofortiger Begründung (Mini-Check, Üben, Stelle)
 function qBlock(q,picked,act,ctx){
   const on=picked!=null;
-  return `<div class="qb" id="q-${esc(q.id)}"><h3 class="qq">${esc(q.text)}</h3>
-  <div class="opts">${qOrd(q.id,q.a.length).map((k,n)=>`<button class="opt${!on?'':k===q.c?' ok':k===picked?' no':''}" type="button" data-act="${act}" data-q="${esc(q.id)}" data-id="${k}" data-ctx="${esc(ctx||'')}"${on?' disabled':''}><b>${'ABCDEFGH'[n]||n+1}</b><span>${esc(q.a[k])}</span></button>`).join('')}</div>
-  ${on?`<div class="fb"><p>${picked===q.c?'<b class="g">Richtig!</b>':`<b class="x">Leider falsch.</b> Richtig ist: ${esc(q.a[q.c])}`}</p>${q.x?`<p>${esc(q.x)}</p>`:''}</div>`:''}
+  return `<div class="qb" id="q-${esc(q.id)}"><h3 class="qq">${fx(q.text)}</h3>
+  <div class="opts">${qOrd(q.id,q.a.length).map((k,n)=>`<button class="opt${!on?'':k===q.c?' ok':k===picked?' no':''}" type="button" data-act="${act}" data-q="${esc(q.id)}" data-id="${k}" data-ctx="${esc(ctx||'')}"${on?' disabled':''}><b>${'ABCDEFGH'[n]||n+1}</b><span>${fx(q.a[k])}</span></button>`).join('')}</div>
+  ${on?`<div class="fb"><p>${picked===q.c?'<b class="g">Richtig!</b>':`<b class="x">Leider falsch.</b> Richtig ist: ${fx(q.a[q.c])}`}</p>${q.x?`<p>${fx(q.x)}</p>`:''}</div>`:''}
   <div class="lfoot">${askBtn(q.id)}</div></div>`;
 }
 function answer(tid,qid,ok){const ls=myLs(tid);ls.fragen[qid]={ok,at:ymd(today())};saveLs(tid)}
@@ -1400,7 +1404,7 @@ function viewKarten(t,th){
   const s=kState(ls,k.id)||{box:0};
   const gl=isSet?setGelernt(t.id,sn):0,tot=isSet?all.length:Z.q.length;
   return `<div class="ktop">${back}<span class="kcount">${isSet?`${gl}/${tot} gelernt`:`${Z.i+1}/${Z.q.length}`}</span></div><div class="track kbar"><i style="width:${Math.round((isSet?gl/tot:Z.i/Z.q.length)*100)}%"></i></div>
-  <div class="kcard${Z.flip?' flip':''}" style="--c:${thCol(k.thema_id)}" data-act="kflip" role="button" tabindex="0" aria-label="Karte umdrehen"><p class="kfront">${esc(k.text)}</p>${Z.flip?`<p class="kback">${esc(D(k).rueckseite||'')}</p>`:''}</div>
+  <div class="kcard${Z.flip?' flip':''}" style="--c:${thCol(k.thema_id)}" data-act="kflip" role="button" tabindex="0" aria-label="Karte umdrehen"><p class="kfront">${fx(k.text)}</p>${Z.flip?`<p class="kback">${fx(D(k).rueckseite||'')}</p>`:''}</div>
   <div class="row kact">${Z.flip?`<button class="btn hl" type="button" data-act="kok" data-id="${esc(k.id)}" data-test="${esc(t.id)}">Gewusst</button><button class="btn ghost" type="button" data-act="kno" data-id="${esc(k.id)}" data-test="${esc(t.id)}">Nochmal</button>`:`<button class="btn hl" type="button" data-act="kflip">Umdrehen</button>`}</div>
   <div class="lfoot">${askBtn(k.id)}</div>`;
 }
@@ -1466,7 +1470,7 @@ function viewSim(t){
   }
   const q=F.find(x=>x.id===R.ids[R.i]);
   return `<div class="kprog"><span>Frage ${R.i+1} von ${R.ids.length}</span><span class="simt" id="simt"></span></div><div class="track"><i style="width:${Math.round(R.i/R.ids.length*100)}%"></i></div>
-  <div class="qb"><h3 class="qq">${esc(q.text)}</h3><div class="opts">${qOrd(q.id,q.a.length,'sim'+(R.t0||R.start||'')).map((k,n)=>`<button class="opt${R.ans[R.i]===k?' sel':''}" type="button" data-act="simpick" data-id="${k}"><b>${'ABCDEFGH'[n]||n+1}</b><span>${esc(q.a[k])}</span></button>`).join('')}</div></div>
+  <div class="qb"><h3 class="qq">${fx(q.text)}</h3><div class="opts">${qOrd(q.id,q.a.length,'sim'+(R.t0||R.start||'')).map((k,n)=>`<button class="opt${R.ans[R.i]===k?' sel':''}" type="button" data-act="simpick" data-id="${k}"><b>${'ABCDEFGH'[n]||n+1}</b><span>${fx(q.a[k])}</span></button>`).join('')}</div></div>
   <div class="row"><button class="btn hl" type="button" data-act="simnext"${R.ans[R.i]==null?' disabled':''}>${R.i+1<R.ids.length?'Weiter':'Abgeben'}</button></div>`;
 }
 function startSim(tid){const F=shuffle(fragenOf(tid).slice()).slice(0,SIM_N);S.sim={tid,ids:F.map(q=>q.id),i:0,ans:[],end:Date.now()+F.length*SIM_SEK*1000,start:Date.now(),done:false};route()}
@@ -1490,8 +1494,8 @@ function viewStelle(t,rid){
   if(q)return back+qBlock(q,S.spick[q.id],'spick',t.id);
   if(!it)return back+'<p class="empty">Diesen Inhalt gibt es nicht mehr.</p>';
   if(it.typ==='lektion'){location.replace(T+'/lektion/'+encodeURIComponent(it.id));return ''}
-  if(it.typ==='karte')return back+`<div class="kcard flip" style="--c:${thCol(it.thema_id)}"><p class="kfront">${esc(it.text)}</p><p class="kback">${esc(D(it).rueckseite||'')}</p></div><div class="lfoot">${askBtn(it.id)}</div>`;
-  return back+`<div class="card"><p>${esc(it.text)}</p><div class="lfoot">${askBtn(it.id)}</div></div>`;
+  if(it.typ==='karte')return back+`<div class="kcard flip" style="--c:${thCol(it.thema_id)}"><p class="kfront">${fx(it.text)}</p><p class="kback">${fx(D(it).rueckseite||'')}</p></div><div class="lfoot">${askBtn(it.id)}</div>`;
+  return back+`<div class="card"><p>${fx(it.text)}</p><div class="lfoot">${askBtn(it.id)}</div></div>`;
 }
 
 /* KI an passenden Stellen: bestehende Funktion "ki" (art: frage) */
@@ -1535,7 +1539,7 @@ function renderPlayer(){
   const q=qs[Q.i],perm=Q.perm[Q.i]&&Q.perm[Q.i].length===q.a.length?Q.perm[Q.i]:q.a.map((_,k)=>k),pk=Q.picked,okSlot=perm.indexOf(q.c);
   el.innerHTML=head+`<div class="track"><i style="width:${Math.round((Q.i+(pk>=0?1:0))/n*100)}%"></i></div><h3 class="qq">${esc(q.q)}</h3>
   <div class="opts">${perm.map((o,k)=>`<button class="opt${pk<0?'':k===okSlot?' ok':k===pk?' no':''}" type="button" data-act="pick" data-id="${k}"${pk>=0?' disabled':''}><b>${'ABCDEFGH'[k]||k+1}</b><span>${esc(q.a[o])}</span></button>`).join('')}</div>
-  ${pk>=0?`<div class="fb"><p>${pk===okSlot?'<b class="g">Richtig!</b>':`<b class="x">Leider falsch.</b> Richtig ist: ${esc(q.a[q.c])}`}</p>${q.x?`<p>${esc(q.x)}</p>`:''}</div><div class="row"><button class="btn pri" type="button" data-act="next" id="nextBtn">${Q.i+1<n?'Nächste Frage':'Ergebnis anzeigen'}</button></div>`:''}`;
+  ${pk>=0?`<div class="fb"><p>${pk===okSlot?'<b class="g">Richtig!</b>':`<b class="x">Leider falsch.</b> Richtig ist: ${fx(q.a[q.c])}`}</p>${q.x?`<p>${fx(q.x)}</p>`:''}</div><div class="row"><button class="btn pri" type="button" data-act="next" id="nextBtn">${Q.i+1<n?'Nächste Frage':'Ergebnis anzeigen'}</button></div>`:''}`;
 }
 function pick(k){
   const Q=S.q;if(!Q||Q.picked>=0||Q.done)return;
