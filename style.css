@@ -1639,3 +1639,45 @@ body:has(.shband){overflow:hidden}
 .kcard[data-act]{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .bp .gl{max-width:min(260px,calc(100vw - 48px))}
 .bp .gl span>:first-child{overflow:hidden;text-overflow:ellipsis;max-width:180px}
+/* ---------- Übersichtsblatt ---------- */
+.blcard{display:flex;align-items:center;gap:14px;margin:14px 0;padding:14px 16px;text-decoration:none;color:var(--ink);border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line2));background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 16%,var(--card)),var(--card))}
+.blcard>span:nth-child(2){flex:1;display:grid;gap:2px;min-width:0}
+.blcard b{font:700 17px var(--d)}
+.blcard small{color:var(--mut);font-size:13px}
+.blic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--acc);color:#1a1205;font-size:22px;flex:none}
+@media(max-width:600px){.blcard .btn{display:none}}
+.blatt{max-width:1100px;margin:0 auto}
+.blhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px;margin:4px 0 10px}
+.blhead h1{font:800 clamp(22px,4vw,30px)/1.15 var(--d);margin:0}
+.blhead .row{margin:0}
+.blnav{position:sticky;top:var(--toph,64px);z-index:3;padding:8px 0;background:var(--bg);margin-bottom:6px}
+.blsec{background:var(--card);border:1px solid var(--line2);border-left:4px solid var(--line2);border-radius:14px;padding:14px 16px;margin:12px 0;scroll-margin-top:calc(var(--toph,64px) + 60px)}
+.blsec header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}
+.blsec h2{font:700 18px/1.25 var(--d);margin:0}
+.blsec header small{color:var(--mut);font-size:13px;flex-basis:100%}
+.bllv{font:700 11px var(--d);text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:99px;background:var(--line2);color:var(--ink)}
+.lv-immer{border-left-color:#ef5a4c}.lv-immer .bllv{background:#ef5a4c;color:#fff}
+.lv-oft{border-left-color:var(--acc)}.lv-oft .bllv{background:var(--acc);color:#1a1205}
+.lv-selten .bllv{background:var(--line2);color:var(--mut)}
+.lv-info{border-left-color:#6c9ef0}.lv-info .bllv{background:#6c9ef0;color:#fff}
+.blsec ul{margin:0;padding-left:20px;display:grid;gap:6px;line-height:1.5}
+.bltab{display:grid;gap:2px;margin-top:10px;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}
+.blrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:9px 12px;background:color-mix(in srgb,var(--ink) 3%,transparent);line-height:1.4}
+.blrow:nth-child(odd){background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.blrow span{color:var(--mut)}
+.blrow b{font-weight:700}
+@media(max-width:600px){.blrow{grid-template-columns:1fr;gap:2px}}
+.blatt.verdeckt .blrow{cursor:pointer}
+.blatt.verdeckt .blrow b{color:transparent;background:color-mix(in srgb,var(--ink) 14%,transparent);border-radius:6px;user-select:none}
+.blatt.verdeckt .blrow b sub,.blatt.verdeckt .blrow b sup{color:transparent}
+.blatt.verdeckt .blrow.auf b{color:inherit;background:none}
+.blatt.verdeckt .blrow.auf b sub,.blatt.verdeckt .blrow.auf b sup{color:inherit}
+.blwarn{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,#ef5a4c 14%,transparent);line-height:1.45}
+.blwarn b{color:#ef7a6c}
+@media print{
+  .top,.lnav,.lhead,.blnav,.blhead .row,.ptr,.bootwrap,.boot{display:none!important}
+  body{background:#fff!important;color:#000!important;padding:0!important}
+  .blsec{break-inside:avoid;background:#fff;border-color:#bbb;color:#000}
+  .blrow span,.blsec header small{color:#444}
+  .blatt.verdeckt .blrow b{color:#000;background:none}
+}

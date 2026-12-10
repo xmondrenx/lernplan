@@ -667,3 +667,7 @@ drop policy if exists notizen_aendern on public.notizen;
 create policy notizen_aendern on public.notizen for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 drop policy if exists notizen_loeschen on public.notizen;
 create policy notizen_loeschen on public.notizen for delete to authenticated using (user_id = auth.uid());
+
+-- Übersichtsblatt pro Test (typ "blatt": was sicher kommt, auf einer Seite)
+alter table public.inhalte drop constraint if exists inhalte_typ_check;
+alter table public.inhalte add constraint inhalte_typ_check check (typ in ('lektion', 'aussage', 'frage', 'karte', 'video', 'spiel', 'blatt'));

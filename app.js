@@ -853,8 +853,9 @@ function viewTest(v,id,tab,a1,a2){
   else if(tab==='stelle')body=viewStelle(t,a1);
   else if(tab==='klasse')body=viewKlasse(t);
   else if(tab==='notizen')body=viewNotizen(t,a1);
+  else if(tab==='blatt')body=viewBlatt(t);
   else body=viewLStart(t);
-  v.innerHTML=(tab==='lektion'||tab==='notizen'||(tab==='ueben'&&a1)||(tab==='themen'&&a1)?`<section class="lhead slim"><div class="wrap narrow">${lnav(id,cur)}</div></section>`:head)+`<section class="band lbody"><div class="wrap narrow">${body}</div></section>`;
+  v.innerHTML=(tab==='lektion'||tab==='notizen'||tab==='blatt'||(tab==='ueben'&&a1)||(tab==='themen'&&a1)?`<section class="lhead slim"><div class="wrap narrow">${lnav(id,cur)}</div></section>`:head)+`<section class="band lbody"><div class="wrap narrow">${body}</div></section>`;
   if(tab==='ueben'&&a1==='quiz'&&String(a2||'').startsWith('alt:')){renderQuizSel();renderPlayer()}
   if(tab==='lektion'&&a2&&/^p\d+$/.test(a2)){const el=$('para-'+a2);if(el){el.classList.add('hit');setTimeout(()=>el.scrollIntoView({behavior:smooth(),block:'center'}),60)}}
   if(tab==='sim')tickSim();
@@ -866,6 +867,32 @@ function thCard(t,th){
   const pr=thProg(t.id,th.id),c=thCol(th.id),due=dueOf(t.id,th.id).length;
   return `<a class="thc" href="#/test/${encodeURIComponent(t.id)}/themen/${encodeURIComponent(th.id)}" style="--c:${c}">${ring(pr.pct,c)}<span class="thci"><b>${esc(th.titel)}</b><span>${pr.lessons?`${pr.lDone} von ${pr.lessons} Lektionen`:pr.total?pr.pct+' %':'noch leer'}${due?` · ${due} Karten fällig`:''}</span></span><span class="thcp">${pr.pct} %</span></a>`;
 }
+/* ---------- Übersichtsblatt: was sicher kommt (Inhalt typ "blatt", einfache Auszeichnung im Text) ---------- */
+// "# Titel | immer|oft|selten|info | Hinweis" beginnt einen Abschnitt, "- " Punkt, "= Aufgabe => Lösung" Zeile, "! " typischer Fehler, **fett**.
+const blattOf=tid=>inhOf(tid,'blatt')[0]||null;
+const BL_LV={immer:'Kommt sicher',oft:'Kommt oft',selten:'Kam schon',info:'Wichtig'};
+function blattParse(text){const secs=[];let cur=null;
+  for(const raw of String(text||'').split('\n')){const l=raw.trim();if(!l)continue;
+    if(l.startsWith('# ')){const [ti,lv,info]=l.slice(2).split('|').map(x=>x.trim());cur={ti,lv:BL_LV[lv]?lv:'info',info:info||'',it:[]};secs.push(cur);continue}
+    if(!cur){cur={ti:'',lv:'info',info:'',it:[]};secs.push(cur)}
+    if(l.startsWith('= ')){const [a,b]=l.slice(2).split('=>');cur.it.push({k:'row',a:(a||'').trim(),b:(b||'').trim()})}
+    else if(l.startsWith('! '))cur.it.push({k:'warn',t:l.slice(2)});
+    else cur.it.push({k:'li',t:l.replace(/^-\s*/,'')})}
+  return secs}
+const blFmt=s=>chem(esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'));
+function blattCard(t){const b=blattOf(t.id);if(!b)return '';const n=blattParse(b.text).filter(x=>x.lv==='immer').length;
+  return `<a class="card blcard" href="#/test/${encodeURIComponent(t.id)}/blatt"><span class="blic" aria-hidden="true">★</span><span><b>${esc(b.titel||'Übersichtsblatt')}</b><small>${n?`${n} Aufgaben kommen sicher · `:''}alles auf einer Seite</small></span><span class="btn hl">Öffnen →</span></a>`}
+function viewBlatt(t){const b=blattOf(t.id);if(!b)return '<p class="empty">Für diesen Test gibt es noch kein Übersichtsblatt.</p>';
+  const secs=blattParse(b.text),hasRows=secs.some(x=>x.it.some(i=>i.k==='row'));
+  const sec=(x,i)=>{const lis=x.it.filter(i=>i.k==='li'),rows=x.it.filter(i=>i.k==='row'),w=x.it.filter(i=>i.k==='warn');
+    return `<section class="blsec lv-${x.lv}" id="bl-${i}"><header><span class="bllv">${BL_LV[x.lv]}</span><h2>${blFmt(x.ti)}</h2>${x.info?`<small>${blFmt(x.info)}</small>`:''}</header>
+      ${lis.length?`<ul>${lis.map(i=>`<li>${blFmt(i.t)}</li>`).join('')}</ul>`:''}
+      ${rows.length?`<div class="bltab">${rows.map(r=>`<div class="blrow" data-act="blrow"><span>${blFmt(r.a)}</span><b>${blFmt(r.b)}</b></div>`).join('')}</div>`:''}
+      ${w.map(i=>`<p class="blwarn"><b>Aufpassen:</b> ${blFmt(i.t)}</p>`).join('')}</section>`};
+  return `<div class="blatt" id="blatt"><div class="blhead"><div><h1>${esc(b.titel||'Übersichtsblatt')}</h1>${b.auszug?`<p class="hint">${esc(b.auszug)}</p>`:''}</div>
+    <div class="row">${hasRows?`<button class="btn" type="button" data-act="blhide">Lösungen verdecken</button>`:''}<button class="btn ghost" type="button" data-act="blprint">Drucken</button></div></div>
+    <nav class="chips blnav" aria-label="Abschnitte">${secs.map((x,i)=>`<a class="chip" href="#bl-${i}" data-act="blgo" data-i="${i}">${blFmt(x.ti)}</a>`).join('')}</nav>
+    ${secs.map(sec).join('')}</div>`}
 function viewLStart(t){
   const nx=naechstes(t.id),ths=themenOf(t.id),T='#/test/'+encodeURIComponent(t.id),due=dueOf(t.id).length,fe=wrongOf(t.id).length,fr=fragenOf(t.id).length,ls=myLs(t.id),last=ls.sim[ls.sim.length-1];
   const quick=[due&&[`${due} ${due===1?'Karte':'Karten'} fällig`,T+'/ueben/karten'],fe&&[`${fe} ${fe===1?'Fehler':'Fehler'} ausbessern`,T+'/ueben/quiz/fehler'],fr>=3&&[last?`Letzte Simulation: Note ${last.note}`:'Testsimulation',T+'/sim'],(()=>{const G=spOf(t.id);if(!G.length)return null;const g=G.find(x=>!spRec(t.id,x.id))||G[Math.floor(Date.now()/864e5)%G.length];return ['Spiel: '+(g.titel||SPIELE[D(g).art]),T+'/ueben/spiel/'+encodeURIComponent(g.id)]})()].filter(Boolean).slice(0,4);
@@ -875,6 +902,7 @@ function viewLStart(t){
       :`<div class="nextc"><span class="nxt"><small>Als Nächstes</small><b>${empty?'Noch keine Lerninhalte':'Alles erledigt'}</b></span></div>`}
     ${cookHtml(t.id)}
   </div>
+  ${blattCard(t)}
   ${setRow(t)}
   ${quick.length?`<div class="quick">${quick.map(([l,h])=>`<a href="${esc(h)}">${esc(l)}</a>`).join('')}</div>`:''}
   ${ths.length?`<h2 class="lh2">Themen</h2><div class="thgrid">${ths.map(th=>thCard(t,th)).join('')}</div>`:''}
@@ -1382,7 +1410,7 @@ function viewUeben(t,a1,a2){
   const K=inhOf(t.id,'karte'),due=dueOf(t.id).length,neu=newOf(t.id).length,F=fragenOf(t.id),fe=wrongOf(t.id).length,ths=themenOf(t.id).filter(th=>fragenOf(t.id,th.id).length),qz=quizzesOf(t.id).filter(q=>validQs(q).length);
   const main=due||(!F.length)?'karten':'mix';
   const setH=setRow(t);
-  return `${setH}${K.length?`<div class="card ucard">${artSvg('karten')}<div><h3>Karteikarten</h3><p class="hint">${K.length} Karten · ${[due&&due+' fällig',neu&&neu+' neu'].filter(Boolean).join(' · ')||'nichts fällig'}</p></div><a class="btn${main==='karten'?' hl':''}" href="${T}/ueben/karten">${due?'Wiederholen':neu?'Neue Karten lernen':'Alle Karten üben'}</a></div>`:''}
+  return `${blattCard(t)}${setH}${K.length?`<div class="card ucard">${artSvg('karten')}<div><h3>Karteikarten</h3><p class="hint">${K.length} Karten · ${[due&&due+' fällig',neu&&neu+' neu'].filter(Boolean).join(' · ')||'nichts fällig'}</p></div><a class="btn${main==='karten'?' hl':''}" href="${T}/ueben/karten">${due?'Wiederholen':neu?'Neue Karten lernen':'Alle Karten üben'}</a></div>`:''}
   ${F.length?`<div class="card ucard">${artSvg('quiz')}<div><h3>Quiz</h3><p class="hint">${F.length} Fragen</p></div><div class="row" style="margin-top:0"><a class="btn${main==='mix'?' hl':''}" href="${T}/ueben/quiz/mix">Gemischt</a>${fe?`<a class="btn ghost" href="${T}/ueben/quiz/fehler">Nur Fehler (${fe})</a>`:''}</div>
     ${ths.length>1?`<div class="chips" aria-label="Nach Thema">${ths.map(th=>`<a class="chip" href="${T}/ueben/quiz/thema:${encodeURIComponent(th.id)}"><i class="dot" style="background:${thCol(th.id)}"></i>${esc(th.titel)}</a>`).join('')}</div>`:''}
     ${qz.length?`<p class="hint">Quiz: ${qz.map(q=>`<a href="${T}/ueben/quiz/alt:${encodeURIComponent(q.id)}">${esc(q.title)}</a>`).join(' · ')}</p>`:''}</div>`:''}
@@ -2096,7 +2124,7 @@ const serQ=qs=>validQs({questions:qs}).map(q=>[q.q,...q.a.map((t,i)=>(i===q.c?'+
 
 /* Lerninhalte: Import aus JSON und Liste im Dashboard */
 const ID_RE=/^[a-z0-9][a-z0-9_.-]{0,119}$/;
-const TYPEN=['lektion','aussage','frage','karte','video','spiel'];
+const TYPEN=['lektion','aussage','frage','karte','video','spiel','blatt'];
 function lernRows(j,tid){
   if(!j||typeof j!=='object'||Array.isArray(j))return {err:'Erwartet wird {"themen":[…],"inhalte":[…]}.'};
   const th=Array.isArray(j.themen)?j.themen:[],ih=Array.isArray(j.inhalte)?j.inhalte:[],themen=[],inhalte=[],known=new Set(S.themen.filter(x=>x.test_id===tid).map(x=>x.id)),seen=new Set();
@@ -2110,7 +2138,7 @@ function lernRows(j,tid){
     const id=String(x&&x.id||''),typ=String(x&&x.typ||'');
     if(!ID_RE.test(id))return {err:`Inhalt ${i+1}: ungültige id (a bis z, 0 bis 9, Punkt, Minus, Unterstrich).`};
     if(seen.has(id))return {err:`Die id ${id} kommt doppelt vor.`};seen.add(id);
-    if(!TYPEN.includes(typ))return {err:`${id}: typ muss lektion, aussage, frage, karte, video oder spiel sein.`};
+    if(!TYPEN.includes(typ))return {err:`${id}: typ muss lektion, aussage, frage, karte, video, spiel oder blatt sein.`};
     const thema=x.thema?String(x.thema):'';if(thema&&!known.has(thema))return {err:`${id}: Das Thema ${thema} gibt es nicht.`};
     const o=S.inhalte.find(y=>y.id===id);if(o&&o.test_id!==tid)return {err:`Die id ${id} gehört schon zu einem anderen Test.`};
     const text=String(x.text||'').trim();if(!text)return {err:`${id}: text fehlt.`};
@@ -2289,6 +2317,10 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
   if(['nstar','ndel','ncopy','nedit','nabbr','ncopyall','nki','noteref','kinote'].includes(a)){noteAct(a,b);return}
+  if(a==='blhide'){const bl=$('blatt');if(bl){const on=bl.classList.toggle('verdeckt');b.textContent=on?'Lösungen zeigen':'Lösungen verdecken';bl.querySelectorAll('.blrow.auf').forEach(r=>r.classList.remove('auf'))}return}
+  if(a==='blrow'){if($('blatt')&&$('blatt').classList.contains('verdeckt'))b.classList.toggle('auf');return}
+  if(a==='blprint'){window.print();return}
+  if(a==='blgo'){e.preventDefault();const el=$('bl-'+b.dataset.i);if(el)el.scrollIntoView({behavior:P.motion?'smooth':'auto',block:'start'});return}
   if(['shflip','shq','shlike','shmerk','shkom','shzu','shki','shteil','shkdel','shton'].includes(a)){shAct(a,b);return}
   if(a==='atab'){S.authTab=id;renderAuth()}
   else if(a==='logout'){api.signOut().catch(()=>{});S.session=null;S.abos=[];S.fort=[];S.fortZ=null;S.authTab='login';S.q=null;S.newPost=false;S.replyTo=null;S.filter='Alle';S.renaming=null;S.ki={};S.kiBusy=false;S.progress=[];S.lern=[];S.sim=null;S.sp=null;S.kz=null;S.pq=null;S.askRef=null;stopSim();document.body.classList.remove('lock');location.hash='';start()}

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 const [file, flag, testId] = process.argv.slice(2);
 if (!file) { console.error('Aufruf: node tests/check.mjs tests/<name>.json [--sql <test-uuid>]'); process.exit(1); }
 const j = JSON.parse(readFileSync(file, 'utf8'));
-const ID = /^[a-z0-9][a-z0-9_.-]{0,119}$/, TYPEN = ['lektion', 'aussage', 'frage', 'karte', 'video', 'spiel'], SPIELE = ['paare', 'sortieren', 'gleichung', 'atom', 'blitz', 'tippen'];
+const ID = /^[a-z0-9][a-z0-9_.-]{0,119}$/, TYPEN = ['lektion', 'aussage', 'frage', 'karte', 'video', 'spiel', 'blatt'], SPIELE = ['paare', 'sortieren', 'gleichung', 'atom', 'blitz', 'tippen'];
 const fehler = [], ohneQuelle = [], ids = new Set();
 // Spiel "gleichung": prüft, ob die angegebene Lösung die Atome links und rechts ausgleicht.
 function atome(f) { const st = [{}], re = /([A-Z][a-z]?)(\d*)|(\()|(\))(\d*)/g; let m; while ((m = re.exec(f))) { if (m[1]) { const x = st[st.length - 1]; x[m[1]] = (x[m[1]] || 0) + (+m[2] || 1); } else if (m[3]) st.push({}); else if (m[4]) { const x = st.pop(), k = +m[5] || 1, p = st[st.length - 1]; for (const e in x) p[e] = (p[e] || 0) + x[e] * k; } } return st[0]; }
