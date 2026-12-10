@@ -374,7 +374,7 @@ function testRow(t){
 function viewStart(v){
   const nm=String(S.settings.klasse||'').trim(),cal=calHtml(),t0=ymd(today()),anim=P.motion&&(!calDone||lastView!=='');calDone=true;
   const all=S.tests.slice().sort(byDate),ch=chips(all);
-  const up=all.filter(t=>String(t.date)>=t0&&on(t.subject)),past=all.filter(t=>String(t.date)<t0&&on(t.subject)).reverse();
+  const up=all.filter(t=>String(t.date)>=t0&&on(t.subject));
   const latest=S.posts.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).slice(0,3);
   v.innerHTML=`<section class="hero band"><div class="hin">
     ${String(S.settings.hinweis||'').trim()?`<p class="notice ttl"><b>Info</b><span>${linkify(String(S.settings.hinweis).trim())}</span></p>`:''}
@@ -382,7 +382,7 @@ function viewStart(v){
     <div class="ncol"><div class="next">${nextHtml()}</div>${danachHtml()}</div></div></section>
   <section class="band"><div class="wrap"><div class="sh"><div><h2>Anstehende Tests</h2></div></div>${ch}
     <ol class="tests">${up.length?up.map(testRow).join(''):`<li class="empty">${S.filter==='Alle'?(canUp()?'Noch kein Test.':'Noch kein Test eingetragen.'):`In ${esc(S.filter)} steht gerade kein Test an.`}</li>`}</ol>
-    ${P.past&&past.length?`<details><summary>Vergangene Tests (${past.length})</summary><ol class="tests">${past.map(testRow).join('')}</ol></details>`:''}</div></section>
+    ${all.some(t=>String(t.date)<t0)?`<p class="hint pasthint">Vergangene Tests findest du im Lernplan oben: mit ‹ zurückblättern und auf den Tag tippen.</p>`:''}</div></section>
   ${P.forum?`<section class="band"><div class="wrap"><div class="sh"><div><h2>Neu im Forum</h2></div><a class="btn" href="#/forum">Zum Forum</a></div>
     <div class="plist">${latest.length?latest.map(postCard).join(''):'<p class="empty">Noch keine Beiträge.</p>'}</div></div></section>`:''}`;
 }
@@ -421,7 +421,7 @@ function viewSettings(v){
   </div></div>
   ${pushGrp()}
   <div class="sgrp"><h3>Klasse</h3><div class="scard"><label class="srow tgl"><span>Meinen Fortschritt der Klasse zeigen</span><input type="checkbox" data-fortz="1"${fortZeigen()?' checked':''}></label></div></div>
-  <div class="sgrp"><h3>Startseite</h3><div class="scard">${tgl('past','Vergangene Tests zeigen')}${tgl('forum','„Neu im Forum“ zeigen')}</div></div>
+  <div class="sgrp"><h3>Startseite</h3><div class="scard">${tgl('forum','„Neu im Forum“ zeigen')}</div></div>
   <div class="row"><button class="lnk" type="button" data-act="prefreset">Darstellung zurücksetzen</button></div>
   </div></section>`;
 }
