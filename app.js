@@ -495,7 +495,7 @@ const allFragen=()=>S.tests.reduce((a,t)=>a.concat(fragenOf(t.id)),[]);
 function lessonsOf(tid,th){const ths=themenOf(tid).map(x=>x.id),ti=id=>{const i=ths.indexOf(id);return i<0?999:i};return inhOf(tid,'lektion',th).sort((a,b)=>ti(a.thema_id)-ti(b.thema_id)||ord(a,b))}
 
 /* Lernstand */
-const LS0=()=>({v:1,lektionen:{},erkl:{},karten:{},fragen:{},sim:[],tage:[],spiele:{}});
+const LS0=()=>({v:1,lektionen:{},erkl:{},karten:{},fragen:{},sim:[],tage:[],spiele:{},blatt:{}});
 function mergeLs(d){const o=LS0();d=d&&typeof d==='object'?d:{};for(const k in d)if(!has(o,k))o[k]=d[k];for(const k in o){const v=d[k];if(v!=null&&Array.isArray(v)===Array.isArray(o[k])&&typeof v===typeof o[k])o[k]=v}return o}
 function lsOf(tid,uid){const r=S.lern.find(x=>x.test_id===tid&&x.user_id===uid);return mergeLs(r&&r.daten)}
 function myLs(tid){let r=S.lern.find(x=>x.test_id===tid&&x.user_id===S.me.id);if(!r){r={test_id:tid,user_id:S.me.id,daten:{}};S.lern.push(r)}if(!r._m){r.daten=mergeLs(r.daten);r._m=1}return r.daten}
@@ -515,7 +515,7 @@ async function lsFlush(tid){
 }
 function lsMerge(a,b){
   const o=mergeLs(b),neuer=(x,y)=>String((x&&x.at)||'')>String((y&&y.at)||'');
-  for(const k of ['lektionen','erkl','karten','fragen']){const A=a[k]||{};for(const id in A){if(!has(o[k],id)||neuer(A[id],o[k][id]))o[k][id]=A[id]}}
+  for(const k of ['lektionen','erkl','karten','fragen','blatt']){const A=a[k]||{};for(const id in A){if(!has(o[k],id)||neuer(A[id],o[k][id]))o[k][id]=A[id]}}
   const A=a.spiele||{};for(const id in A){const x=A[id],y=o.spiele[id];if(!y){o.spiele[id]=x;continue}
     o.spiele[id]=Object.assign({},neuer(x,y)?x:y,{best:Math.max(x.best||0,y.best||0),n:Math.max(x.n||0,y.n||0)})}
   o.tage=[...new Set((a.tage||[]).concat(o.tage||[]))].sort().slice(-400);
@@ -853,7 +853,7 @@ function viewTest(v,id,tab,a1,a2){
   else if(tab==='stelle')body=viewStelle(t,a1);
   else if(tab==='klasse')body=viewKlasse(t);
   else if(tab==='notizen')body=viewNotizen(t,a1);
-  else if(tab==='blatt')body=viewBlatt(t);
+  else if(tab==='blatt')body=viewBlatt(t,a1);
   else body=viewLStart(t);
   v.innerHTML=(tab==='lektion'||tab==='notizen'||tab==='blatt'||(tab==='ueben'&&a1)||(tab==='themen'&&a1)?`<section class="lhead slim"><div class="wrap narrow">${lnav(id,cur)}</div></section>`:head)+`<section class="band lbody"><div class="wrap narrow">${body}</div></section>`;
   if(tab==='ueben'&&a1==='quiz'&&String(a2||'').startsWith('alt:')){renderQuizSel();renderPlayer()}
@@ -867,32 +867,78 @@ function thCard(t,th){
   const pr=thProg(t.id,th.id),c=thCol(th.id),due=dueOf(t.id,th.id).length;
   return `<a class="thc" href="#/test/${encodeURIComponent(t.id)}/themen/${encodeURIComponent(th.id)}" style="--c:${c}">${ring(pr.pct,c)}<span class="thci"><b>${esc(th.titel)}</b><span>${pr.lessons?`${pr.lDone} von ${pr.lessons} Lektionen`:pr.total?pr.pct+' %':'noch leer'}${due?` · ${due} Karten fällig`:''}</span></span><span class="thcp">${pr.pct} %</span></a>`;
 }
-/* ---------- Übersichtsblatt: was sicher kommt (Inhalt typ "blatt", einfache Auszeichnung im Text) ---------- */
-// "# Titel | immer|oft|selten|info | Hinweis" beginnt einen Abschnitt, "- " Punkt, "= Aufgabe => Lösung" Zeile, "! " typischer Fehler, **fett**.
+/* ---------- Übersichtsblatt als Pinnwand mit Notizzetteln (Inhalt typ "blatt") ---------- */
+// "# Titel | immer|oft|selten|info | Hinweis" Abschnitt, "- " Merkzettel, "= Frage => Antwort" Zettel zum Umdrehen, "! " Achtung-Zettel, **fett**.
 const blattOf=tid=>inhOf(tid,'blatt')[0]||null;
-const BL_LV={immer:'Kommt sicher',oft:'Kommt oft',selten:'Kam schon',info:'Wichtig'};
+const BL_LV={immer:'Kommt sicher',oft:'Kommt oft',selten:'Kam schon',info:'Gut zu wissen'};
+const blKey=(ti,t)=>{let h=0;const x=ti+'|'+t;for(let i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))|0;return 'b'+(h>>>0).toString(36)};
 function blattParse(text){const secs=[];let cur=null;
   for(const raw of String(text||'').split('\n')){const l=raw.trim();if(!l)continue;
     if(l.startsWith('# ')){const [ti,lv,info]=l.slice(2).split('|').map(x=>x.trim());cur={ti,lv:BL_LV[lv]?lv:'info',info:info||'',it:[]};secs.push(cur);continue}
     if(!cur){cur={ti:'',lv:'info',info:'',it:[]};secs.push(cur)}
-    if(l.startsWith('= ')){const [a,b]=l.slice(2).split('=>');cur.it.push({k:'row',a:(a||'').trim(),b:(b||'').trim()})}
-    else if(l.startsWith('! '))cur.it.push({k:'warn',t:l.slice(2)});
-    else cur.it.push({k:'li',t:l.replace(/^-\s*/,'')})}
+    let it;
+    if(l.startsWith('= ')){const k=l.indexOf('=>');it=k<0?{k:'merk',t:l.slice(2)}:{k:'row',a:l.slice(2,k).trim(),b:l.slice(k+2).trim()}}
+    else if(l.startsWith('! '))it={k:'warn',t:l.slice(2)};
+    else it={k:'merk',t:l.replace(/^-\s*/,'')};
+    it.id=blKey(cur.ti,it.a||it.t);cur.it.push(it)}
   return secs}
 const blFmt=s=>chem(esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'));
-function blattCard(t){const b=blattOf(t.id);if(!b)return '';const n=blattParse(b.text).filter(x=>x.lv==='immer').length;
-  return `<a class="card blcard" href="#/test/${encodeURIComponent(t.id)}/blatt"><span class="blic" aria-hidden="true">★</span><span><b>${esc(b.titel||'Übersichtsblatt')}</b><small>${n?`${n} Aufgaben kommen sicher · `:''}alles auf einer Seite</small></span><span class="btn hl">Öffnen →</span></a>`}
-function viewBlatt(t){const b=blattOf(t.id);if(!b)return '<p class="empty">Für diesen Test gibt es noch kein Übersichtsblatt.</p>';
-  const secs=blattParse(b.text),hasRows=secs.some(x=>x.it.some(i=>i.k==='row'));
-  const sec=(x,i)=>{const lis=x.it.filter(i=>i.k==='li'),rows=x.it.filter(i=>i.k==='row'),w=x.it.filter(i=>i.k==='warn');
-    return `<section class="blsec lv-${x.lv}" id="bl-${i}"><header><span class="bllv">${BL_LV[x.lv]}</span><h2>${blFmt(x.ti)}</h2>${x.info?`<small>${blFmt(x.info)}</small>`:''}</header>
-      ${lis.length?`<ul>${lis.map(i=>`<li>${blFmt(i.t)}</li>`).join('')}</ul>`:''}
-      ${rows.length?`<div class="bltab">${rows.map(r=>`<div class="blrow" data-act="blrow"><span>${blFmt(r.a)}</span><b>${blFmt(r.b)}</b></div>`).join('')}</div>`:''}
-      ${w.map(i=>`<p class="blwarn"><b>Aufpassen:</b> ${blFmt(i.t)}</p>`).join('')}</section>`};
-  return `<div class="blatt" id="blatt"><div class="blhead"><div><h1>${esc(b.titel||'Übersichtsblatt')}</h1>${b.auszug?`<p class="hint">${esc(b.auszug)}</p>`:''}</div>
-    <div class="row">${hasRows?`<button class="btn" type="button" data-act="blhide">Lösungen verdecken</button>`:''}<button class="btn ghost" type="button" data-act="blprint">Drucken</button></div></div>
-    <nav class="chips blnav" aria-label="Abschnitte">${secs.map((x,i)=>`<a class="chip" href="#bl-${i}" data-act="blgo" data-i="${i}">${blFmt(x.ti)}</a>`).join('')}</nav>
-    ${secs.map(sec).join('')}</div>`}
+const blDone=(tid,id)=>!!((myLs(tid).blatt||{})[id]||{}).ok;
+function blSet(tid,id,ok){const ls=myLs(tid);ls.blatt=ls.blatt||{};ls.blatt[id]={ok:ok?1:0,at:new Date().toISOString()};saveLs(tid)}
+function blStats(tid,secs){const all=secs.flatMap(x=>x.it.filter(i=>i.k!=='warn'));return {n:all.length,ok:all.filter(i=>blDone(tid,i.id)).length}}
+function blattCard(t){const b=blattOf(t.id);if(!b)return '';const secs=blattParse(b.text),st=blStats(t.id,secs),pc=st.n?Math.round(st.ok/st.n*100):0;
+  return `<a class="blcard" href="#/test/${encodeURIComponent(t.id)}/blatt"><span class="blmini" aria-hidden="true"><i></i><i></i><i></i></span><span class="bltx"><b>Spickzettel-Pinnwand</b><small>Das kommt sicher · ${st.ok} von ${st.n} Zetteln kannst du</small><span class="blbar"><i style="width:${pc}%"></i></span></span><span class="blgo">→</span></a>`}
+function blNote(tid,it,i){const done=blDone(tid,it.id),rot=[-2.2,1.6,-1,2.4,-1.8,1.1,-.6,2][i%8],col=['ge','ro','mi','bl','or','li'][i%6];
+  if(it.k==='warn')return `<div class="zet warn" style="--r:${rot}deg"><span class="ztag">Achtung!</span><p>${blFmt(it.t)}</p></div>`;
+  if(it.k==='merk')return `<div class="zet merk c-${col}${done?' ok':''}" style="--r:${rot}deg"><span class="ztag">Merke</span><p>${blFmt(it.t)}</p><button class="zok" type="button" data-act="blok" data-id="${it.id}" aria-pressed="${done}">${done?'✓ Kann ich':'Kann ich'}</button></div>`;
+  return `<div class="zet flip c-${col}${done?' ok':''}" style="--r:${rot}deg" data-act="blflip" role="button" tabindex="0" aria-label="Zettel umdrehen"><div class="zin">
+    <div class="zf"><span class="ztag">?</span><p>${blFmt(it.a)}</p><small>Tippen zum Umdrehen</small></div>
+    <div class="zb"><p>${blFmt(it.b)}</p><button class="zok" type="button" data-act="blok" data-id="${it.id}" aria-pressed="${done}">${done?'✓ Kann ich':'Kann ich'}</button></div></div></div>`}
+function viewBlatt(t,filt){const b=blattOf(t.id);if(!b)return '<p class="empty">Für diesen Test gibt es noch kein Übersichtsblatt.</p>';
+  const secs=blattParse(b.text),st=blStats(t.id,secs),pc=st.n?Math.round(st.ok/st.n*100):0,T='#/test/'+encodeURIComponent(t.id)+'/blatt';
+  const f=filt==='sicher'?'sicher':filt==='offen'?'offen':'alle';
+  const show=secs.map((x,si)=>({...x,si,it:f==='offen'?x.it.filter(i=>i.k==='warn'||!blDone(t.id,i.id)):x.it})).filter(x=>(f!=='sicher'||x.lv==='immer'||x.lv==='info')&&x.it.some(i=>i.k!=='warn'));
+  const rows=secs.flatMap(x=>x.it.filter(i=>i.k==='row')).length;
+  return `<div class="blatt pin" id="blatt">
+    <div class="blhead"><div><h1>Spickzettel-Pinnwand</h1><p class="hint">Aus seinen alten Tests: Rot kam in jedem Test, Orange oft. Antippen dreht den Zettel um.</p></div>
+      <div class="blprog"><b>${st.ok}<small>/${st.n}</small></b><span>Zettel kannst du</span><span class="blbar"><i style="width:${pc}%"></i></span></div></div>
+    <div class="blact"><button class="btn hl" type="button" data-act="blquiz" data-v="offen">Abfragen${st.n-st.ok?` (${st.n-st.ok} offen)`:''}</button><button class="btn" type="button" data-act="blquiz" data-v="sicher">Nur „Kommt sicher“</button><button class="btn ghost" type="button" data-act="blprint">Drucken</button></div>
+    <nav class="chips blnav" aria-label="Filter"><a class="chip${f==='alle'?' on':''}" href="${T}">Alle</a><a class="chip${f==='sicher'?' on':''}" href="${T}/sicher">Kommt sicher</a><a class="chip${f==='offen'?' on':''}" href="${T}/offen">Noch nicht gekonnt</a>
+      ${secs.map((x,i)=>`<a class="chip lvc-${x.lv}" href="#bl-${i}" data-act="blgo" data-i="${i}">${blFmt(x.ti)}</a>`).join('')}</nav>
+    ${show.length?show.map(x=>{const s2=blStats(t.id,[x]);return `<section class="blsec lv-${x.lv}" id="bl-${x.si}"><header><span class="tape">${BL_LV[x.lv]}</span><h2>${blFmt(x.ti)}</h2><small>${blFmt(x.info)}${s2.n?` · ${s2.ok}/${s2.n} ✓`:''}</small></header>
+      <div class="zets">${x.it.map((it,i)=>blNote(t.id,it,i+x.si*3)).join('')}</div></section>`}).join(''):`<p class="empty">Alles gekonnt. Stark! <a href="${T}">Alle Zettel zeigen</a></p>`}
+    ${rows?'':''}</div>`}
+/* Abfragen: ein großer Zettel nach dem anderen */
+function blQuiz(tid,mode){const b=blattOf(tid);if(!b)return;const secs=blattParse(b.text);
+  let it=secs.filter(x=>mode!=='sicher'||x.lv==='immer').flatMap(x=>x.it.filter(i=>i.k==='row').map(i=>({...i,lv:x.lv,ti:x.ti})));
+  if(mode==='offen'){const o=it.filter(i=>!blDone(tid,i.id));if(o.length)it=o}
+  it=shuffle(it).sort((a,b)=>(a.lv==='immer'?0:1)-(b.lv==='immer'?0:1));
+  S.blq={tid,q:it,i:0,flip:false,ok:0,n:it.length,wrong:[]};blQPaint()}
+function blQPaint(){let o=$('blq');const Q=S.blq;if(!Q){if(o)o.remove();document.body.classList.remove('blq-on');return}
+  if(!o){o=document.createElement('div');o.id='blq';o.className='blq';o.setAttribute('role','dialog');o.setAttribute('aria-label','Abfragen');document.body.appendChild(o);document.body.classList.add('blq-on')}
+  const it=Q.q[Q.i];
+  if(!it){o.innerHTML=`<div class="blqbox"><div class="zet big c-mi" style="--r:-1deg"><div class="zin"><div class="zf"><span class="ztag">Fertig!</span><p><b>${Q.ok} von ${Q.n}</b> beim ersten Mal gewusst.</p>${Q.wrong.length?`<small>Nochmal anschauen: ${Q.wrong.slice(0,6).map(w=>blFmt(w)).join(' · ')}</small>`:'<small>Alles gewusst. Ab zum Test!</small>'}</div></div></div>
+    <div class="row blqbtn"><button class="btn hl" type="button" data-act="blqagain">Nochmal</button><button class="btn ghost" type="button" data-act="blqzu">Schließen</button></div></div>`;return}
+  const done=Q.i,pc=Math.round(done/Math.max(1,Q.q.length)*100);
+  o.innerHTML=`<div class="blqbox"><div class="blqtop"><button class="btn sm ghost" type="button" data-act="blqzu" aria-label="Schließen">✕</button><span class="blbar"><i style="width:${pc}%"></i></span><small>${Q.i+1}/${Q.q.length}</small></div>
+    <p class="blqsec"><span class="tape lvt-${it.lv}">${BL_LV[it.lv]}</span> ${blFmt(it.ti)}</p>
+    <div class="zet big flip c-${['ge','ro','mi','bl','or','li'][Q.i%6]}${Q.flip?' on':''}" style="--r:${Q.i%2?1.2:-1.2}deg" data-act="blqflip" role="button" tabindex="0"><div class="zin">
+      <div class="zf"><span class="ztag">?</span><p>${blFmt(it.a)}</p><small>Tippen zum Umdrehen</small></div><div class="zb"><p>${blFmt(it.b)}</p></div></div></div>
+    <div class="row blqbtn">${Q.flip?`<button class="btn" type="button" data-act="blqno">Nochmal</button><button class="btn hl" type="button" data-act="blqyes">Gewusst ✓</button>`:`<button class="btn hl" type="button" data-act="blqflip">Umdrehen</button>`}</div></div>`}
+function blAct(a,b,e){const Q=S.blq;
+  if(a==='blflip'){if(e.target.closest('.zok'))return;b.classList.toggle('on');return}
+  if(a==='blok'){e.stopPropagation();const tid=(location.hash.match(/#\/test\/([^/]+)/)||[])[1];if(!tid)return;const t=decodeURIComponent(tid),now=!blDone(t,b.dataset.id);blSet(t,b.dataset.id,now);
+    const z=b.closest('.zet');z.classList.toggle('ok',now);b.textContent=now?'✓ Kann ich':'Kann ich';b.setAttribute('aria-pressed',now);if(now&&P.motion){z.classList.add('stamp');setTimeout(()=>z.classList.remove('stamp'),500)}
+    const bl=$('blatt');if(bl){const T=S.tests.find(x=>x.id===t),secs=blattParse(blattOf(t).text),st=blStats(t,secs),pr=bl.querySelector('.blprog');if(pr){pr.querySelector('b').innerHTML=`${st.ok}<small>/${st.n}</small>`;pr.querySelector('.blbar i').style.width=Math.round(st.ok/st.n*100)+'%'}}return}
+  if(a==='blquiz'){const tid=decodeURIComponent((location.hash.match(/#\/test\/([^/]+)/)||[])[1]||'');blQuiz(tid,b.dataset.v);return}
+  if(a==='blqflip'){if(Q){Q.flip=!Q.flip;blQPaint()}return}
+  if(a==='blqyes'||a==='blqno'){if(!Q)return;const it=Q.q[Q.i];
+    if(a==='blqyes'){if(!it.again)Q.ok++;blSet(Q.tid,it.id,true)}
+    else{if(!it.again){Q.wrong.push(it.a)}blSet(Q.tid,it.id,false);const c={...it,again:1},at=Math.min(Q.q.length,Q.i+4);Q.q.splice(at,0,c)}
+    Q.i++;Q.flip=false;blQPaint();return}
+  if(a==='blqagain'){if(Q)blQuiz(Q.tid,'offen');return}
+  if(a==='blqzu'){S.blq=null;blQPaint();route();return}
+}
 function viewLStart(t){
   const nx=naechstes(t.id),ths=themenOf(t.id),T='#/test/'+encodeURIComponent(t.id),due=dueOf(t.id).length,fe=wrongOf(t.id).length,fr=fragenOf(t.id).length,ls=myLs(t.id),last=ls.sim[ls.sim.length-1];
   const quick=[due&&[`${due} ${due===1?'Karte':'Karten'} fällig`,T+'/ueben/karten'],fe&&[`${fe} ${fe===1?'Fehler':'Fehler'} ausbessern`,T+'/ueben/quiz/fehler'],fr>=3&&[last?`Letzte Simulation: Note ${last.note}`:'Testsimulation',T+'/sim'],(()=>{const G=spOf(t.id);if(!G.length)return null;const g=G.find(x=>!spRec(t.id,x.id))||G[Math.floor(Date.now()/864e5)%G.length];return ['Spiel: '+(g.titel||SPIELE[D(g).art]),T+'/ueben/spiel/'+encodeURIComponent(g.id)]})()].filter(Boolean).slice(0,4);
@@ -2317,8 +2363,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,id=b.dataset.id;
   if(['nstar','ndel','ncopy','nedit','nabbr','ncopyall','nki','noteref','kinote'].includes(a)){noteAct(a,b);return}
-  if(a==='blhide'){const bl=$('blatt');if(bl){const on=bl.classList.toggle('verdeckt');b.textContent=on?'Lösungen zeigen':'Lösungen verdecken';bl.querySelectorAll('.blrow.auf').forEach(r=>r.classList.remove('auf'))}return}
-  if(a==='blrow'){if($('blatt')&&$('blatt').classList.contains('verdeckt'))b.classList.toggle('auf');return}
+  if(['blflip','blok','blquiz','blqflip','blqyes','blqno','blqagain','blqzu','blprint','blgo'].includes(a)&&a!=='blprint'&&a!=='blgo'){blAct(a,b,e);return}
   if(a==='blprint'){window.print();return}
   if(a==='blgo'){e.preventDefault();const el=$('bl-'+b.dataset.i);if(el)el.scrollIntoView({behavior:P.motion?'smooth':'auto',block:'start'});return}
   if(['shflip','shq','shlike','shmerk','shkom','shzu','shki','shteil','shkdel','shton'].includes(a)){shAct(a,b);return}
@@ -2412,7 +2457,8 @@ document.addEventListener('input',e=>{if(e.target.id==='kiFrage'&&e.target.close
 document.addEventListener('input',e=>{const lid=e.target.dataset&&e.target.dataset.erkl;if(!lid)return;const tid=e.target.dataset.test,v=e.target.value;clearTimeout(erT);erT=setTimeout(()=>{myLs(tid).erkl[lid]=v;saveLs(tid)},700)});
 document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.kith!=null){location.hash='#/ki/'+encodeURIComponent(d.kith)+(e.target.value?'/'+encodeURIComponent(e.target.value):'');return}if(d.pref)savePrefs({[d.pref]:e.target.checked});if(d.part)pushArt(d.part,e.target.checked);if(d.fortz)setFortZeigen(e.target.checked)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='kiFrage'&&e.target.closest('.kibar')){e.preventDefault();const f=$('fKi');if(f&&e.target.value.trim())f.requestSubmit();return}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('sheet');if(d&&!d.hidden)d.hidden=true;document.querySelectorAll('.bpan:not([hidden]),.pdrop:not([hidden])').forEach(x=>x.hidden=true)}});
+window.addEventListener('hashchange',()=>{if(S.blq){S.blq=null;blQPaint()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.blq){S.blq=null;blQPaint();return}const d=$('sheet');if(d&&!d.hidden)d.hidden=true;document.querySelectorAll('.bpan:not([hidden]),.pdrop:not([hidden])').forEach(x=>x.hidden=true)}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('qdet'))S.qOpen=e.target.open},true);
 document.addEventListener('reset',e=>{const f=e.target;if(f.id==='fQuiz')setTimeout(()=>{f.dataset.id='';const h=$('fQuizH');if(h)h.textContent='Quiz anlegen'},0)});
 document.addEventListener('submit',async e=>{

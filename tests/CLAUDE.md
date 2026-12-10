@@ -52,7 +52,7 @@ Pro Test gibt es eine Datei `tests/<test-kurzname>.json`. Sie ist die Quelle fü
 ```
 ### Übersichtsblatt (`typ: "blatt"`, ohne Thema, eines pro Test)
 Erscheint auf der Start-Seite und unter Üben als Karte, Seite `#/test/<id>/blatt`. Auszeichnung im `text`:
-`# Titel | immer|oft|selten|info | Hinweis` beginnt einen Abschnitt, `- ` Punkt, `= Aufgabe => Lösung` Zeile (lässt sich verdecken), `! ` typischer Fehler, `**fett**`. Formeln werden automatisch tiefgestellt.
+`# Titel | immer|oft|selten|info | Hinweis` beginnt einen Abschnitt, `- ` Merkzettel, `= Frage => Antwort` Zettel zum Umdrehen (auch im Abfrage-Modus), `! ` Achtung-Zettel, `**fett**`. Pro Zettel ein kurzer Fakt. Angezeigt als Pinnwand mit Notizzetteln, „Kann ich“ wird im Lernstand (`blatt`) gespeichert. Formeln werden automatisch tiefgestellt.
 
 ### Spiele (`typ: "spiel"`)
 Kleine Spiele zum Üben, `daten.art` bestimmt das Spiel. Erscheinen unter Üben, beim Thema und auf der Start-Seite.
