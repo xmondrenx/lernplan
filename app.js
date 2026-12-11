@@ -486,9 +486,9 @@ const addDays=n=>{const d=today();d.setDate(d.getDate()+n);return ymd(d)};
 const okQ=q=>Array.isArray(q.a)&&q.a.length>1&&Number.isInteger(q.c)&&q.c>=0&&q.c<q.a.length&&q.text;
 // Alle Fragen eines Tests: eigene Lerninhalte (typ frage) und Fragen aus den bestehenden Quiz.
 function fragenOf(tid,th){
-  const own=inhOf(tid,'frage').map(x=>{const d=D(x);return {id:x.id,test_id:tid,thema_id:x.thema_id||'',text:x.text,a:Array.isArray(d.antworten)?d.antworten.map(String):[],c:Number(d.richtig),x:String(d.erklaerung||''),lektion:String(d.lektion||''),quelle:x.quelle,auszug:x.auszug||'',herkunft:x.herkunft||'',version:x.version||1}});
+  const own=inhOf(tid,'frage').map(x=>{const d=D(x);return {id:x.id,test_id:tid,thema_id:x.thema_id||'',text:x.text,a:Array.isArray(d.antworten)?d.antworten.map(String):[],c:Number(d.richtig),x:String(d.erklaerung||''),lektion:String(d.lektion||''),stufe:[1,2,3,4].includes(+d.stufe)?+d.stufe:0,quelle:x.quelle,auszug:x.auszug||'',herkunft:x.herkunft||'',version:x.version||1}});
   const old=[];quizzesOf(tid).forEach(qz=>(Array.isArray(qz.questions)?qz.questions:[]).forEach((q,i)=>{if(!q)return;old.push({id:String(q.id||qz.id+'.'+i),test_id:tid,thema_id:String(q.thema||''),text:String(q.q||''),a:Array.isArray(q.a)?q.a.map(String):[],c:q.c,x:String(q.x||''),lektion:'',quelle:q.quelle||null,auszug:q.auszug||'',herkunft:q.herkunft||'',version:q.version||1,quiz:qz.id})}));
-  return own.concat(old).filter(q=>okQ(q)&&(!th||q.thema_id===th));
+  return own.concat(old).filter(q=>okQ(q)&&(!th||q.thema_id===th)).map(q=>{if(!q.stufe){q.stufe=autoStufe(q);q.auto=1}return q});
 }
 const allFragen=()=>S.tests.reduce((a,t)=>a.concat(fragenOf(t.id)),[]);
 // Lektionen in Lernpfad-Reihenfolge: erst nach Thema, dann nach Reihenfolge.
@@ -901,6 +901,7 @@ function viewLStart(t){
     ${cookHtml(t.id)}
   </div>
   ${blattCard(t)}
+  ${bereitHtml(t,1)}
   ${setRow(t)}
   ${quick.length?`<div class="quick">${quick.map(([l,h])=>`<a href="${esc(h)}">${esc(l)}</a>`).join('')}</div>`:''}
   ${ths.length?`<h2 class="lh2">Themen</h2><div class="thgrid">${ths.map(th=>thCard(t,th)).join('')}</div>`:''}
@@ -1404,6 +1405,7 @@ function viewUeben(t,a1,a2){
   const T='#/test/'+encodeURIComponent(t.id);
   if(a1==='karten')return viewKarten(t,a2||'');
   if(a1==='quiz')return viewPQuiz(t,a2||'mix');
+  if(a1==='fragen')return viewFragen(t,a2);
   if(a1==='spiel')return viewSpiel(t,a2);
   const K=inhOf(t.id,'karte'),due=dueOf(t.id).length,neu=newOf(t.id).length,F=fragenOf(t.id),fe=wrongOf(t.id).length,ths=themenOf(t.id).filter(th=>fragenOf(t.id,th.id).length),qz=quizzesOf(t.id).filter(q=>validQs(q).length);
   const main=due||(!F.length)?'karten':'mix';
@@ -1412,6 +1414,7 @@ function viewUeben(t,a1,a2){
   ${F.length?`<div class="card ucard">${artSvg('quiz')}<div><h3>Quiz</h3><p class="hint">${F.length} Fragen</p></div><div class="row" style="margin-top:0"><a class="btn${main==='mix'?' hl':''}" href="${T}/ueben/quiz/mix">Gemischt</a>${fe?`<a class="btn ghost" href="${T}/ueben/quiz/fehler">Nur Fehler (${fe})</a>`:''}</div>
     ${ths.length>1?`<div class="chips" aria-label="Nach Thema">${ths.map(th=>`<a class="chip" href="${T}/ueben/quiz/thema:${encodeURIComponent(th.id)}"><i class="dot" style="background:${thCol(th.id)}"></i>${esc(th.titel)}</a>`).join('')}</div>`:''}
     ${qz.length?`<p class="hint">Quiz: ${qz.map(q=>`<a href="${T}/ueben/quiz/alt:${encodeURIComponent(q.id)}">${esc(q.title)}</a>`).join(' · ')}</p>`:''}</div>`:''}
+  ${F.length?`<div class="card ucard fcard">${artSvg('boss')}<div><h3>Fragen-Bereich</h3><p class="hint">Alle ${F.length} Fragen, filtern nach Leicht, Mittel, Schwer${fragenOf(t.id).some(q=>q.stufe===4)?' und Testniveau':''}</p></div><a class="btn" href="${T}/ueben/fragen">Öffnen</a></div>${bereitHtml(t,1)}`:''}
   ${F.length>=3?`<div class="card ucard mosim">${artSvg('blitz')}<div><h3>Testsimulation</h3><p class="hint">Bis 20 Fragen, 1 Minute pro Frage, mit Note</p></div><a class="btn" href="${T}/sim">Starten</a></div>`:''}
   ${spOf(t.id).length?`<h2 class="lh2">Spiele</h2>${spGruppen(t)}`:''}
   ${!K.length&&!F.length&&!spOf(t.id).length?'<p class="empty">Noch nichts zum Üben.</p>':''}`;
@@ -1463,12 +1466,45 @@ function poolFor(tid,mode){
   if(mode.startsWith('thema:'))return fragenOf(tid,decodeURIComponent(mode.slice(6)));
   return shuffle(fragenOf(tid).slice()).slice(0,10);
 }
+/* ---------- Fragen-Bereich: alle Fragen, Filter nach Schwierigkeit, Thema, Stand, Suche ---------- */
+const STUFE={1:'Leicht',2:'Mittel',3:'Schwer',4:'Testniveau'};
+// Ohne Angabe geschätzt: kurze Frage und kurze Antwort = leicht, lange = schwer.
+function autoStufe(q){const w=x=>String(x||'').trim().split(/\s+/).filter(Boolean).length,n=w(q.text)+2*w(q.a[q.c]);return n<=9?1:n>=20?3:2}
+const qStand=(ls,q)=>{const r=ls.fragen[q.id];return !r?'neu':r.ok?'richtig':'falsch'};
+function testBereit(tid){const F=fragenOf(tid).filter(q=>q.stufe===4);if(!F.length)return null;const ls=myLs(tid),ok=F.filter(q=>qStand(ls,q)==='richtig').length,pc=Math.round(ok/F.length*100);
+  return {n:F.length,ok,pc,txt:pc>=80?'Gut vorbereitet!':pc>=50?'Fast geschafft':ok?'Weiter üben':'Noch nicht geübt'}}
+function bereitHtml(t,klein){const R=testBereit(t.id);if(!R)return '';const T='#/test/'+encodeURIComponent(t.id);
+  return `<a class="card bereit${R.pc>=80?' gut':''}${klein?' klein':''}" href="${T}/ueben/fragen/s=4"><span class="brk" style="--p:${R.pc}"><b>${R.pc}<small>%</small></b></span><span class="brt"><small>Testniveau · kommt so im Test</small><b>${esc(R.txt)}</b><span>${R.ok} von ${R.n} Testfragen richtig${R.pc<80?' · ab 80 % bist du gut vorbereitet':''}</span></span><span class="blgo">→</span></a>`}
+function fParse(x){const o={s:0,th:'',st:'alle'};String(x||'').split('&').forEach(p=>{const [k,v]=p.split('=');if(k==='s')o.s=+v||0;if(k==='th')o.th=decodeURIComponent(v||'');if(k==='st'&&['neu','falsch','richtig'].includes(v))o.st=v});return o}
+const fStr=o=>[o.s?'s='+o.s:'',o.th?'th='+encodeURIComponent(o.th):'',o.st!=='alle'?'st='+o.st:''].filter(Boolean).join('&');
+function viewFragen(t,arg){
+  const T='#/test/'+encodeURIComponent(t.id),B=T+'/ueben/fragen/',f=fParse(arg),ls=myLs(t.id),ths=themenOf(t.id),all=fragenOf(t.id);
+  if(!all.length)return `<a class="back" href="${T}/ueben">← Üben</a><p class="empty">Noch keine Fragen.</p>`;
+  const base=all.filter(q=>(!f.th||q.thema_id===f.th)&&(f.st==='alle'||qStand(ls,q)===f.st));
+  const list=base.filter(q=>!f.s||q.stufe===f.s).sort((a,b)=>a.stufe-b.stufe);S.fsel={tid:t.id,ids:list.map(q=>q.id),title:f.s?STUFE[f.s]:'Ausgewählte Fragen'};
+  const lnk=o=>B+fStr({...f,...o});
+  const chip=(on,h,l,n,cls)=>`<a class="chip${on?' on':''}${cls?' '+cls:''}" href="${h}">${l}${n!=null?` <small>${n}</small>`:''}</a>`;
+  const nS=k=>base.filter(q=>q.stufe===k).length,nSt=k=>all.filter(q=>(!f.th||q.thema_id===f.th)&&(!f.s||q.stufe===f.s)&&(k==='alle'||qStand(ls,q)===k)).length;
+  const ico={neu:'',richtig:'<i class="fqi ok" title="Richtig">✓</i>',falsch:'<i class="fqi no" title="Falsch">✗</i>'};
+  return `<a class="back" href="${T}/ueben">← Üben</a>
+  <div class="fhead"><h1>Fragen</h1><p class="hint">${all.length} Fragen. Filtern, antippen und direkt beantworten.</p></div>
+  ${bereitHtml(t)}
+  <div class="ffil">
+    <div class="chips fchips" aria-label="Schwierigkeit">${chip(!f.s,lnk({s:0}),'Alle',base.length)}${[1,2,3].map(k=>chip(f.s===k,lnk({s:k}),STUFE[k],nS(k),'st'+k)).join('')}${nS(4)||f.s===4?chip(f.s===4,lnk({s:4}),'★ Testniveau',nS(4),'st4'):''}</div>
+    <div class="chips fchips" aria-label="Stand">${[['alle','Alle'],['neu','Noch nicht beantwortet'],['falsch','Falsch'],['richtig','Richtig']].map(([k,l])=>chip(f.st===k,lnk({st:k}),l,nSt(k))).join('')}</div>
+    <div class="frow">${ths.length>1?`<select id="fqTh" aria-label="Thema"><option value="">Alle Themen</option>${ths.map(th=>`<option value="${esc(th.id)}"${f.th===th.id?' selected':''}>${esc(th.titel)}</option>`).join('')}</select>`:''}<input id="fqQ" type="search" placeholder="Suchen …" aria-label="Fragen durchsuchen" autocomplete="off"></div>
+  </div>
+  <div class="fstart"><button class="btn hl" type="button" data-act="fquiz"${list.length?'':' disabled'}>Als Quiz starten (${Math.min(list.length,40)} ${list.length===1?'Frage':'Fragen'})</button><span class="hint" id="fqN">${list.length} ${list.length===1?'Frage':'Fragen'}</span></div>
+  <div class="flist" id="fqList">${list.length?list.map(q=>{const st=qStand(ls,q),pk=(S.fpk||{})[q.id],th=thOf(q.thema_id);
+    return `<details class="fq st${q.stufe}" data-q="${esc(q.id)}"${S.fopen===q.id?' open':''}><summary><span class="fst st${q.stufe}">${STUFE[q.stufe]}</span><span class="fqt">${fx(q.text)}${th?`<small>${esc(th.titel)}</small>`:''}</span>${ico[st]}</summary>${qBlock(q,pk!=null?pk:null,'fpick',t.id)}</details>`}).join(''):'<p class="empty">Keine Fragen mit diesem Filter.</p>'}</div>`;
+}
 function viewPQuiz(t,mode){
   const T='#/test/'+encodeURIComponent(t.id),back=`<a class="back" href="${T}/ueben">← Üben</a>`;
   if(mode.startsWith('alt:')){const id=decodeURIComponent(mode.slice(4));if(!S.q||S.q.id!==id)startQuiz(id);return `${back}<div class="player" id="player" aria-live="polite"></div>`}
   const key=t.id+'|'+mode;
+  if(mode==='bank'&&(!S.pq||S.pq.key!==key))return `${back}<p class="empty">Keine Auswahl. <a href="${T}/ueben/fragen">Zu den Fragen</a></p>`;
   if(!S.pq||S.pq.key!==key){const qs=mode==='fehler'?shuffle(poolFor(t.id,mode).slice()):mode.startsWith('thema:')?shuffle(poolFor(t.id,mode).slice()):poolFor(t.id,mode);S.pq={key,ids:qs.map(q=>q.id),i:0,picked:null,ok:0}}
-  const Q=S.pq,F=fragenOf(t.id),title=mode==='fehler'?'Nur Fehler':mode.startsWith('thema:')?((thOf(decodeURIComponent(mode.slice(6)))||{}).titel||'Thema'):'Gemischt';
+  const Q=S.pq,F=fragenOf(t.id),title=mode==='bank'?(S.pq.title||'Auswahl'):mode==='fehler'?'Nur Fehler':mode.startsWith('thema:')?((thOf(decodeURIComponent(mode.slice(6)))||{}).titel||'Thema'):'Gemischt';
   if(!Q.ids.length)return `${back}<p class="empty">${mode==='fehler'?'Keine Fehler. Stark!':'Keine Fragen.'}</p>`;
   if(Q.i>=Q.ids.length){const r=Q.ok/Q.ids.length;return `${back}<div class="card"><p class="subj">${esc(title)}</p><div class="score"><b>${Q.ok}</b><span>von ${Q.ids.length} richtig</span></div><div class="track"><i style="width:${Math.round(r*100)}%"></i></div><div class="row"><button class="btn hl" type="button" data-act="pqagain">Nochmal</button></div></div>`}
   const q=F.find(x=>x.id===Q.ids[Q.i]);if(!q){Q.i++;return viewPQuiz(t,mode)}
@@ -2142,6 +2178,7 @@ function lernRows(j,tid){
     const text=String(x.text||'').trim();if(!text)return {err:`${id}: text fehlt.`};
     const daten={};
     if(typ==='frage'){const a=Array.isArray(x.antworten)?x.antworten.map(String):[],c=Number(x.richtig);if(a.length<2||!Number.isInteger(c)||c<0||c>=a.length)return {err:`${id}: antworten (mindestens 2) und richtig (Zahl ab 0) prüfen.`};daten.antworten=a;daten.richtig=c;if(x.erklaerung)daten.erklaerung=String(x.erklaerung);if(x.lektion)daten.lektion=String(x.lektion)}
+    if(typ==='frage'&&x.stufe){const st={leicht:1,mittel:2,schwer:3,test:4}[x.stufe];if(!st)return {err:`${id}: stufe muss leicht, mittel, schwer oder test sein.`};daten.stufe=st}
     if(typ==='karte'){if(!String(x.rueckseite||'').trim())return {err:`${id}: rueckseite fehlt.`};daten.rueckseite=String(x.rueckseite)}
     if((typ==='lektion'||typ==='video')&&x.video)daten.video=String(x.video);
     if(typ==='spiel'){const dd=x.daten&&typeof x.daten==='object'?x.daten:{};if(!SPIELE[dd.art])return {err:`${id}: daten.art muss ${Object.keys(SPIELE).join(', ')} sein.`};if(JSON.stringify(dd).length>19000)return {err:`${id}: Spiel ist zu groß.`};Object.assign(daten,dd)}
@@ -2327,7 +2364,9 @@ document.addEventListener('click',e=>{
   else if(a==='lpick'){const lid=b.dataset.ctx,l=S.inhalte.find(x=>x.id===lid),q=l&&checkQs(l).find(x=>x.id===b.dataset.q);if(q){(S.lcheck[lid]=S.lcheck[lid]||{})[q.id]=+id;answer(l.test_id,q.id,+id===q.c);route()}}
   else if(a==='ppick'&&S.pq&&S.pq.picked==null){const tid=b.dataset.ctx,q=fragenOf(tid).find(x=>x.id===b.dataset.q);if(q){S.pq.picked=+id;if(+id===q.c)S.pq.ok++;answer(tid,q.id,+id===q.c);route();const n=$('nextBtn');if(n)n.focus({preventScroll:true})}}
   else if(a==='pqnext'&&S.pq){S.pq.i++;S.pq.picked=null;route()}
-  else if(a==='pqagain'){S.pq=null;route()}
+  else if(a==='pqagain'){if(S.pq&&/\|bank$/.test(S.pq.key)){Object.assign(S.pq,{ids:shuffle(S.pq.ids.slice()),i:0,ok:0,picked:null})}else S.pq=null;route()}
+  else if(a==='fquiz'&&S.fsel){const F=S.fsel,vis=[...document.querySelectorAll('#fqList .fq:not([hidden])')].map(d=>d.dataset.q);S.pq={key:F.tid+'|bank',ids:shuffle((vis.length?vis:F.ids).slice()).slice(0,40),i:0,picked:null,ok:0,title:F.title};location.hash='#/test/'+encodeURIComponent(F.tid)+'/ueben/quiz/bank'}
+  else if(a==='fpick'){const tid=b.dataset.ctx,q=fragenOf(tid).find(x=>x.id===b.dataset.q);if(q&&!(S.fpk&&S.fpk[q.id]!=null)){(S.fpk=S.fpk||{})[q.id]=+id;S.fopen=q.id;answer(tid,q.id,+id===q.c);route()}}
   else if(a==='spick'){const tid=b.dataset.ctx,q=fragenOf(tid).find(x=>x.id===b.dataset.q);if(q){S.spick[q.id]=+id;answer(tid,q.id,+id===q.c);route()}}
   else if(a==='kflip'&&S.kz){if(getSelection&&String(getSelection()).trim())return;S.kz.flip=!S.kz.flip;route()}
   else if(a==='kok'||a==='kno')rateCard(b.dataset.test,id,a==='kok');
@@ -2400,12 +2439,13 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matche
   const r=gl.getBoundingClientRect(),b=box.getBoundingClientRect(),pad=10;let dx=0;
   if(r.left<b.left+pad)dx=b.left+pad-r.left;else if(r.right>b.right-pad)dx=b.right-pad-r.right;gl.style.marginLeft=dx+'px'},true);
 document.addEventListener('click',e=>{if(!e.target.closest('details.bp.grp'))document.querySelectorAll('details.bp.grp[open]').forEach(x=>x.open=false)});
-document.addEventListener('input',e=>{const el=e.target;if(el.id==='noteQ'){const q=el.value.trim().toLowerCase();document.querySelectorAll('#noteList .note').forEach(n=>{n.hidden=!!q&&!n.textContent.toLowerCase().includes(q)});document.querySelectorAll('#noteList .ngrp').forEach(g=>{g.hidden=![...g.querySelectorAll('.note')].some(n=>!n.hidden)})}
+document.addEventListener('input',e=>{const el=e.target;if(el.id==='fqQ'){const q=el.value.trim().toLowerCase();let n=0;document.querySelectorAll('#fqList .fq').forEach(d=>{const h=!!q&&!d.textContent.toLowerCase().includes(q);d.hidden=h;if(!h)n++});const c=$('fqN');if(c)c.textContent=n+(n===1?' Frage':' Fragen');return}
+  if(el.id==='noteQ'){const q=el.value.trim().toLowerCase();document.querySelectorAll('#noteList .note').forEach(n=>{n.hidden=!!q&&!n.textContent.toLowerCase().includes(q)});document.querySelectorAll('#noteList .ngrp').forEach(g=>{g.hidden=![...g.querySelectorAll('.note')].some(n=>!n.hidden)})}
   else if(el.id==='noteIn'||(el.tagName==='TEXTAREA'&&el.closest('.nedit'))){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,320)+'px'}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.closest&&e.target.closest('#fNote,.nedit')){e.preventDefault();e.target.closest('form').requestSubmit()}});
 document.addEventListener('input',e=>{if(e.target.id==='kiFrage'&&e.target.closest('.kibar')){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'}});
 document.addEventListener('input',e=>{const lid=e.target.dataset&&e.target.dataset.erkl;if(!lid)return;const tid=e.target.dataset.test,v=e.target.value;clearTimeout(erT);erT=setTimeout(()=>{myLs(tid).erkl[lid]=v;saveLs(tid)},700)});
-document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.kith!=null){location.hash='#/ki/'+encodeURIComponent(d.kith)+(e.target.value?'/'+encodeURIComponent(e.target.value):'');return}if(d.pref)savePrefs({[d.pref]:e.target.checked});if(d.part)pushArt(d.part,e.target.checked);if(d.fortz)setFortZeigen(e.target.checked)});
+document.addEventListener('change',e=>{const d=e.target.dataset||{};if(e.target.id==='fqTh'){const m=location.hash.match(/^#\/test\/([^/]+)\/ueben\/fragen\/?(.*)$/);if(m){const f=fParse(m[2]);f.th=e.target.value;location.hash='#/test/'+m[1]+'/ueben/fragen/'+fStr(f)}return}if(d.kith!=null){location.hash='#/ki/'+encodeURIComponent(d.kith)+(e.target.value?'/'+encodeURIComponent(e.target.value):'');return}if(d.pref)savePrefs({[d.pref]:e.target.checked});if(d.part)pushArt(d.part,e.target.checked);if(d.fortz)setFortZeigen(e.target.checked)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='kiFrage'&&e.target.closest('.kibar')){e.preventDefault();const f=$('fKi');if(f&&e.target.value.trim())f.requestSubmit();return}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('sheet');if(d&&!d.hidden)d.hidden=true;document.querySelectorAll('.bpan:not([hidden]),.pdrop:not([hidden])').forEach(x=>x.hidden=true)}});
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('qdet'))S.qOpen=e.target.open},true);

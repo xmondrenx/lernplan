@@ -159,6 +159,9 @@ Themen, Lektionen, Fragen und Karteikarten kommen als JSON dazu: im Dashboard de
 Das Format und die Regeln (vor allem: Quellen nie erfinden) stehen in `tests/CLAUDE.md`. Claude kann die Datei aus deinem Material erstellen.
 Bei jedem Inhalt gibt es „Im Forum fragen“. Der Beitrag zeigt dann den Inhalt mit Quelle.
 
+## Fragen-Bereich und Testniveau
+Unter **Üben → Fragen-Bereich** stehen alle Fragen eines Tests. Man filtert nach **Leicht, Mittel, Schwer** und **Testniveau** (so wie es im echten Test kommt), nach Thema und danach, ob man eine Frage noch nicht, falsch oder richtig beantwortet hat. Antippen öffnet die Frage zum Beantworten, „Als Quiz starten“ fragt die Auswahl ab. Die Anzeige „Testniveau“ auf der Start-Seite zeigt, wie viele Testfragen man richtig hat: ab 80 % ist man gut vorbereitet. Die Stufe steht bei jeder Frage in der JSON-Datei (`stufe`).
+
 ## Spiele
 
 - Unter **Üben → Spiele**: Memory, Sortieren, Gleichungen ausgleichen, Atom-Baukasten und Blitzrunde (60 Sekunden). Bestwerte werden gespeichert.

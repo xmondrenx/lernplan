@@ -28,6 +28,7 @@ Pro Test gibt es eine Datei `tests/<test-kurzname>.json`. Sie ist die Quelle fü
 - Texte kurz, Deutsch, keine langen Gedankenstriche. Lektion: 2 bis 5 kurze Absätze, Leerzeile trennt Absätze.
   Jeder Absatz ist einzeln im Forum zitierbar, also pro Absatz eine klare Aussage.
 - Frage: 3 oder 4 Antworten, `richtig` ist der Index ab 0, `erklaerung` ein Satz.
+- Frage `stufe`: `leicht`, `mittel`, `schwer` oder `test` (Testniveau: so wie es im echten Test kommt, z. B. aus alten Tests der Lehrkraft). Ohne Angabe schätzt die App die Stufe aus der Länge. Wer alle Testniveau-Fragen kann (ab 80 %), gilt als gut vorbereitet.
 
 ## Format
 ```json

@@ -26,6 +26,7 @@ for (const x of inhalte) {
     if (!Array.isArray(a) || a.length < 2 || !Number.isInteger(x.richtig) || x.richtig < 0 || x.richtig >= a.length) fehler.push(`${id}: antworten/richtig prüfen`);
     if (x.lektion && !inhalte.some(y => y.id === x.lektion && y.typ === 'lektion')) fehler.push(`${id}: Lektion ${x.lektion} fehlt`);
   }
+  if (x.typ === 'frage' && x.stufe && !['leicht', 'mittel', 'schwer', 'test'].includes(x.stufe)) fehler.push(`${id}: stufe muss leicht, mittel, schwer oder test sein`);
   if (x.typ === 'karte' && !String(x.rueckseite || '').trim()) fehler.push(`${id}: rueckseite fehlt`);
   if (x.typ === 'spiel' && !(x.daten && SPIELE.includes(x.daten.art))) fehler.push(`${id}: daten.art muss ${SPIELE.join(', ')} sein`);
   if (x.typ === 'spiel' && x.daten && x.daten.art === 'gleichung') for (const a of x.daten.aufgaben || []) if (!glOk(a)) fehler.push(`${id}: Gleichung ${a.links.join('+')} -> ${a.rechts.join('+')} mit Lösung ${a.loesung} geht nicht auf`);
@@ -48,7 +49,7 @@ themen.forEach((t, i) => {
 });
 inhalte.forEach((x, i) => {
   const daten = {};
-  if (x.typ === 'frage') { daten.antworten = x.antworten; daten.richtig = x.richtig; if (x.erklaerung) daten.erklaerung = x.erklaerung; if (x.lektion) daten.lektion = x.lektion; }
+  if (x.typ === 'frage') { daten.antworten = x.antworten; daten.richtig = x.richtig; if (x.erklaerung) daten.erklaerung = x.erklaerung; if (x.lektion) daten.lektion = x.lektion; if (x.stufe) daten.stufe = { leicht: 1, mittel: 2, schwer: 3, test: 4 }[x.stufe]; }
   if (x.typ === 'karte') { daten.rueckseite = x.rueckseite; if (Array.isArray(x.sets) && x.sets.length) daten.sets = x.sets; }
   if ((x.typ === 'lektion' || x.typ === 'video') && x.video) daten.video = x.video;
   if (x.typ === 'spiel') Object.assign(daten, x.daten);
